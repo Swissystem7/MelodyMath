@@ -1115,6 +1115,380 @@
     return lines.join('\r\n');
   }
 
+  // MM-AUTO-757: Detailed weekly retention timeline calculation, HTML rendering,
+  // and student retention alert components.
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const RETENTION_DAYS = 7;
+
+  function escHtml(str) {
+    if (str == null) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function checkStudentRetentionAlert(progressOrStudent, now) {
+    const currentTime = typeof now === 'number' && Number.isFinite(now) ? now : Date.now();
+    const dueUnits = [];
+
+    const checkRecord = function (unitId, record) {
+      if (!record || typeof record !== 'object') return;
+      const completedTime = (record.post && Number.isFinite(record.post.at))
+        ? record.post.at
+        : (Number.isFinite(record.completedAt) ? record.completedAt : null);
+      if (completedTime === null) return;
+      if (record.later && (Number.isFinite(record.later.at) || record.later.score != null)) return;
+
+      const elapsedMs = currentTime - completedTime;
+      const elapsedDays = Math.floor(elapsedMs / DAY_MS);
+      if (elapsedDays >= RETENTION_DAYS) {
+        dueUnits.push({
+          unitId: unitId,
+          completedAt: completedTime,
+          elapsedDays: elapsedDays,
+          daysSinceCompletion: elapsedDays
+        });
+      }
+    };
+
+    if (progressOrStudent && typeof progressOrStudent === 'object') {
+      if (progressOrStudent.post || progressOrStudent.completedAt) {
+        checkRecord(progressOrStudent.unitId || 'current-unit', progressOrStudent);
+      } else if (progressOrStudent.units && typeof progressOrStudent.units === 'object') {
+        Object.keys(progressOrStudent.units).forEach(function (uid) {
+          checkRecord(uid, progressOrStudent.units[uid]);
+        });
+      } else if (progressOrStudent.unitResume && typeof progressOrStudent.unitResume === 'object') {
+        Object.keys(progressOrStudent.unitResume).forEach(function (uid) {
+          checkRecord(uid, progressOrStudent.unitResume[uid]);
+        });
+      } else {
+        Object.keys(progressOrStudent).forEach(function (k) {
+          const val = progressOrStudent[k];
+          if (val && typeof val === 'object' && (val.post || val.completedAt)) {
+            checkRecord(k, val);
+          }
+        });
+      }
+    }
+
+    const hasAlert = dueUnits.length > 0;
+    const primary = dueUnits[0] || null;
+    let message = '';
+    if (hasAlert) {
+      message = 'חלפו ' + primary.elapsedDays + ' ימים מאז השלמת יחידת הלימוד. הגיע הזמן לבדיקת שימור שבועי קצרה!';
+    }
+
+    return {
+      hasAlert: hasAlert,
+      count: dueUnits.length,
+      dueUnits: dueUnits,
+      primaryUnit: primary,
+      message: message
+    };
+  }
+
+  function computeRetentionTimeline(dataOrRows, options) {
+    const opts = options || {};
+    const now = typeof opts.now === 'number' && Number.isFinite(opts.now) ? opts.now : Date.now();
+
+    if (Array.isArray(dataOrRows)) {
+      const rows = dataOrRows.filter(Boolean);
+      const postPairs = rows.filter(function (r) { return r && r.pre && pctScore(r.pre) !== null && r.post && pctScore(r.post) !== null; });
+      const laterPairs = postPairs.filter(function (r) { return r && r.later && pctScore(r.later) !== null; });
+
+      const mean = function (arr) {
+        if (!arr || !arr.length) return null;
+        return Math.round((arr.reduce(function (a, b) { return a + b; }, 0) / arr.length) * 10) / 10;
+      };
+
+      const preScores = postPairs.map(function (r) { return pctScore(r.pre); });
+      const postScores = postPairs.map(function (r) { return pctScore(r.post); });
+      const laterScores = laterPairs.map(function (r) { return pctScore(r.later); });
+
+      const preMean = mean(preScores);
+      const postMean = mean(postScores);
+      const laterMean = mean(laterScores);
+
+      let retentionRate = null;
+      if (postMean && postMean > 0 && laterMean !== null) {
+        retentionRate = Math.round((laterMean / postMean) * 100);
+      }
+
+      const gain = (postMean !== null && preMean !== null) ? Math.round((postMean - preMean) * 10) / 10 : null;
+      const drop = (postMean !== null && laterMean !== null) ? Math.round((postMean - laterMean) * 10) / 10 : null;
+
+      let status = 'not_completed';
+      let statusLabel = 'אין מספיק נתונים';
+      let statusClass = 'badge-pending';
+
+      if (laterPairs.length > 0 && retentionRate !== null) {
+        if (retentionRate >= 80) {
+          status = 'completed_retained';
+          statusLabel = 'שימור גבוה (' + retentionRate + '%)';
+          statusClass = 'badge-retained';
+        } else if (retentionRate >= 50) {
+          status = 'completed_partial';
+          statusLabel = 'שימור בינוני (' + retentionRate + '%)';
+          statusClass = 'badge-partial';
+        } else {
+          status = 'completed_decay';
+          statusLabel = 'דרוש חיזוק (' + retentionRate + '%)';
+          statusClass = 'badge-decay';
+        }
+      } else if (postPairs.length > 0) {
+        status = 'in_progress';
+        statusLabel = 'ממתין למעקב שבועי';
+        statusClass = 'badge-due';
+      }
+
+      return {
+        isCohort: true,
+        unitId: opts.unitId || 'all',
+        title: opts.title || 'סיכום כיתתי - ציר זמן שימור',
+        n: postPairs.length,
+        laterN: laterPairs.length,
+        pre: preMean !== null ? { pct: preMean, label: 'מבחן מקדים' } : null,
+        post: postMean !== null ? { pct: postMean, gain: gain, label: 'סיום יחידה' } : null,
+        later: laterMean !== null ? { pct: laterMean, retentionRate: retentionRate, drop: drop, label: 'מעקב שבועי (7 ימים)' } : null,
+        gain: gain,
+        retentionRate: retentionRate,
+        drop: drop,
+        status: status,
+        statusLabel: statusLabel,
+        statusClass: statusClass,
+        summaryText: 'ממוצע כיתתי: ' + (retentionRate !== null ? retentionRate + '% שימור' : 'טרם הושלמו בדיקות מעקב שבועיות')
+      };
+    }
+
+    const r = dataOrRows || {};
+    const unitId = r.unitId || r.unit || opts.unitId || 'unit';
+    const prePct = pctScore(r.pre);
+    const postPct = pctScore(r.post);
+    const laterPct = pctScore(r.later);
+
+    const preAt = r.pre && Number.isFinite(r.pre.at) ? r.pre.at : null;
+    const postAt = (r.post && Number.isFinite(r.post.at))
+      ? r.post.at
+      : (Number.isFinite(r.completedAt) ? r.completedAt : null);
+    const laterAt = r.later && Number.isFinite(r.later.at) ? r.later.at : null;
+
+    let gain = null;
+    if (prePct !== null && postPct !== null) {
+      gain = Math.round((postPct - prePct) * 10) / 10;
+    }
+
+    let retentionRate = null;
+    let drop = null;
+    if (postPct !== null && postPct > 0 && laterPct !== null) {
+      retentionRate = Math.round((laterPct / postPct) * 100);
+      drop = Math.round((postPct - laterPct) * 10) / 10;
+    }
+
+    let daysElapsed = null;
+    if (postAt !== null) {
+      const refTime = laterAt !== null ? laterAt : now;
+      daysElapsed = Math.max(0, Math.floor((refTime - postAt) / DAY_MS));
+    }
+
+    const daysRemaining = (daysElapsed !== null && daysElapsed < RETENTION_DAYS)
+      ? RETENTION_DAYS - daysElapsed
+      : 0;
+
+    let status = 'not_completed';
+    let statusLabel = 'טרם הושלם מבחן מסכם';
+    let statusClass = 'badge-pending';
+
+    if (laterPct !== null) {
+      if (retentionRate !== null && retentionRate >= 80) {
+        status = 'completed_retained';
+        statusLabel = 'שימור מצוין (' + retentionRate + '%)';
+        statusClass = 'badge-retained';
+      } else if (retentionRate !== null && retentionRate >= 50) {
+        status = 'completed_partial';
+        statusLabel = 'שימור חלקי (' + retentionRate + '%)';
+        statusClass = 'badge-partial';
+      } else {
+        status = 'completed_decay';
+        statusLabel = 'דרוש חיזוק (' + (retentionRate != null ? retentionRate + '%' : 'נמוך') + ')';
+        statusClass = 'badge-decay';
+      }
+    } else if (postAt !== null) {
+      if (daysElapsed >= RETENTION_DAYS) {
+        status = 'due';
+        statusLabel = 'ממתין למעקב שבועי (עברו ' + daysElapsed + ' ימים)';
+        statusClass = 'badge-due';
+      } else {
+        status = 'in_progress';
+        statusLabel = 'בתקופת שימור (נותרו עוד ' + daysRemaining + ' ימים)';
+        statusClass = 'badge-pending';
+      }
+    }
+
+    return {
+      isCohort: false,
+      unitId: unitId,
+      student: r.student || null,
+      daysElapsed: daysElapsed,
+      daysRemaining: daysRemaining,
+      pre: prePct !== null ? {
+        score: r.pre.score,
+        total: r.pre.total,
+        pct: Math.round(prePct * 10) / 10,
+        at: preAt,
+        label: 'מבחן מקדים'
+      } : null,
+      post: postPct !== null ? {
+        score: r.post.score,
+        total: r.post.total,
+        pct: Math.round(postPct * 10) / 10,
+        at: postAt,
+        gain: gain,
+        label: 'סיום יחידה'
+      } : null,
+      later: laterPct !== null ? {
+        score: r.later.score,
+        total: r.later.total,
+        pct: Math.round(laterPct * 10) / 10,
+        at: laterAt,
+        retentionRate: retentionRate,
+        drop: drop,
+        label: 'מעקב שבועי (7 ימים)'
+      } : null,
+      gain: gain,
+      retentionRate: retentionRate,
+      drop: drop,
+      status: status,
+      statusLabel: statusLabel,
+      statusClass: statusClass,
+      summaryText: (retentionRate !== null)
+        ? 'שימור שבועי: ' + retentionRate + '% מהישגי הלמידה נשמרו'
+        : (status === 'due' ? 'חלפו 7 ימים מסיום היחידה — הגיע זמן מבחן השימור' : statusLabel)
+    };
+  }
+
+  function renderRetentionTimeline(timelineDataOrRows, options) {
+    const timeline = (timelineDataOrRows && timelineDataOrRows.status && timelineDataOrRows.statusLabel)
+      ? timelineDataOrRows
+      : computeRetentionTimeline(timelineDataOrRows, options);
+
+    const fmtScore = function (node) {
+      if (!node) return '<span class="score-empty">—</span>';
+      if (node.score != null && node.total != null) {
+        return '<span class="score-num">' + node.score + '/' + node.total + '</span> <span class="score-pct">(' + node.pct + '%)</span>';
+      }
+      return '<span class="score-pct">' + node.pct + '%</span>';
+    };
+
+    const fmtDate = function (node) {
+      if (!node || !node.at) return '';
+      try {
+        const d = new Date(node.at);
+        return '<span class="date-tag">' + d.toLocaleDateString('he-IL') + '</span>';
+      } catch (e) {
+        return '';
+      }
+    };
+
+    const preActive = !!timeline.pre;
+    const postActive = !!timeline.post;
+    const laterActive = !!timeline.later;
+    const isDue = timeline.status === 'due';
+
+    const gainDisplay = timeline.gain != null
+      ? (timeline.gain > 0 ? '+' : '') + timeline.gain + '%'
+      : '—';
+    const retentionDisplay = timeline.retentionRate != null
+      ? timeline.retentionRate + '%'
+      : (isDue ? 'ממתין לבדיקה' : '—');
+
+    return [
+      '<div class="retention-timeline-container" role="region" aria-label="ציר זמן שימור שבועי" data-testid="retention-timeline" data-unit="' + escHtml(timeline.unitId) + '" data-status="' + escHtml(timeline.status) + '" data-retention-rate="' + (timeline.retentionRate != null ? timeline.retentionRate : '') + '">',
+      '  <div class="retention-timeline-header">',
+      '    <div class="retention-timeline-titles">',
+      '      <h4 class="retention-timeline-title">ציר זמן שימור שבועי מפורט</h4>',
+      '      <span class="retention-unit-badge">' + escHtml(timeline.unitId) + '</span>',
+      '    </div>',
+      '    <span class="retention-status-badge ' + escHtml(timeline.statusClass) + '">' + escHtml(timeline.statusLabel) + '</span>',
+      '  </div>',
+      '  <div class="retention-timeline-track" role="list">',
+      '    <div class="timeline-node timeline-node-pre ' + (preActive ? 'done' : 'pending') + '" role="listitem">',
+      '      <div class="node-marker" aria-hidden="true">1</div>',
+      '      <div class="node-content">',
+      '        <div class="node-title">מבחן מקדים</div>',
+      '        <div class="node-score">' + fmtScore(timeline.pre) + '</div>',
+      '        <div class="node-time">' + fmtDate(timeline.pre) + '</div>',
+      '      </div>',
+      '    </div>',
+      '    <div class="timeline-connector ' + (postActive ? 'active' : '') + '"></div>',
+      '    <div class="timeline-node timeline-node-post ' + (postActive ? 'done' : 'pending') + '" role="listitem">',
+      '      <div class="node-marker" aria-hidden="true">2</div>',
+      '      <div class="node-content">',
+      '        <div class="node-title">סיום יחידה</div>',
+      '        <div class="node-score">' + fmtScore(timeline.post) + '</div>',
+      '        <div class="node-time">' + fmtDate(timeline.post) + '</div>',
+      '      </div>',
+      '    </div>',
+      '    <div class="timeline-connector ' + (laterActive ? 'active' : (isDue ? 'due' : '')) + '"></div>',
+      '    <div class="timeline-node timeline-node-later ' + (laterActive ? 'done' : (isDue ? 'due' : 'pending')) + '" role="listitem">',
+      '      <div class="node-marker" aria-hidden="true">3</div>',
+      '      <div class="node-content">',
+      '        <div class="node-title">מעקב שימור (7 ימים)</div>',
+      '        <div class="node-score">' + fmtScore(timeline.later) + '</div>',
+      '        <div class="node-time">' + fmtDate(timeline.later) + '</div>',
+      '      </div>',
+      '    </div>',
+      '  </div>',
+      '  <div class="retention-timeline-summary">',
+      '    <div class="retention-metric">',
+      '      <span class="metric-label">שיפור בהוראה:</span>',
+      '      <span class="metric-value ' + (timeline.gain > 0 ? 'text-positive' : '') + '">' + escHtml(gainDisplay) + '</span>',
+      '    </div>',
+      '    <div class="retention-metric">',
+      '      <span class="metric-label">אחוז שימור שבועי:</span>',
+      '      <span class="metric-value font-bold">' + escHtml(retentionDisplay) + '</span>',
+      '    </div>',
+      '    <div class="retention-metric">',
+      '      <span class="metric-label">מצב מיומנות:</span>',
+      '      <span class="metric-value">' + escHtml(timeline.statusLabel) + '</span>',
+      '    </div>',
+      '  </div>',
+      '</div>'
+    ].join('\n');
+  }
+
+  function renderStudentRetentionAlert(alertDataOrProgress, options) {
+    const opts = options || {};
+    const alert = (alertDataOrProgress && alertDataOrProgress.hasAlert !== undefined)
+      ? alertDataOrProgress
+      : checkStudentRetentionAlert(alertDataOrProgress, opts.now);
+
+    if (!alert.hasAlert || !alert.dueUnits || !alert.dueUnits.length) {
+      return '';
+    }
+
+    const primary = alert.primaryUnit || alert.dueUnits[0];
+    const unitName = primary.unitTitle || primary.unitId || 'היחידה';
+    const days = primary.elapsedDays || primary.daysSinceCompletion || RETENTION_DAYS;
+    const msg = alert.message || ('חלפו ' + days + ' ימים מאז השלמת יחידת הלימוד. הגיע הזמן לבדיקת שימור שבועי קצרה!');
+
+    return [
+      '<div class="student-retention-alert active" role="alert" data-testid="retention-student-alert" data-unit="' + escHtml(primary.unitId) + '" data-days="' + days + '">',
+      '  <div class="retention-alert-icon" aria-hidden="true">🔔</div>',
+      '  <div class="retention-alert-body">',
+      '    <h4 class="retention-alert-title">תזכורת שימור שבועי</h4>',
+      '    <p class="retention-alert-msg">' + escHtml(msg) + '</p>',
+      '  </div>',
+      '  <div class="retention-alert-actions">',
+      '    <button type="button" class="mm-btn mm-btn--small retention-alert-btn" data-action="start-later" data-unit="' + escHtml(primary.unitId) + '">התחל בדיקת שימור</button>',
+      '  </div>',
+      '</div>'
+    ].join('\n');
+  }
+
   return {
     KINDS: Object.keys(KINDS),
     PLACE: PLACE,
@@ -1133,6 +1507,11 @@
     computeWeeklyRetention: computeWeeklyRetention,
     computeGainDistribution: computeGainDistribution,
     computeAggregatedReport: computeAggregatedReport,
-    exportCleanReportCsv: exportCleanReportCsv
+    exportCleanReportCsv: exportCleanReportCsv,
+    computeRetentionTimeline: computeRetentionTimeline,
+    renderRetentionTimeline: renderRetentionTimeline,
+    checkStudentRetentionAlert: checkStudentRetentionAlert,
+    renderStudentRetentionAlert: renderStudentRetentionAlert,
+    RETENTION_DAYS: RETENTION_DAYS
   };
 });
