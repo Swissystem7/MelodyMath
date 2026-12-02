@@ -388,6 +388,25 @@
     return list;
   }
 
+  function recommendNextUnit(history, catalog, options) {
+    const prog = multiGradeProgress(history, catalog);
+    const low = prog.lowMasteryTopics;
+    const practicing = prog.practicingTopics;
+    const candidates = low.length ? low : (practicing.length ? practicing : (prog.masteredTopics.length ? prog.masteredTopics : []));
+    if (!candidates.length) {
+      return { topicId: 'mm-cur-0', topic: 'ספירה עד 100 קדימה ואחורה ממספר כלשהו', grade: 'א', reason: 'start' };
+    }
+    const chosen = candidates[0];
+    return {
+      topicId: chosen.topicId || 'mm-cur-1',
+      topic: chosen.topic,
+      grade: chosen.grade || 'א',
+      strand: chosen.strand || 'numbers',
+      status: chosen.mastery ? chosen.mastery.status : 'practicing',
+      reason: chosen.mastery && chosen.mastery.status === 'low' ? 'gap-remediation' : 'next-progression',
+    };
+  }
+
   return {
     CORE_TABLES: CORE_TABLES,
     BLOCKED_TABLES: BLOCKED_TABLES,
@@ -406,5 +425,6 @@
     topicMastery: topicMastery,
     multiGradeProgress: multiGradeProgress,
     buildReviewPath: buildReviewPath,
+    recommendNextUnit: recommendNextUnit,
   };
 });
