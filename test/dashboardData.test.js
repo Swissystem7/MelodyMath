@@ -152,3 +152,96 @@ test('teacherStore also provides getDashboardData and enriched overview', () => 
   assert.strictEqual(data[0].successRate, 0.5);
   assert.ok(Array.isArray(data[0].perSkill));
 });
+
+test('getDashboardData handles student input as an array and data.students as an array, sorting Hebrew names correctly', () => {
+  const studentArray = [
+    { name: 'זאב', sessions: [{ items: [{ correct: true }] }] },
+    { name: 'אבי', sessions: [{ items: [{ correct: true }] }] },
+    { name: 'בני', sessions: [{ items: [{ correct: true }] }] }
+  ];
+
+  const results = dashboardLogic.getDashboardData(studentArray);
+  assert.strictEqual(results.length, 3);
+  assert.strictEqual(results[0].name, 'אבי');
+  assert.strictEqual(results[1].name, 'בני');
+  assert.strictEqual(results[2].name, 'זאב');
+
+  const containerObj = {
+    students: [
+      { name: 'דוד', sessions: [{ items: [{ correct: true }] }] },
+      { name: 'אדם', sessions: [{ items: [{ correct: true }] }] }
+    ]
+  };
+  const containerResults = dashboardLogic.getDashboardData(containerObj);
+  assert.strictEqual(containerResults.length, 2);
+  assert.strictEqual(containerResults[0].name, 'אדם');
+  assert.strictEqual(containerResults[1].name, 'דוד');
+});
+
+test('buildStudentReport correctly computes current and best streaks', () => {
+  const report = dashboardLogic.buildStudentReport({
+    name: 'רן',
+    sessions: [
+      {
+        items: [
+          { correct: true },
+          { correct: true },
+          { correct: false },
+          { correct: true },
+          { correct: true },
+          { correct: true }
+        ]
+      }
+    ]
+  });
+  assert.deepStrictEqual(report.streak, { current: 3, best: 3 });
+});
+
+test('buildStudentReport includes repeating errors only when count >= 2 and sorts them descending by count', () => {
+  const report = dashboardLogic.buildStudentReport({
+    name: 'תמר',
+    sessions: [
+      {
+        items: [
+          { skill: 'חיבור', prompt: '1+1', correct: false },
+          { skill: 'חיבור', prompt: '1+1', correct: false },
+          { skill: 'חיבור', prompt: '1+1', correct: false },
+          { skill: 'כפל', prompt: '2*2', correct: false },
+          { skill: 'כפל', prompt: '2*2', correct: false },
+          { skill: 'חיסור', prompt: '5-1', correct: false }
+        ]
+      }
+    ]
+  });
+  assert.strictEqual(report.repeatingErrors.length, 2);
+  assert.strictEqual(report.repeatingErrors[0].prompt, '1+1');
+  assert.strictEqual(report.repeatingErrors[0].count, 3);
+  assert.strictEqual(report.repeatingErrors[1].prompt, '2*2');
+  assert.strictEqual(report.repeatingErrors[1].count, 2);
+});
+
+test('getDashboardData returns empty array on invalid JSON string or non-object store data', () => {
+  assert.deepStrictEqual(dashboardLogic.getDashboardData('not-valid-json'), []);
+  assert.deepStrictEqual(dashboardLogic.getDashboardData(null), []);
+  assert.deepStrictEqual(dashboardLogic.getDashboardData(123), []);
+});
+
+test('getDashboardData supports storage interface with getItem returning JSON with students array', () => {
+  const storageWithItem = {
+    getItem: function (key) {
+      if (key === 'mm-roster-v1:default') {
+        return JSON.stringify({
+          students: [
+            { name: 'דינה', sessions: [{ items: [{ correct: true }] }] },
+            { name: 'אורי', sessions: [{ items: [{ correct: true }] }] }
+          ]
+        });
+      }
+      return null;
+    }
+  };
+  const results = dashboardLogic.getDashboardData(storageWithItem);
+  assert.strictEqual(results.length, 2);
+  assert.strictEqual(results[0].name, 'אורי');
+  assert.strictEqual(results[1].name, 'דינה');
+});
