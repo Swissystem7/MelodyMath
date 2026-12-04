@@ -214,6 +214,127 @@
     return n.reduce(function (s, x) { return s + x; }, 0);
   }
 
+  // ---- recurring measurement error templates (MM-AUTO-770) ----
+  // A measurement mistake that comes back (the same wrong prompt seen twice or
+  // more) is matched to one template, and the template builds a fresh, tailored
+  // remediation exercise in the very shape the bank uses. The printed sheet
+  // carries an anonymous nickname only — never a real name (worksheets.js).
+  function errText(err) {
+    if (!err || typeof err !== 'object') return '';
+    return [err.prompt, err.skill, err.standard, err.he, err.id].filter(Boolean).join(' ');
+  }
+
+  function isMeasureError(err) {
+    if (!err || typeof err !== 'object') return false;
+    if (err.skill === 'decimals' || err.strand === 'decimals') return false;
+    if (err.skill === 'measurement' || err.strand === 'מדידות') return true;
+    return /מדיד|סרגל|שעון|מטר|ליטר|ק״ג|גרם|אגור|מטבע/.test(errText(err));
+  }
+
+  function firstInt(text, fallback, min, max) {
+    const m = /(\d+)/.exec(String(text || ''));
+    if (!m) return fallback;
+    const n = parseInt(m[1], 10);
+    if (!Number.isFinite(n) || n < min || n > max) return fallback;
+    return n;
+  }
+
+  const MEASURE_MISC = {
+    ruler: 'סופרים את הרווחים בין השנתות שעל הסרגל, ולא את המספר שלמול סוף העצם.',
+    clock: 'המחוג הקצר מראה את השעה; קוראים את המספר שעליו הוא מצביע, לא את המספר הקרוב.',
+    unit: 'בכל משפחת יחידות יש יחידת בס אחת: ס״מ = 10 מ״מ, מטר = 100 ס״מ, ק״ג = 1000 גרם.',
+    money: 'עודף הוא מה ששילמו פחות המחיר; מחשבים תשלום פחות מחיר.',
+  };
+
+  const MEASURE_ERROR_TEMPLATES = [
+    {
+      id: 'measure-clock-read',
+      grade: 'א',
+      standard: 'קריאת שעון אנלוגי בשעות שלמות',
+      topic: 'שעון אנלוגי בשעות שלמות',
+      misconception: MEASURE_MISC.clock,
+      match: function (err) { return isMeasureError(err) && /שעון|שעה|שעות|דקות|מחוג/.test(errText(err)); },
+      build: function (err) {
+        const t = /(\d{1,2}):(\d{2})/.exec(String((err && err.prompt) || ''));
+        const clock = normalizeClock(t ? { hour: +t[1], minute: +t[2] } : { hour: 3, minute: 0 });
+        const answer = clock.hour + ':' + (clock.minute < 10 ? '0' : '') + clock.minute;
+        return {
+          grade: 'א', skill: 'measurement', strand: 'מדידות', standard: 'קריאת שעון אנלוגי בשעות שלמות',
+          prompt: 'מה השעה בשעון?', answer: answer,
+          hint: 'המחוג הקצר מצביע על ' + (clock.minute ? 'בין ' + clock.hour + ' ל־' + (clock.hour % 12 + 1) : String(clock.hour)) + '.',
+          widget: 'clock', clock: clock, level: 1,
+          he: 'תיקון — שעון', remediation: true, sourceTemplate: 'measure-clock-read',
+          misconception: MEASURE_MISC.clock,
+        };
+      },
+    },
+    {
+      id: 'measure-unit-convert',
+      grade: 'ד',
+      standard: 'המרת יחידות — אורך, משקל ונפח',
+      topic: 'יחידות אורך; זמן בלוח עברי/לועזי',
+      misconception: MEASURE_MISC.unit,
+      match: function (err) { return isMeasureError(err) && /מטר|ק״מ|קמ|גרם|ק״ג|קג|ליטר|מ״ל|מ״מ|המר/.test(errText(err)); },
+      build: function (err) {
+        const m = firstInt(errText(err), 2, 1, 9);
+        const answer = convertUnits(m, 'מטר', 'ס״מ');
+        return {
+          grade: 'ד', skill: 'measurement', strand: 'מדידות', standard: 'המרת יחידות — אורך, משקל ונפח',
+          prompt: 'כמה ס״מ יש ב־' + m + ' מטרים?', answer: String(answer),
+          hint: 'כל מטר הוא 100 ס״מ: ' + m + ' × 100.',
+          level: 1, he: 'תיקון — המרת יחידות', remediation: true, sourceTemplate: 'measure-unit-convert',
+          misconception: MEASURE_MISC.unit,
+        };
+      },
+    },
+    {
+      id: 'measure-money-change',
+      grade: 'ב',
+      standard: 'כסף — סכום בשטרות ובמטבעות, קנייה ועודף בשקלים',
+      topic: 'כסף — סכום בשטרות ובמטבעות, קנייה ועודף',
+      misconception: MEASURE_MISC.money,
+      match: function (err) { return isMeasureError(err) && /₪|ש״ח|שח|אגור|מחיר|עודף|קנייה|מטבע|שטר/.test(errText(err)); },
+      build: function (err) {
+        const paid = firstInt(errText(err), 20, 10, 50);
+        const cost = Math.max(1, paid - 3);
+        const answer = change(paid, cost);
+        return {
+          grade: 'ב', skill: 'measurement', strand: 'מדידות', standard: 'כסף — סכום בשטרות ובמטבעות, קנייה ועודף בשקלים',
+          prompt: 'קניתי מוצר ב־' + cost + ' ₪ ושילמתי ' + paid + ' ₪. כמה ₪ עודף?', answer: String(answer),
+          hint: 'עודף = תשלום פחות מחיר: ' + paid + ' − ' + cost + '.',
+          level: 1, he: 'תיקון — עודף', remediation: true, sourceTemplate: 'measure-money-change',
+          misconception: MEASURE_MISC.money,
+        };
+      },
+    },
+    {
+      id: 'measure-ruler-count',
+      grade: 'א',
+      standard: 'מדידת אורך ביחידות מתווכות ואז בס״מ',
+      topic: 'מדידת אורך (מתווך, ס״מ, סרגל)',
+      misconception: MEASURE_MISC.ruler,
+      match: function (err) { return isMeasureError(err); },
+      build: function (err) {
+        const len = firstInt(errText(err), 6, 1, 12);
+        const ruler = normalizeRuler({ unit: 'cm', length: len, start: 0 });
+        return {
+          grade: 'א', skill: 'measurement', strand: 'מדידות', standard: 'מדידת אורך ביחידות מתווכות ואז בס״מ',
+          prompt: 'מה האורך בס״מ?', answer: String(len),
+          hint: 'סופרים את הרווחים בין השנתות, מתחילת העצם עד סופו.',
+          widget: 'ruler', ruler: ruler, level: 1,
+          he: 'תיקון — מדידת אורך', remediation: true, sourceTemplate: 'measure-ruler-count',
+          misconception: MEASURE_MISC.ruler,
+        };
+      },
+    },
+  ];
+
+  function measureRemediationForError(err) {
+    if (!isMeasureError(err)) return null;
+    const tpl = MEASURE_ERROR_TEMPLATES.find(function (t) { return t.match(err); });
+    return tpl ? tpl.build(err) : null;
+  }
+
   return {
     UNITS: UNITS,
     familyOf: familyOf,
@@ -232,5 +353,7 @@
     perimeter: perimeter,
     escapeHtml: escapeHtml,
     clampInt: clampInt,
+    MEASURE_ERROR_TEMPLATES: MEASURE_ERROR_TEMPLATES,
+    measureRemediationForError: measureRemediationForError,
   };
 });

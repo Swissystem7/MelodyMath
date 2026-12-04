@@ -565,6 +565,38 @@
     return null;
   }
 
+  // MM-AUTO-770: each recurring measurement/decimal error template (measure.js,
+  // music/decimalWorlds.js) names the official topic row it drills. The map is
+  // keyed by the template id so a remediation item can be traced to the
+  // curriculum without importing the template modules here.
+  const REMEDIATION_TOPIC = {
+    'measure-clock-read': { grade: 'א', topic: 'שעון אנלוגי בשעות שלמות' },
+    'measure-ruler-count': { grade: 'א', topic: 'מדידת אורך (מתווך, ס״מ, סרגל)' },
+    'measure-money-change': { grade: 'ב', topic: 'כסף — סכום בשטרות ובמטבעות, קנייה ועודף' },
+    'measure-unit-convert': { grade: 'ד', topic: 'יחידות אורך; זמן בלוח עברי/לועזי' },
+    'decimal-longer-larger': { grade: 'ה', topic: 'שברים עשרוניים: ערך מקום, השוואה, מעבר משבר פשוט' },
+    'decimal-place-value': { grade: 'ה', topic: 'שברים עשרוניים: ערך מקום, השוואה, מעבר משבר פשוט' },
+    'decimal-add-sub': { grade: 'ה', topic: 'חיבור וחיסור שברים עשרוניים' },
+  };
+
+  // The curriculum row a remediation template drills, or null for an unknown id.
+  function topicForRemediation(templateId) {
+    const ref = REMEDIATION_TOPIC[templateId];
+    if (!ref) return null;
+    const row = MATRIX.find(function (r) { return r.grade === ref.grade && r.topic === ref.topic; });
+    if (!row) return null;
+    return {
+      topicId: row.topicId,
+      topic: row.topic,
+      grade: row.grade,
+      strand: row.strand,
+      strandHe: strandHe(row.strand),
+      status: row.status,
+      statusHe: statusHe(row.status),
+      verified: row.verified,
+    };
+  }
+
   return {
     COVERED: COVERED,
     PARTIAL: PARTIAL,
@@ -593,5 +625,7 @@
     itemsForTopic: itemsForTopic,
     dataStrandTopics: dataStrandTopics,
     topicReviewPath: topicReviewPath,
+    REMEDIATION_TOPIC: REMEDIATION_TOPIC,
+    topicForRemediation: topicForRemediation,
   };
 });
