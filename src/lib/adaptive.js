@@ -177,10 +177,21 @@
     return pool;
   }
 
+  function adaptiveRecommendation(history, items, catalog, options) {
+    const list = Array.isArray(items) ? items : [];
+    const eligible = eligibleExercises(list, history, null, options && options.level);
+    if (!eligible.length) return null;
+    const log = Array.isArray(history) ? history : [];
+    const missed = log.filter((h) => h && !h.correct).map((h) => h.id);
+    const retryItem = eligible.find((x) => missed.includes(x.id));
+    if (retryItem) return { item: retryItem, reason: 'retry-missed', priority: 'high' };
+    return { item: eligible[0], reason: 'next-adaptive', priority: 'normal' };
+  }
+
   return {
     nextLevel, normalizeAnswer, isCorrect, isWithinTolerance, eligibleExercises,
     parseStudentNumber, countDecimals, closeEnough, parseSimpleFraction,
-    parseMixedNumber, isDecimalAnswer,
+    parseMixedNumber, isDecimalAnswer, adaptiveRecommendation,
     MIN_LEVEL, MAX_LEVEL,
   };
 });
