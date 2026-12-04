@@ -17,6 +17,15 @@
   const DATA_WORLDS = (typeof module === 'object' && module.exports)
     ? (function () { try { return require('./music/dataWorlds'); } catch (_e) { return null; } })()
     : (typeof globalThis !== 'undefined' ? (globalThis.MM_DATA_WORLDS || null) : null);
+  const MEASURE = (typeof module === 'object' && module.exports)
+    ? require('./measure')
+    : (typeof globalThis !== 'undefined' ? globalThis : {});
+  const DECIMAL_WORLDS = (typeof module === 'object' && module.exports)
+    ? (function () { try { return require('./music/decimalWorlds'); } catch (_e) { return null; } })()
+    : (typeof globalThis !== 'undefined' ? (globalThis.MM_DECIMAL_WORLDS || null) : null);
+  const CURRICULUM = (typeof module === 'object' && module.exports)
+    ? require('./curriculum')
+    : (typeof globalThis !== 'undefined' ? globalThis : {});
 
   function clampCount(n) {
     const v = Math.round(Number(n));
@@ -204,6 +213,68 @@
     return buildWorksheet(o);
   }
 
+  // ---- recurring-error remediation flow (MM-AUTO-770) ----
+  // A mistake that comes back (count >= minCount, default 2) is matched to a
+  // measurement or decimal template, which builds a tailored exercise. The
+  // sheet is anonymous by construction: nickname only, never a real name.
+  function isRecurringError(err, minCount) {
+    const min = Number(minCount) >= 1 ? Math.round(Number(minCount)) : 2;
+    return Number(err && err.count) >= min;
+  }
+
+  function remediationItemForError(err) {
+    if (!err || typeof err !== 'object') return null;
+    if (MEASURE && typeof MEASURE.measureRemediationForError === 'function') {
+      const byMeasure = MEASURE.measureRemediationForError(err);
+      if (byMeasure) return byMeasure;
+    }
+    if (DECIMAL_WORLDS && typeof DECIMAL_WORLDS.decimalRemediationForError === 'function') {
+      const byDecimal = DECIMAL_WORLDS.decimalRemediationForError(err);
+      if (byDecimal) return byDecimal;
+    }
+    return null;
+  }
+
+  function buildRemediationWorksheet(opts) {
+    const o = opts || {};
+    const errors = Array.isArray(o.errors) ? o.errors
+      : Array.isArray(o.classErrors) ? o.classErrors : [];
+    const recurring = errors.filter(function (e) { return isRecurringError(e, o.minCount); });
+    const seen = Object.create(null);
+    const items = [];
+    recurring.slice().sort(function (a, b) { return (b.count || 0) - (a.count || 0); }).forEach(function (err) {
+      const it = remediationItemForError(err);
+      if (!it || seen[it.prompt]) return;
+      seen[it.prompt] = true;
+      if (CURRICULUM && typeof CURRICULUM.topicForRemediation === 'function') {
+        const topic = CURRICULUM.topicForRemediation(it.sourceTemplate);
+        if (topic) {
+          it.topicId = topic.topicId;
+          it.topic = topic.topic;
+          it.strandHe = topic.strandHe;
+        }
+      }
+      items.push(it);
+    });
+    // Anonymous only: a nickname that looks like a safe handle, never a real name.
+    const candidateNick = String(o.nickname || o.studentNick || '').trim();
+    const nickname = /^[#א-תA-Za-z0-9_-]{1,16}$/.test(candidateNick) ? candidateNick : '';
+    const classCode = String(o.classCode || '').trim();
+    return {
+      title: 'MelodyMath — דף תיקון ממוקד',
+      note: 'תרגילים שנבחרו לפי טעויות שחזרו. זה דף תיקון ממוקד, לא מבחן ולא הוכחת יעילות.',
+      pack: 'remediation',
+      seed: (Number(o.seed) || 1) >>> 0,
+      withAnswers: !!o.withAnswers,
+      studentName: '',
+      nickname: nickname,
+      classCode: classCode,
+      noPii: true,
+      recurringCount: recurring.length,
+      items: items,
+    };
+  }
+
   return {
     clampCount: clampCount,
     mulberry32: mulberry32,
@@ -213,5 +284,8 @@
     buildGapTargetedWorksheet: buildGapTargetedWorksheet,
     printableWidget: printableWidget,
     renderWorksheetHtml: renderWorksheetHtml,
+    isRecurringError: isRecurringError,
+    remediationItemForError: remediationItemForError,
+    buildRemediationWorksheet: buildRemediationWorksheet,
   };
 });

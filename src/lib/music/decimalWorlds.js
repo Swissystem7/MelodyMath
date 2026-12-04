@@ -462,5 +462,103 @@
       + '</div>';
   }
 
-  return { TAGS: TAGS, WORLDS: WORLDS, MAX_RUN: MAX_RUN, plan: plan, specForItem: specForItem, soundEvents: soundEvents, longestRun: longestRun, play: play, html: html, digitsOf: digitsOf };
+  // ---- recurring decimal error templates (MM-AUTO-770) ----
+  // The two misconceptions the research names — "longer is larger" (0.45 > 0.5)
+  // and whole-number habits to the right of the point — plus a plain
+  // add/subtract slip. A recurring mistake builds a tailored remediation item
+  // in the bank's shape; the printed sheet shows a nickname only (worksheets.js).
+  function errText(err) {
+    if (!err || typeof err !== 'object') return '';
+    return [err.prompt, err.skill, err.standard, err.he, err.id].filter(Boolean).join(' ');
+  }
+
+  function isDecimalError(err) {
+    if (!err || typeof err !== 'object') return false;
+    if (err.skill === 'measurement' || err.strand === 'מדידות') return false;
+    if (err.skill === 'decimals') return true;
+    return /עשרונ|מאיות|עשיריות/.test(errText(err));
+  }
+
+  const DEC_MISC = {
+    compare: 'ספרות רבות יותר אחרי הנקודה אינן אומרות גדול יותר; משווים מקום אחר מקום.',
+    place: 'ערך המקום נקבע לפי המיקום אחרי הנקודה: ראשונה — עשיריות, שנייה — מאיות.',
+    addsub: 'כשמחברים עשרוניים מיישרים את הנקודה העשרונית ואז מחברים מקום אחר מקום.',
+  };
+
+  const DECIMAL_ERROR_TEMPLATES = [
+    {
+      id: 'decimal-longer-larger',
+      grade: 'ה',
+      standard: 'שברים עשרוניים — ערך המקום, השוואה ומעבר משבר פשוט',
+      topic: 'שברים עשרוניים: ערך מקום, השוואה, מעבר משבר פשוט',
+      misconception: DEC_MISC.compare,
+      match: function (err) { return isDecimalError(err) && /גדול יותר|קטן יותר|סדרו|השווו/.test(errText(err)); },
+      build: function (err) {
+        const m = /(\d+\.\d+)[^\d]+(\d+\.\d+)/.exec(String((err && err.prompt) || ''));
+        const a = m ? m[1] : '0.45', b = m ? m[2] : '0.5';
+        const bigger = +a > +b ? a : b;
+        return {
+          grade: 'ה', skill: 'decimals', strand: 'מספרים ופעולות', standard: 'שברים עשרוניים — ערך המקום, השוואה ומעבר משבר פשוט',
+          prompt: 'מה גדול יותר, ' + a + ' או ' + b + '? כתבו את הגדול.', answer: bigger,
+          hint: 'השוו קודם את העשיריות; יותר ספרות אחרי הנקודה אינו אומר גדול יותר.',
+          level: 2, he: 'תיקון — השוואת עשרוניים', remediation: true, sourceTemplate: 'decimal-longer-larger',
+          misconception: DEC_MISC.compare,
+        };
+      },
+    },
+    {
+      id: 'decimal-place-value',
+      grade: 'ה',
+      standard: 'שברים עשרוניים — ערך המקום, השוואה ומעבר משבר פשוט',
+      topic: 'שברים עשרוניים: ערך מקום, השוואה, מעבר משבר פשוט',
+      misconception: DEC_MISC.place,
+      match: function (err) { return isDecimalError(err) && /איזו ספרה|ערך המקום|ספרת|מקום ה?עשיריות|מקום ה?מאיות/.test(errText(err)); },
+      build: function (err) {
+        const m = /במספר ([\d.]+), איזו ספרה במקום (העשיריות|המאיות)/.exec(String((err && err.prompt) || ''));
+        const str = m ? m[1] : '0.45';
+        const place = m && m[2] === 'המאיות' ? -2 : -1;
+        const d = digitsOf(str);
+        const digit = d[place] || 0;
+        const placeHe = place === -2 ? 'המאיות' : 'העשיריות';
+        return {
+          grade: 'ה', skill: 'decimals', strand: 'מספרים ופעולות', standard: 'שברים עשרוניים — ערך המקום, השוואה ומעבר משבר פשוט',
+          prompt: 'במספר ' + str + ', איזו ספרה במקום ' + placeHe + '?', answer: String(digit),
+          hint: 'סופרים את המקומות מימין לשמאל אחרי הנקודה.',
+          level: 1, he: 'תיקון — ערך מקום', remediation: true, sourceTemplate: 'decimal-place-value',
+          misconception: DEC_MISC.place,
+        };
+      },
+    },
+    {
+      id: 'decimal-add-sub',
+      grade: 'ה',
+      standard: 'חיבור וחיסור שברים עשרוניים',
+      topic: 'חיבור וחיסור שברים עשרוניים',
+      misconception: DEC_MISC.addsub,
+      match: function (err) { return isDecimalError(err); },
+      build: function (err) {
+        const p = String((err && err.prompt) || '');
+        const m = /(\d+\.\d+)\s*([+−\-])\s*(\d+\.\d+)/.exec(p);
+        const a = m ? m[1] : '0.5';
+        const b = m ? m[3] : '0.25';
+        const value = fmt(m && m[2] === '−' ? +a - +b : +a + +b);
+        const op = m && (m[2] === '−' || m[2] === '-') ? '−' : '+';
+        return {
+          grade: 'ה', skill: 'decimals', strand: 'מספרים ופעולות', standard: 'חיבור וחיסור שברים עשרוניים',
+          prompt: a + ' ' + op + ' ' + b + ' = ? (כתבו כשבר עשרוני)', answer: value,
+          hint: 'מיישרים את הנקודה ואז מחברים או מחסרים מקום אחר מקום.',
+          level: 2, he: 'תיקון — חיבור עשרוניים', remediation: true, sourceTemplate: 'decimal-add-sub',
+          misconception: DEC_MISC.addsub,
+        };
+      },
+    },
+  ];
+
+  function decimalRemediationForError(err) {
+    if (!isDecimalError(err)) return null;
+    const tpl = DECIMAL_ERROR_TEMPLATES.find(function (t) { return t.match(err); });
+    return tpl ? tpl.build(err) : null;
+  }
+
+  return { TAGS: TAGS, WORLDS: WORLDS, MAX_RUN: MAX_RUN, plan: plan, specForItem: specForItem, soundEvents: soundEvents, longestRun: longestRun, play: play, html: html, digitsOf: digitsOf, DECIMAL_ERROR_TEMPLATES: DECIMAL_ERROR_TEMPLATES, decimalRemediationForError: decimalRemediationForError };
 });
