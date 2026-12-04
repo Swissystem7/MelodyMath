@@ -1098,8 +1098,9 @@
       + '</section>';
   }
 
-  function teacherAssignments() {
-    const rows = store.assignments();
+  function teacherAssignmentsRenderer() {
+    const storeObj = store || {};
+    const rows = typeof storeObj.assignments === 'function' ? storeObj.assignments() : [];
     if (!rows.length) return '<p data-testid="no-assignments">עדיין לא הוקצו משימות.</p>';
     return '<div class="mm-table-wrap"><table class="mm-table" data-testid="assignments-table"><thead><tr><th scope="col">תלמיד/ה</th><th scope="col">משימה</th><th scope="col">הוקצתה</th><th scope="col">מצב</th></tr></thead><tbody>'
       + rows.map(function (a) {
@@ -2137,3 +2138,6 @@
     });
   }
 })();
+  function teacherAssignments() {
+    return teacherAssignmentsRenderer();
+  }
