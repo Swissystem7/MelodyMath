@@ -728,3 +728,333 @@ span.mm-key-dot.mm-note--removed { font-size: 0; }
     padding: 6px !important;
   }
 }
+
+/* MM-AUTO-757: Detailed weekly retention timeline and student alert styles */
+.retention-timeline-container {
+  background: var(--mm-white);
+  border: var(--mm-border);
+  border-radius: var(--mm-radius-lg);
+  box-shadow: var(--mm-press);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 12px 0;
+  direction: rtl;
+}
+
+.retention-timeline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-bottom: 2px dashed var(--mm-lavender);
+  padding-bottom: 12px;
+}
+
+.retention-timeline-titles {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.retention-timeline-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--mm-ink);
+}
+
+.retention-unit-badge {
+  background: var(--mm-lilac-bg);
+  color: var(--mm-ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--mm-ink-soft);
+}
+
+.retention-status-badge {
+  font-size: 13px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--mm-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge-retained {
+  background: var(--mm-mint);
+  color: var(--mm-ink);
+}
+
+.badge-partial {
+  background: var(--mm-yellow);
+  color: var(--mm-ink);
+}
+
+.badge-decay {
+  background: var(--mm-rust-bg);
+  color: var(--mm-rust-ink);
+  border-color: var(--mm-rust);
+}
+
+.badge-due {
+  background: var(--mm-orange);
+  color: var(--mm-ink);
+}
+
+.badge-pending {
+  background: var(--mm-lavender);
+  color: var(--mm-ink-soft);
+}
+
+.retention-timeline-track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.timeline-node {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  background: var(--mm-cream-2);
+  border: 2px solid var(--mm-ink);
+  border-radius: 14px;
+  padding: 10px 6px;
+  min-width: 90px;
+  transition: transform 0.15s ease;
+}
+
+.timeline-node.done {
+  background: var(--mm-white);
+  border-color: var(--mm-ink);
+  box-shadow: 0 3px 0 var(--mm-ink);
+}
+
+.timeline-node.pending {
+  background: var(--mm-lilac-bg);
+  border-style: dashed;
+  opacity: 0.85;
+}
+
+.timeline-node.due {
+  background: var(--mm-cream);
+  border-color: var(--mm-orange);
+  box-shadow: 0 3px 0 var(--mm-orange);
+}
+
+.node-marker {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--mm-ink);
+  background: var(--mm-yellow);
+  font-size: 14px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.timeline-node.done .node-marker {
+  background: var(--mm-mint);
+  color: var(--mm-ink);
+}
+
+.timeline-node.due .node-marker {
+  background: var(--mm-orange);
+  color: var(--mm-white);
+}
+
+.timeline-node.pending .node-marker {
+  background: var(--mm-lavender);
+  color: var(--mm-muted);
+}
+
+.node-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+
+.node-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mm-ink);
+}
+
+.node-score {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--mm-ink);
+}
+
+.node-score .score-pct {
+  font-size: 12px;
+  color: var(--mm-ink-soft);
+}
+
+.node-score .score-empty {
+  color: var(--mm-muted);
+}
+
+.node-time .date-tag {
+  font-size: 11px;
+  color: var(--mm-muted);
+  font-weight: 500;
+}
+
+.timeline-connector {
+  flex: 0 0 24px;
+  height: 4px;
+  background: var(--mm-lavender);
+  border-radius: 2px;
+  align-self: center;
+}
+
+.timeline-connector.active {
+  background: var(--mm-mint);
+}
+
+.timeline-connector.due {
+  background: var(--mm-orange);
+}
+
+.retention-timeline-summary {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--mm-lilac-bg);
+  border-radius: var(--mm-radius);
+  padding: 12px 14px;
+  border: 1.5px solid var(--mm-lavender-2);
+}
+
+.retention-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.retention-metric .metric-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mm-muted);
+}
+
+.retention-metric .metric-value {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--mm-ink);
+}
+
+.retention-metric .text-positive {
+  color: var(--mm-teal);
+}
+
+.retention-metric .font-bold {
+  font-weight: 900;
+}
+
+/* Student Retention Alert Banner */
+.student-retention-alert {
+  display: none;
+  background: var(--mm-cream);
+  border: var(--mm-border);
+  border-radius: var(--mm-radius);
+  box-shadow: 0 5px 0 var(--mm-ink);
+  padding: 14px 18px;
+  margin: 12px 0;
+  direction: rtl;
+  align-items: center;
+  gap: 14px;
+}
+
+.student-retention-alert.active {
+  display: flex;
+}
+
+.retention-alert-icon {
+  font-size: 28px;
+  flex: 0 0 auto;
+  line-height: 1;
+}
+
+.retention-alert-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.retention-alert-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--mm-ink);
+}
+
+.retention-alert-msg {
+  margin: 0;
+  font-size: 14px;
+  color: var(--mm-ink-soft);
+  line-height: 1.35;
+}
+
+.retention-alert-actions {
+  flex: 0 0 auto;
+}
+
+.retention-alert-btn {
+  margin: 0;
+  padding: 8px 16px;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .retention-timeline-track {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .timeline-connector {
+    width: 4px;
+    height: 16px;
+    flex: 0 0 16px;
+  }
+  .timeline-node {
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: right;
+    gap: 12px;
+  }
+  .node-marker {
+    margin-bottom: 0;
+  }
+  .student-retention-alert {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .retention-alert-actions {
+    width: 100%;
+  }
+  .retention-alert-btn {
+    width: 100%;
+  }
+}

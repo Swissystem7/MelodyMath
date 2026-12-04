@@ -169,6 +169,8 @@
       title: 'עשרות, מאות ואלפים בכלים',
       subtitle: 'מבנה עשרוני עד 10,000, חיבור וחיסור עם המרה, כפל ב־10',
       grades: 'ב׳–ג׳',
+      hasExtendedChecks: true,
+      extendedCheckConfig: { supported: true, minQuestions: 6, maxQuestions: 8, questionsCount: 8 },
       skill: {
         music: 'להבחין בין כלים בגבהים שונים (גונג, עוגב, בס, קסילופון) ולשמוע ש־10 צלילים של כלי אחד מתחלפים בצליל אחד של הכלי הנמוך ממנו',
         math: 'ערך המקום, קריאה וכתיבה של מספרים עד 10,000, המרה ופריטה בחיבור ובחיסור, כפל וחילוק ב־10',
@@ -234,6 +236,8 @@
       title: 'תיבות ופְעָמוֹת: כפל',
       subtitle: 'כפולות 2, 4, 5, 10, לוח הכפל, «פי כמה» ושאלה דו־שלבית',
       grades: 'ב׳–ג׳',
+      hasExtendedChecks: true,
+      extendedCheckConfig: { supported: true, minQuestions: 6, maxQuestions: 8, questionsCount: 8 },
       skill: {
         music: 'להרגיש משקל: לספור תיבות לפי ההדגשה, 4 פְעָמוֹת בתיבה, 3 בוואלס, 6 ב־6/8',
         math: 'כפל כקבוצות שוות (תיבות × פְעָמוֹת), חוק החילוף, «פי כמה» ושאלות דו־שלביות',
@@ -652,5 +656,23 @@
     Object.freeze(u.questions);
   });
 
-  return { UNITS: UNITS, SOURCES: SOURCES };
+  const EXTENDED_UNITS = Object.freeze(['music-1', 'times-1', 'frac-4', 'place-1']);
+
+  function hasExtendedChecks(unitId) {
+    return EXTENDED_UNITS.indexOf(unitId) >= 0;
+  }
+
+  function getExtendedUnits() {
+    return UNITS.filter(function (u) {
+      return EXTENDED_UNITS.indexOf(u.id) >= 0;
+    });
+  }
+
+  return {
+    UNITS: UNITS,
+    SOURCES: SOURCES,
+    EXTENDED_UNITS: EXTENDED_UNITS,
+    hasExtendedChecks: hasExtendedChecks,
+    getExtendedUnits: getExtendedUnits
+  };
 });
