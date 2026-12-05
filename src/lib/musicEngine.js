@@ -1377,6 +1377,7 @@
   const api = {
     makeFraction, toFraction, addFractions, compareFractions, fractionText,
     durationToFraction, fractionToDurations, measureFill, TIME_SIGNATURES,
+    NOTE_VALUES, NOTE_ORDER,
     intervalRatio, ratioToHz, harmonic, stringLength, bpmToSeconds, tempoChange,
     MAX_GAIN, HZ_MIN, HZ_MAX, clampHz, clampGain, planSequence,
     ratioText, hzText, harmonicSeries, commonDifference, stringStops,
