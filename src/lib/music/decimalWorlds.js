@@ -451,9 +451,11 @@
   function html(spec, opts) {
     if (!spec) return '';
     const revealed = !!(opts && opts.revealed);
+    const remNote = (opts && opts.remediation) || spec.remediationHe || '';
     return '<div class="decimal-worlds">'
       + '<p class="band-note">' + esc(spec.world.he + ': ' + spec.world.why + '.') + '</p>'
       + '<p class="band-note">' + esc(HOW[spec.kind]) + '</p>'
+      + (remNote ? '<p class="band-note dcw-remediation" dir="rtl">' + esc(remNote) + '</p>' : '')
       + (revealed
         ? '<p class="band-predict dcw-silent">עכשיו בלי צליל: כתבו בטבלת מקומות (שלמים, עשיריות, מאיות) ובדקו שוב.</p>'
         : '<p class="band-predict">לפני שלוחצים — נחשו. אחר כך הקשיבו: כמה שווה צליל אחד?</p>')
@@ -462,5 +464,284 @@
       + '</div>';
   }
 
-  return { TAGS: TAGS, WORLDS: WORLDS, MAX_RUN: MAX_RUN, plan: plan, specForItem: specForItem, soundEvents: soundEvents, longestRun: longestRun, play: play, html: html, digitsOf: digitsOf };
+  // ---- printable RTL aid (never reveals the answer) ----
+  function printableWidget(itemOrSpec) {
+    if (!itemOrSpec) return '';
+    const spec = (itemOrSpec.kind && itemOrSpec.world) ? itemOrSpec : plan(itemOrSpec);
+    if (!spec) return '';
+    if (spec.kind === 'places' || spec.kind === 'shift' || spec.kind === 'add' || spec.kind === 'sub') {
+      return '<div class="sheet-widget sheet-decimal-places" dir="rtl">'
+        + '<table class="sheet-table"><thead><tr><th>שלמים</th><th>.</th><th>עשיריות</th><th>מאיות</th></tr></thead>'
+        + '<tbody><tr><td>&nbsp;</td><td>.</td><td>&nbsp;</td><td>&nbsp;</td></tr></tbody></table>'
+        + '</div>';
+    }
+    if (spec.kind === 'race') {
+      return '<div class="sheet-widget sheet-decimal-race" dir="rtl">'
+        + '<span>משווים קודם עשיריות ואז מאיות — ספרות רבות יותר אינן אומרות גדול יותר.</span>'
+        + '</div>';
+    }
+    if (spec.kind === 'cycle') {
+      return '<div class="sheet-widget sheet-decimal-cycle" dir="rtl">'
+        + '<span>מחזור של 10 עשיריות: □ □ □ □ □ □ □ □ □ □</span>'
+        + '</div>';
+    }
+    if (spec.kind === 'quarter') {
+      return '<div class="sheet-widget sheet-decimal-quarter" dir="rtl">'
+        + '<span>תיבה של 4 רבעים: □ | □ | □ | □</span>'
+        + '</div>';
+    }
+    return spec.world && spec.world.he
+      ? '<div class="sheet-widget sheet-decimal-hint" dir="rtl">[' + esc(spec.world.he) + ']</div>'
+      : '';
+  }
+
+  // ---- common decimal misconception patterns & adaptive remediation drills ----
+  const DECIMAL_ERROR_PATTERNS = Object.freeze({
+    longer_is_larger: {
+      id: 'longer_is_larger',
+      strand: 'decimals',
+      skill: 'decimals',
+      defaultGrade: 'ה',
+      topicPrefix: 'שברים עשרוניים:',
+      world: WORLDS.race,
+      labelHe: 'הטיית "ארוך יותר הוא גדול יותר" בהשוואת עשרוניים',
+      misconceptionHe: 'תפיסה ש־0.45 גדול מ־0.5 כי יש לו יותר ספרות אחרי הנקודה.',
+      remediationHe: 'משווים קודם את ספרת העשיריות (5 עשיריות מול 4 עשיריות), לא את אורך המספר.',
+      buildDrill: function (ctx) {
+        return {
+          prompt: 'מה גדול יותר, 0.5 או 0.45? כתבו את הגדול.',
+          answer: '0.5',
+          hint: '0.5 שווה ל־0.50 (5 עשיריות), ואילו 0.45 הוא 4 עשיריות ו־5 מאיות.',
+          he: 'תיקון השוואת עשרוניים',
+          skill: 'decimals',
+          grade: (ctx && ctx.grade) || 'ה',
+          strand: 'שברים עשרוניים',
+          music: 'tenthNotes',
+          remediationId: 'longer_is_larger',
+          remediationNote: 'משווים קודם עשיריות ואז מאיות: ספרות רבות יותר אינן אומרות גדול יותר.',
+        };
+      },
+    },
+    place_value_mixup: {
+      id: 'place_value_mixup',
+      strand: 'decimals',
+      skill: 'decimals',
+      defaultGrade: 'ה',
+      topicPrefix: 'שברים עשרוניים:',
+      world: WORLDS.places,
+      labelHe: 'בלבול בין עשיריות למאיות בערך המקום',
+      misconceptionHe: 'החלפה בין מקום העשיריות (הספרה הראשונה אחרי הנקודה) למקום המאיות (השנייה).',
+      remediationHe: 'רושמים בטבלת מקומות: שלמים | . | עשיריות | מאיות.',
+      buildDrill: function (ctx) {
+        const promptText = String((ctx && ctx.prompt) || '');
+        if (/\/10\b/.test(promptText)) {
+          return {
+            prompt: 'כתבו כשבר עשרוני: 7/10',
+            answer: '0.7',
+            hint: '7 עשיריות הן 0 שלמים ו־7 במקום העשיריות.',
+            he: 'תיקון כתיבת עשיריות',
+            skill: 'decimals',
+            grade: (ctx && ctx.grade) || 'ה',
+            strand: 'שברים עשרוניים',
+            music: 'tenthNotes',
+            remediationId: 'place_value_mixup',
+            remediationNote: 'עשיריות נכתבות מיד אחרי הנקודה העשרונית.',
+          };
+        }
+        return {
+          prompt: 'במספר 3.46, איזו ספרה במקום המאיות?',
+          answer: '6',
+          hint: 'אחרי הנקודה: הספרה הראשונה היא עשיריות (4) והשנייה היא מאיות (6).',
+          he: 'תיקון ערך מקום עשרוני',
+          skill: 'decimals',
+          grade: (ctx && ctx.grade) || 'ה',
+          strand: 'שברים עשרוניים',
+          music: 'tenthNotes',
+          remediationId: 'place_value_mixup',
+          remediationNote: 'ספרה ראשונה אחרי הנקודה = עשיריות, ספרה שנייה = מאיות.',
+        };
+      },
+    },
+    power_of_ten_shift: {
+      id: 'power_of_ten_shift',
+      strand: 'decimals',
+      skill: 'decimals',
+      defaultGrade: 'ה',
+      topicPrefix: 'שברים עשרוניים:',
+      world: WORLDS.sequencer,
+      labelHe: 'הזזת מקום בכפל וחילוק ב־10, 100 ו־1,000',
+      misconceptionHe: 'הוספת אפסים בסוף כמו במספר שלם או הזזת הנקודה לכיוון ההפוך.',
+      remediationHe: 'בכפל ב־10/100/1,000 כל ספרה עוברת שמאלה (גדלה); בחילוק היא עוברת ימינה (קטנה).',
+      buildDrill: function (ctx) {
+        return {
+          prompt: '36.5 : 100 = ?',
+          answer: '0.365',
+          hint: 'בחילוק ב־100 כל ספרה זזה שני מקומות ימינה.',
+          he: 'תיקון כפל וחילוק ב־10 ו־100',
+          skill: 'decimals',
+          grade: (ctx && ctx.grade) || 'ה',
+          strand: 'שברים עשרוניים',
+          music: 'tenthNotes',
+          remediationId: 'power_of_ten_shift',
+          remediationNote: 'חילוק ב־100 מקטין פי 100 — כל ספרה עוברת שני מקומות ימינה.',
+        };
+      },
+    },
+    decimal_add_sub_align: {
+      id: 'decimal_add_sub_align',
+      strand: 'decimals',
+      skill: 'decimals',
+      defaultGrade: 'ה',
+      topicPrefix: 'חיבור וחיסור שברים עשרוניים',
+      world: WORLDS.kit,
+      labelHe: 'יישור מקומות ופריטה בחיבור וחיסור עשרוניים',
+      misconceptionHe: 'חיבור או חיסור לפי קצה ימין במקום לפי הנקודה העשרונית, או קושי בפריטת שלם לעשר עשיריות.',
+      remediationHe: 'מיישרים שלמים מול שלמים, עשיריות מול עשיריות ומאיות מול מאיות; בחיסור פורטים שלם אחד ל־10 עשיריות.',
+      buildDrill: function (ctx) {
+        const promptText = String((ctx && ctx.prompt) || '');
+        if (/[−-]|עודף|נשארו|מהיר יותר/.test(promptText)) {
+          return {
+            prompt: '5 − 1.6 = ?',
+            answer: '3.4',
+            hint: 'פורטים שלם אחד ל־10 עשיריות: 4.10 − 1.6 (כלומר 4 + 10 עשיריות פחות 1 ו־6 עשיריות).',
+            he: 'תיקון חיסור עשרוניים',
+            skill: 'decimals',
+            grade: (ctx && ctx.grade) || 'ה',
+            strand: 'שברים עשרוניים',
+            music: 'tenthsTogether',
+            remediationId: 'decimal_add_sub_align',
+            remediationNote: 'פורטים שלם אחד ל־10 עשיריות לפני שמחסירים עשיריות.',
+          };
+        }
+        return {
+          prompt: '2.5 + 1.25 = ?',
+          answer: '3.75',
+          hint: '2.5 הוא 2.50: שלמים (2+1=3), עשיריות (5+2=7), מאיות (0+5=5).',
+          he: 'תיקון חיבור עשרוניים',
+          skill: 'decimals',
+          grade: (ctx && ctx.grade) || 'ה',
+          strand: 'שברים עשרוניים',
+          music: 'tenthsTogether',
+          remediationId: 'decimal_add_sub_align',
+          remediationNote: 'מיישרים לפי הנקודה העשרונית: עשיריות מול עשיריות ומאיות מול מאיות.',
+        };
+      },
+    },
+    quarter_fraction_decimal: {
+      id: 'quarter_fraction_decimal',
+      strand: 'decimals',
+      skill: 'decimals',
+      defaultGrade: 'ה',
+      topicPrefix: 'שברים עשרוניים:',
+      world: WORLDS.pop,
+      labelHe: 'מעבר בין שבר פשוט (1/4, 3/4) לשבר עשרוני',
+      misconceptionHe: 'כתיבת 1/4 כ־0.4 או 1.4 במקום 25 מאיות (0.25).',
+      remediationHe: 'שלם אחד הוא 100 מאיות, ולכן רבע שלם הוא 25 מאיות (0.25).',
+      buildDrill: function (ctx) {
+        return {
+          prompt: 'כתבו כשבר עשרוני: 1/4',
+          answer: '0.25',
+          hint: 'רבע מ־100 מאיות הוא 25 מאיות = 0.25.',
+          he: 'תיקון מעבר שבר לעשרוני',
+          skill: 'decimals',
+          grade: (ctx && ctx.grade) || 'ה',
+          strand: 'שברים עשרוניים',
+          music: 'tenthNotes',
+          remediationId: 'quarter_fraction_decimal',
+          remediationNote: '1/4 = 25/100 = 0.25 (לא 0.4).',
+        };
+      },
+    },
+    decimal_rounding: {
+      id: 'decimal_rounding',
+      strand: 'decimals',
+      skill: 'decimals',
+      defaultGrade: 'ה',
+      topicPrefix: 'חיבור וחיסור שברים עשרוניים',
+      world: WORLDS.race,
+      labelHe: 'עיגול שברים עשרוניים לעשיריות ולשלם',
+      misconceptionHe: 'חיתוך הספרות האחרונות במקום בדיקה איזה מועמד קרוב יותר.',
+      remediationHe: 'בודקים את הספרה הבאה: 5 ומעלה עולים למועמד הבא, 4 ומטה נשארים.',
+      buildDrill: function (ctx) {
+        return {
+          prompt: 'עגלו את 3.68 לעשיריות.',
+          answer: '3.7',
+          hint: '3.68 נמצא 8 מאיות מעל 3.6 ורק 2 מאיות מתחת ל־3.7.',
+          he: 'תיקון עיגול עשרוניים',
+          skill: 'decimals',
+          grade: (ctx && ctx.grade) || 'ה',
+          strand: 'שברים עשרוניים',
+          music: 'tenthsTogether',
+          remediationId: 'decimal_rounding',
+          remediationNote: 'בודקים לאיזה מועמד המספר קרוב יותר על ציר העשיריות.',
+        };
+      },
+    },
+  });
+
+  function tryPlanAnyTag(entry) {
+    if (!entry || typeof entry !== 'object') return null;
+    if (entry.music && TAGS.indexOf(entry.music) >= 0) return plan(entry);
+    for (let i = 0; i < TAGS.length; i++) {
+      const s = plan(Object.assign({}, entry, { music: TAGS[i] }));
+      if (s) return s;
+    }
+    return null;
+  }
+
+  function diagnoseDecimalError(entry) {
+    if (!entry || typeof entry !== 'object') return null;
+    const prompt = String(entry.prompt || '');
+    const skill = String(entry.skill || '').toLowerCase();
+    const strand = String(entry.strand || '');
+    const spec = tryPlanAnyTag(entry);
+
+    let pattern = null;
+    if (spec) {
+      if (spec.kind === 'race') pattern = DECIMAL_ERROR_PATTERNS.longer_is_larger;
+      else if (spec.kind === 'places' || spec.kind === 'cycle') pattern = DECIMAL_ERROR_PATTERNS.place_value_mixup;
+      else if (spec.kind === 'shift') pattern = DECIMAL_ERROR_PATTERNS.power_of_ten_shift;
+      else if (spec.kind === 'add' || spec.kind === 'sub' || spec.kind === 'up' || spec.kind === 'cross') pattern = DECIMAL_ERROR_PATTERNS.decimal_add_sub_align;
+      else if (spec.kind === 'quarter') pattern = DECIMAL_ERROR_PATTERNS.quarter_fraction_decimal;
+      else if (spec.kind === 'round') pattern = DECIMAL_ERROR_PATTERNS.decimal_rounding;
+      else pattern = DECIMAL_ERROR_PATTERNS.place_value_mixup;
+    } else if (/עשרוני|עשיריות|מאיות|אלפיות|\d+\.\d+/.test(prompt) || skill === 'decimals' || strand === 'decimals' || strand === 'שברים עשרוניים') {
+      if (/מה גדול יותר|סדרו מהקטן/.test(prompt)) pattern = DECIMAL_ERROR_PATTERNS.longer_is_larger;
+      else if (/עגלו/.test(prompt)) pattern = DECIMAL_ERROR_PATTERNS.decimal_rounding;
+      else if (/1\/4|0\.75|0\.25/.test(prompt)) pattern = DECIMAL_ERROR_PATTERNS.quarter_fraction_decimal;
+      else if (/[×:]\s*(10|100|1,000)/.test(prompt)) pattern = DECIMAL_ERROR_PATTERNS.power_of_ten_shift;
+      else if (/[+−-]|עודף|נשארו|מהיר יותר/.test(prompt)) pattern = DECIMAL_ERROR_PATTERNS.decimal_add_sub_align;
+      else pattern = DECIMAL_ERROR_PATTERNS.place_value_mixup;
+    }
+
+    if (!pattern) return null;
+    const drill = pattern.buildDrill(entry);
+    return {
+      patternId: pattern.id,
+      strand: pattern.strand,
+      grade: entry.grade || drill.grade || pattern.defaultGrade,
+      topicPrefix: pattern.topicPrefix,
+      world: pattern.world,
+      labelHe: pattern.labelHe,
+      misconceptionHe: pattern.misconceptionHe,
+      remediationHe: pattern.remediationHe,
+      drill: drill,
+    };
+  }
+
+  return {
+    TAGS: TAGS,
+    WORLDS: WORLDS,
+    MAX_RUN: MAX_RUN,
+    DECIMAL_ERROR_PATTERNS: DECIMAL_ERROR_PATTERNS,
+    plan: plan,
+    specForItem: specForItem,
+    soundEvents: soundEvents,
+    longestRun: longestRun,
+    play: play,
+    html: html,
+    printableWidget: printableWidget,
+    diagnoseDecimalError: diagnoseDecimalError,
+    digitsOf: digitsOf,
+  };
 });
