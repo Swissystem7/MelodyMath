@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>שומעים פונקציה — גדילה ודעיכה (807)</title>
+<meta name="description" content="תרגול גדילה ודעיכה לשאלון 807 עם סוניפיקציה: שומעים את M(t) = M₀ · qᵗ ואיך הלוג מיישר את האקספוננט. בלי חשבון, בלי שרת.">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -17,73 +18,126 @@
     --indigo:#d97757; --indigo-dark:#9a3412; --indigo-light:color-mix(in srgb, #d97757 12%, #ffffff);
     --ink:#1f1e1d; --muted:#6b6a65; --line:#e8e6dc;
     --ok:#137a43; --ok-bg:color-mix(in srgb, #137a43 12%, #ffffff); --bad:#9a3412; --bad-bg:color-mix(in srgb, #9a3412 12%, #ffffff);
-    --card:#ffffff; --bg:#faf9f5;
+    --card:#ffffff; --bg:#faf9f5; --soft:#f4f1ea; --sand:#f0ead6;
     --font:"Assistant","Heebo","Rubik","Segoe UI",system-ui,sans-serif;
+    --font-heading:"Lora","Merriweather","Georgia","Frank Ruhl Hofshi",serif;
+    --r-sm:12px; --r-md:16px; --r-lg:20px; --r-pill:999px;
+    --e-1:0 4px 12px rgba(27,20,70,.06), 0 1px 3px rgba(27,20,70,.08);
+    --e-2:0 8px 24px rgba(27,20,70,.12);
+    --surface-2:color-mix(in srgb, var(--ink) 3%, var(--card));
   }
   @media (prefers-color-scheme: dark){
     :root{
       --indigo:#e08264; --indigo-dark:#d97757; --indigo-light:color-mix(in srgb, #e08264 15%, #2b2a27);
       --ink:#faf9f5; --muted:#a8a69f; --line:#3e3d39;
       --ok:#4e9a70; --ok-bg:color-mix(in srgb, #4e9a70 15%, #2b2a27); --bad:#e08264; --bad-bg:color-mix(in srgb, #e08264 15%, #2b2a27);
-      --card:#2b2a27; --bg:#1f1e1d;
+      --card:#2b2a27; --bg:#1f1e1d; --soft:#2b2a27; --sand:#2b2a27;
+      --surface-2:color-mix(in srgb, #ffffff 5%, var(--card));
+    }
+    .btn-primary, .btn-audio, .tab.on{
+      color:#1f1e1d;
     }
   }
   *{box-sizing:border-box}
+  html,body{overflow-x:hidden}
   body{
     margin:0; background:var(--bg); color:var(--ink);
-    font-family:var(--font);
+    font-family:var(--font); font-size:1.05rem;
     line-height:1.6; padding:16px;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
   }
-  .wrap{max-width:640px; margin:0 auto;}
-  header{text-align:center; padding:18px 0 8px;}
-  h1{font-size:1.6rem; margin:0 0 6px; color:var(--indigo-dark);}
+  .wrap{max-width:720px; margin:0 auto;}
+  header{text-align:center; padding:32px 12px 14px;}
+  .eyebrow{font-size:.85rem; font-weight:800; letter-spacing:.05em; color:var(--indigo-dark); margin:0 0 10px; text-transform:uppercase;}
+  h1{font-family:var(--font-heading); font-size:clamp(2rem, 5vw, 2.8rem); line-height:1.2; letter-spacing:-.02em; margin:0 0 12px; color:var(--ink); text-wrap:balance;}
   .pilot{display:inline-block; background:var(--indigo-light); color:var(--indigo-dark);
-    font-size:.82rem; font-weight:600; padding:4px 12px; border-radius:999px;}
-  .sub{color:var(--muted); font-size:.95rem; margin-top:8px;}
-  .card{background:var(--card); border:1px solid var(--line); border-radius:16px;
-    padding:20px; margin:16px 0; box-shadow:0 1px 3px rgba(0,0,0,.04);}
-  .tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:4px;}
-  .tab{flex:1 1 auto; min-width:90px; padding:12px 8px; border-radius:14px; border:1px solid var(--line);
-    background:#fff; color:var(--ink); font-size:.95rem; font-weight:600; cursor:pointer; text-align:center;}
-  .tab.on{background:var(--indigo); color:#fff; border-color:var(--indigo);}
-  .prompt{font-size:1.12rem; margin:4px 0 14px;}
-  .givens{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;}
-  .chip{background:var(--indigo-light); color:var(--indigo-dark); border-radius:12px;
-    padding:8px 14px; font-weight:700; font-size:1rem;}
-  .chip small{font-weight:500; color:var(--muted); display:block; font-size:.72rem;}
-  .audio-row{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:6px 0 16px;}
-  .btn{border:none; border-radius:14px; padding:14px 18px; font-size:1rem; font-weight:700;
-    cursor:pointer; min-height:50px;}
-  .btn-primary{background:var(--indigo); color:#fff;}
-  .btn-primary:active{background:var(--indigo-dark);}
-  .btn-audio{background:#fff; color:var(--indigo-dark); border:1.5px solid var(--indigo);}
-  .btn-ghost{background:#fff; color:var(--muted); border:1px solid var(--line);}
-  .toggle{display:flex; align-items:center; gap:8px; font-size:.9rem; color:var(--muted); cursor:pointer;}
-  .toggle input{width:20px; height:20px; accent-color:var(--indigo);}
-  .modelabel{font-size:.82rem; color:var(--muted); margin:-6px 0 14px;}
+    font-size:.85rem; font-weight:800; padding:8px 16px; border-radius:var(--r-pill); border:1.5px solid color-mix(in srgb, var(--indigo) 30%, var(--line));}
+  .sub{color:var(--muted); font-size:1.05rem; margin:16px auto 0; max-width:36rem;}
+  .sub b{color:var(--ink);}
+  .formula-chip{display:inline-block; margin-top:16px; padding:12px 24px; border-radius:var(--r-md);
+    background:var(--card); border:2px solid var(--line); box-shadow:var(--e-1);
+    font-size:1.35rem; font-weight:900; direction:ltr; unicode-bidi:isolate; color:var(--indigo-dark);}
+  .curve{display:block; width:100%; max-width:440px; height:auto; margin:20px auto 0; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.05));}
+  .curve-grow{fill:none; stroke:var(--indigo); stroke-width:3.5; stroke-linecap:round;}
+  .curve-decay{fill:none; stroke:var(--muted); stroke-width:3.5; stroke-linecap:round; stroke-dasharray:2 8;}
+  .card{background:var(--card); border:2px solid var(--line); border-radius:var(--r-lg);
+    padding:24px; margin:20px 0; box-shadow:var(--e-1);}
+  .steps{display:grid; grid-template-columns:1fr; gap:12px; margin:0; padding:0; list-style:none;}
+  .steps li{background:var(--surface-2); border:1.5px solid var(--line); border-radius:var(--r-md); padding:14px 16px; font-size:1rem;}
+  .steps b{color:var(--indigo-dark);}
+  .tabs{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:4px; background:var(--surface-2); border:2px solid var(--line); border-radius:var(--r-lg); padding:8px;}
+  .tab{flex:1 1 auto; min-width:100px; min-height:44px; padding:12px 14px; border-radius:14px; border:1.5px solid transparent;
+    background:transparent; color:var(--ink); font:inherit; font-size:1rem; font-weight:800; cursor:pointer; text-align:center; transition:all .15s ease;}
+  .tab:hover{border-color:var(--line); background:var(--card);}
+  .tab.on{background:var(--indigo); color:#fff; border-color:var(--indigo-dark); box-shadow:0 2px 6px rgba(217,119,87,0.3);}
+  .prompt{font-family:var(--font-heading); font-size:1.35rem; line-height:1.5; font-weight:700; margin:6px 0 20px; text-wrap:balance;}
+  .givens{display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px;}
+  .chip{background:var(--indigo-light); color:var(--indigo-dark); border:1.5px solid color-mix(in srgb, var(--indigo) 30%, var(--line)); border-radius:14px;
+    padding:10px 18px; font-weight:800; font-size:1.2rem; min-width:84px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,0.04);}
+  .chip small{font-weight:700; color:var(--muted); display:block; font-size:.75rem; text-transform:uppercase;}
+  .audio-row{display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:10px 0 20px;}
+  .btn{border:2px solid transparent; border-radius:16px; padding:14px 20px; font:inherit; font-size:1.05rem; font-weight:800;
+    cursor:pointer; min-height:48px; min-width:48px; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:transform .1s ease, background .15s ease;}
+  .btn-primary{background:var(--indigo); color:#fff; border-color:var(--indigo-dark); box-shadow:0 4px 14px color-mix(in srgb, var(--indigo) 35%, transparent);}
+  .btn-primary:hover{background:var(--indigo-dark);}
+  .btn-primary:active{background:var(--indigo-dark); transform:translateY(2px);}
+  .btn-audio{background:var(--indigo); color:#fff; border-color:var(--indigo-dark); box-shadow:var(--e-2);}
+  .btn-audio:hover{background:var(--indigo-dark);}
+  .btn-ghost{background:var(--card); color:var(--ink); border:2px solid var(--line); box-shadow:var(--e-1);}
+  .btn-ghost:hover{border-color:var(--indigo); color:var(--indigo-dark); background:var(--surface-2);}
+  button:disabled{opacity:.5; cursor:not-allowed; transform:none!important;}
+  .toggle{display:flex; align-items:center; gap:10px; font-size:.95rem; font-weight:700; color:var(--muted); cursor:pointer; min-height:48px; padding:0 8px;}
+  .toggle input{width:24px; height:24px; accent-color:var(--indigo); cursor:pointer;}
+  .modelabel{font-size:.95rem; color:var(--muted); margin:-4px 0 18px; background:var(--surface-2); border:1.5px solid var(--line); border-radius:var(--r-md); padding:12px 16px;}
   .modelabel b{color:var(--indigo-dark);}
-  .answer{display:flex; gap:10px; align-items:stretch;}
-  input[type=text]{flex:1; min-width:0; min-height:44px; padding:14px; font-size:1.2rem; border:1.5px solid var(--line);
-    border-radius:14px; text-align:center; font-family:inherit;}
-  input[type=text]:focus{border-color:var(--indigo);}
-  .feedback{margin-top:16px; padding:14px 16px; border-radius:14px; font-size:1rem; display:none;}
-  .feedback.ok{display:block; background:var(--ok-bg); border:1px solid #bbf7d0; color:#166534;}
-  .feedback.bad{display:block; background:var(--bad-bg); border:1px solid #fecaca; color:#991b1b;}
-  .sol{margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); font-size:.98rem; color:var(--ink);}
-  .sol code{background:#f1f5f9; padding:2px 7px; border-radius:6px; font-size:.95rem; direction:ltr; display:inline-block;}
-  .sol .formula{background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:10px 12px; margin-top:10px; direction:ltr; text-align:left;}
-  .scorebar{display:flex; justify-content:space-around; text-align:center; margin-top:4px;}
-  .scorebar div{flex:1;}
-  .scorebar .n{font-size:1.5rem; font-weight:800; color:var(--indigo-dark);}
-  .scorebar .l{font-size:.78rem; color:var(--muted);}
-  footer{text-align:center; color:var(--muted); font-size:.9rem; padding:20px 0 8px;}
-  footer a{color:var(--indigo); text-decoration:none; font-weight:600; margin:0 6px;}
-  .hint{font-size:.85rem; color:var(--muted); margin-top:10px;}
-  .btn:focus-visible,.tab:focus-visible,input:focus-visible,footer a:focus-visible,.mm-skip:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
-  .tab{min-height:44px}
-  .mm-skip{position:absolute;inset-inline-start:8px;top:8px;z-index:20;padding:8px 12px;background:#1e293b;color:#fff;border-radius:8px;transform:translateY(-120%);font-weight:700}
+  .scrub{display:block; margin-top:8px; font-weight:700;}
+  .scrub input[type=range]{width:100%; height:40px; accent-color:var(--indigo); cursor:pointer;}
+  .answer{display:flex; gap:12px; align-items:stretch;}
+  input[type=text]{flex:1; min-width:0; min-height:44px; padding:14px; font-size:1.4rem; font-weight:800; border:2px solid var(--line);
+    border-radius:16px; text-align:center; font-family:inherit; background:var(--card); color:var(--ink); box-shadow:inset 0 2px 4px rgba(0,0,0,0.02);}
+  input[type=text]:focus{border-color:var(--indigo); box-shadow:0 0 0 4px color-mix(in srgb, var(--indigo) 20%, transparent); outline:none;}
+  .feedback{margin-top:18px; padding:16px 18px; border-radius:16px; font-size:1.05rem; display:none; overflow-wrap:anywhere; font-weight:700;}
+  .feedback.ok{display:block; background:var(--ok-bg); border:2px solid color-mix(in srgb, var(--ok) 40%, var(--card)); color:var(--ink); box-shadow:var(--e-1);}
+  .feedback.bad{display:block; background:var(--bad-bg); border:2px solid color-mix(in srgb, var(--bad) 40%, var(--card)); color:var(--ink); box-shadow:var(--e-1);}
+  .sol{margin-top:14px; padding-top:14px; border-top:2px dashed var(--line); font-size:1rem; color:var(--ink); font-weight:normal;}
+  .sol code{background:var(--surface-2); border:1.5px solid var(--line); padding:4px 10px; border-radius:8px; font-size:1rem; direction:ltr; display:inline-block; font-weight:700;}
+  .sol .formula{background:color-mix(in srgb, var(--sand) 50%, var(--card)); border:1.5px solid var(--line); border-radius:12px; padding:12px 16px; margin-top:12px; direction:ltr; text-align:left; font-weight:700;}
+  .scorebar{display:flex; justify-content:space-around; text-align:center; margin-top:4px; gap:12px;}
+  .scorebar div{flex:1; background:var(--surface-2); border:2px solid var(--line); border-radius:var(--r-md); padding:14px 10px; box-shadow:var(--e-1);}
+  .scorebar .n{font-size:1.8rem; font-weight:900; color:var(--indigo-dark); background:none; border:0; padding:0;}
+  .scorebar .l{font-size:.85rem; font-weight:700; color:var(--muted); background:none; border:0; padding:0; text-transform:uppercase;}
+  footer{text-align:center; color:var(--muted); font-size:.95rem; padding:28px 0 12px;}
+  footer a{color:var(--indigo-dark); text-decoration:none; font-weight:800; margin:0 8px; display:inline-flex; align-items:center; min-height:48px; min-width:48px; justify-content:center; transition:color .15s;}
+  footer a:hover{color:var(--indigo);}
+  .hint{font-size:.92rem; color:var(--muted); margin-top:12px; overflow-wrap:anywhere; font-weight:600;}
+  .btn:focus-visible,.tab:focus-visible,input:focus-visible,footer a:focus-visible,.mm-skip:focus-visible{outline:3px solid var(--indigo); outline-offset:2px}
+  .mm-skip{position:absolute; inset-inline-start:12px; top:12px; z-index:20; padding:10px 16px; background:#1e293b; color:#fff; border-radius:10px; transform:translateY(-140%); font-weight:800; transition:transform .2s;}
   .mm-skip:focus{transform:none}
   #main:focus{outline:none}
+  @media (min-width:768px){
+    body{padding:28px;}
+    .wrap{max-width:880px;}
+    .steps{grid-template-columns:repeat(3, 1fr);}
+    .prompt{font-size:1.5rem;}
+    .audio-row{flex-wrap:nowrap;}
+    .answer{max-width:560px;}
+  }
+  @media (max-width:480px){
+    body{padding:12px;}
+    .card{padding:16px;}
+    .tabs{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+    .tab{min-width:0;}
+    .audio-row .btn{width:100%;}
+    .audio-row #descBtn, .audio-row #cmpBtn{flex:1 1 calc(50% - 6px); width:auto;}
+    .answer{flex-direction:column; gap:10px;}
+    .answer .btn{width:100%;}
+    h1{font-size:1.85rem;}
+    .formula-chip{font-size:1.15rem; padding:10px 16px;}
+    .scorebar{gap:8px;}
+    .scorebar div{padding:10px 4px;}
+    .scorebar .n{font-size:1.5rem;}
+    .scorebar .l{font-size:.75rem;}
+  }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="src/sefirot.css">
@@ -92,10 +146,24 @@
 <a class="mm-skip" href="#main">דלגו לתוכן</a>
 <main class="wrap" id="main" tabindex="-1">
   <header>
-    <h1>🎧 שומעים פונקציה</h1>
+    <p class="eyebrow">שומעים פונקציה · שאלון 807</p>
+    <h1>🎧 גדילה ודעיכה — שומעים את האקספוננט</h1>
     <span class="pilot">מוצר סוניפיקציה · לא תרגול א׳–ו׳ · שאלון 807</span>
     <div class="sub">תרגול <b>M(t) = M₀ · qᵗ</b> — ושומעים איך הלוג מיישר את האקספוננט</div>
+    <div><span class="formula-chip">M(t) = M₀ · q<sup>t</sup></span></div>
+    <svg class="curve" viewBox="0 0 420 120" role="img" aria-label="עקומת גדילה מעריכית עולה ועקומת דעיכה יורדת">
+      <path class="curve-grow" d="M10 105 C 120 100, 220 82, 300 48 C 350 28, 385 16, 410 10" />
+      <path class="curve-decay" d="M10 18 C 110 30, 200 62, 290 88 C 340 100, 380 106, 410 108" />
+    </svg>
   </header>
+
+  <div class="card" aria-label="איך עובדים כאן">
+    <ol class="steps">
+      <li><b>1 · קוראים</b> את נתוני המודל: M₀, ‏q ו־t.</li>
+      <li><b>2 · שומעים</b> את הסריקה — גובה הצליל עוקב אחרי הערך.</li>
+      <li><b>3 · עונים</b> במספר, ובודקים עם פתרון מלא.</li>
+    </ol>
+  </div>
 
   <div class="card">
     <div class="tabs" id="tabs" role="tablist" aria-label="סוג השאלה" aria-orientation="horizontal">
@@ -117,19 +185,19 @@
       <label class="toggle"><input type="checkbox" id="linMode"> מצב Hz לינארי</label>
     </div>
     <div class="modelabel" id="modeLabel"></div>
-    <label class="hint" for="tScrub">נקודה על ציר הזמן — שומעים את M באותו t
+    <label class="hint scrub" for="tScrub">נקודה על ציר הזמן — שומעים את M באותו t
       <input id="tScrub" type="range" min="0" max="100" value="0" aria-valuemin="0" aria-valuemax="100" aria-label="מיקום t בסריקה">
     </label>
     <div class="hint" id="tScrubVal" aria-live="polite"></div>
 
-    <div class="answer">
+    <div class="answer" style="margin-top:16px;">
       <input type="text" id="ans" inputmode="decimal" autocomplete="off" placeholder="התשובה…" aria-label="התשובה">
       <button type="button" class="btn btn-primary" id="checkBtn">בדוק</button>
     </div>
     <div class="hint" id="hint"></div>
 
     <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
-    <div style="margin-top:14px; display:flex; gap:10px;">
+    <div style="margin-top:18px; display:flex; gap:10px;">
       <button type="button" class="btn btn-ghost" id="nextBtn" style="flex:1;">שאלה הבאה</button>
     </div>
   </div>
@@ -144,7 +212,7 @@
 
   <footer>
     <div><a href="index.html">חזרה לתרגול</a> · <a href="functions.html">שומעים פונקציה</a> · <a href="landing.html">אודות</a></div>
-    <div style="margin-top:8px; font-size:.8rem;">שומעים פונקציה · MelodyMath</div>
+    <div style="margin-top:8px; font-size:.85rem;">שומעים פונקציה · MelodyMath</div>
   </footer>
 </main>
 
@@ -265,15 +333,12 @@ function check(){
   if(rawIn===''){ flash('הקלד תשובה מספרית לפני הבדיקה.'); return; }
   const val=parseStudentNumber(rawIn);
   if(!isFinite(val)){ flash('הקלט אינו מספר תקין — נסה שוב.'); return; }
-
   answered=true;
   document.getElementById('ans').disabled=true;
   const ok = closeEnough(val, prob.expected, prob.dec, rawIn);
-
   if(ok){ store.score++; store.streak++; if(store.streak>store.best)store.best=store.streak; }
   else { store.streak=0; }
   save(); paintScore();
-
   const fb=document.getElementById('feedback');
   fb.className='feedback '+(ok?'ok':'bad');
   fb.innerHTML = (ok?'✅ נכון! ':`❌ לא מדויק. התשובה: <b>${fmt(prob.expected)}</b> `)
@@ -297,7 +362,6 @@ function solution(){
   if(type==='q'){
     return `<div class="sol">פתרון: <code>q = (${fmt(Mshown)} / ${fmt(M0)})^(1/${t}) = ${fmt(expected)}</code></div>`;
   }
-  // t — the didactic log formula
   return `<div class="sol">מבודדים את t בעזרת לוגריתם:
     <div class="formula">t = log(M / M₀) / log(q)<br>
     t = log(${fmt(Mshown)} / ${fmt(M0)}) / log(${fmt(q)}) = <b>${fmt(expected)}</b></div>
@@ -381,7 +445,6 @@ render();
 
 // ---------- self-check (runs once, silent unless it fails) ----------
 (function selfTest(){
-  // M(t)=M0*q^t consistency across the three solvers
   const M0=200,q=1.2,t=5;
   const M=M0*Math.pow(q,t);
   const gotQ=Math.pow(M/M0,1/t);
