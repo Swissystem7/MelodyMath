@@ -7,11 +7,27 @@
     Object.assign(root, api);
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  // Hebrew fallback wording lives in dashboardStrings.js so a teacher-facing
+  // label can change without touching the aggregation math (same split as the
+  // measurement conversion cards).
+  const { DASHBOARD_FALLBACKS } = require('./dashboardStrings.js');
+
   // Raw roster JSON (storage, paste, import) may carry a null session, an
   // items field that is not an array, or a null item. Skip those rows so one
   // bad row does not blank the whole class dashboard with a TypeError.
   function isRow(x) {
     return !!x && typeof x === 'object';
+  }
+
+  // Copy an object's own enumerable keys into a null-prototype map so a roster
+  // keyed by a name like "__proto__" or "constructor" is stored as a real own
+  // property instead of mutating the prototype and vanishing from the board.
+  function toStudentMap(obj) {
+    const map = Object.create(null);
+    if (obj && typeof obj === 'object') {
+      Object.keys(obj).forEach(function (k) { map[k] = obj[k]; });
+    }
+    return map;
   }
 
   function sessionsOf(student) {
@@ -35,7 +51,7 @@
     // instead of vanishing from the report and writing into Object.prototype.
     const bySkill = Object.create(null);
     items.forEach(function (it) {
-      const k = it.skill || 'אחר';
+      const k = it.skill || DASHBOARD_FALLBACKS.skill;
       const g = bySkill[k] || (bySkill[k] = { skill: k, total: 0, correct: 0 });
       g.total += 1;
       if (it.correct) g.correct += 1;
@@ -55,8 +71,8 @@
     const missCount = Object.create(null);
     items.forEach(function (it) {
       if (it.correct) return;
-      const key = it.prompt || it.skill || '?';
-      if (!missCount[key]) missCount[key] = { prompt: key, skill: it.skill || '', count: 0 };
+      const key = it.prompt || it.skill || DASHBOARD_FALLBACKS.prompt;
+      if (!missCount[key]) missCount[key] = { prompt: key, skill: it.skill || DASHBOARD_FALLBACKS.kind, count: 0 };
       missCount[key].count += 1;
     });
 
@@ -103,7 +119,7 @@
       }
     }
 
-    let studentsMap = {};
+    let studentsMap = Object.create(null);
     if (data && typeof data === 'object') {
       if (data.students && typeof data.students === 'object') {
         if (Array.isArray(data.students)) {
@@ -111,7 +127,7 @@
             if (st && st.name) studentsMap[st.name] = st;
           });
         } else {
-          studentsMap = data.students;
+          studentsMap = toStudentMap(data.students);
         }
       } else if (Array.isArray(data)) {
         data.forEach(function (st) {
@@ -128,13 +144,13 @@
                   if (st && st.name) studentsMap[st.name] = st;
                 });
               } else {
-                studentsMap = parsed.students;
+                studentsMap = toStudentMap(parsed.students);
               }
             }
           }
         } catch (e) {}
       } else {
-        studentsMap = data;
+        studentsMap = toStudentMap(data);
       }
     }
 
@@ -171,12 +187,68 @@
     });
   }
 
+  // A single student's report by name, or null when the roster has no such
+  // child. Lets a teacher drill into one student from the class board without
+  // re-parsing the raw store.
+  function getStudentReport(name, rawStoreData) {
+    if (name == null) return null;
+    const rows = getDashboardData(rawStoreData);
+    for (let i = 0; i < rows.length; i += 1) {
+      if (rows[i].name === name) return rows[i];
+    }
+    return null;
+  }
+
+  // Class-level roll-up for the teacher summary header: how many children, how
+  // many practice items, the pooled accuracy, the widest recurring skill gaps
+  // (counted across the whole class) and the names of children below 50%.
+  function summarizeClass(rawStoreData) {
+    const rows = getDashboardData(rawStoreData);
+    let totalPractices = 0;
+    let correct = 0;
+    const gapTally = Object.create(null);
+    rows.forEach(function (row) {
+      totalPractices += row.total;
+      correct += row.correct;
+      (row.repeatingErrors || []).forEach(function (err) {
+        const key = err.skill || err.prompt || '?';
+        if (!gapTally[key]) gapTally[key] = { skill: key, count: 0 };
+        gapTally[key].count += err.count;
+      });
+    });
+    const topGaps = Object.keys(gapTally)
+      .map(function (k) { return gapTally[k]; })
+      .sort(function (a, b) { return b.count - a.count; });
+    const accuracy = totalPractices ? correct / totalPractices : 0;
+    return {
+      students: rows.length,
+      totalPractices: totalPractices,
+      correct: correct,
+      accuracy: accuracy,
+      successRate: accuracy,
+      topGaps: topGaps,
+      needsHelp: rows
+        .filter(function (r) { return r.total > 0 && r.accuracy < 0.5; })
+        .map(function (r) { return r.name; }),
+    };
+  }
+
+  // Round a 0..1 ratio to a whole percentage string ("50%"). Guards against a
+  // missing or non-finite value so the board never prints "NaN%".
+  function formatPercent(value) {
+    const n = typeof value === 'number' && isFinite(value) ? value : 0;
+    return Math.round(n * 100) + '%';
+  }
+
   return {
     isRow: isRow,
     sessionsOf: sessionsOf,
     allItems: allItems,
     buildStudentReport: buildStudentReport,
     getDashboardData: getDashboardData,
+    getStudentReport: getStudentReport,
+    summarizeClass: summarizeClass,
+    formatPercent: formatPercent,
     extractDashboardData: getDashboardData,
     formatDashboardData: getDashboardData,
   };
