@@ -150,12 +150,21 @@
     try {
       const json = clean.startsWith('{') ? clean : b64Decode(clean);
       const data = JSON.parse(json);
-      return data && typeof data === 'object' ? { ok: true, data: data } : { ok: false, error: 'not-object' };
+      return data && typeof data === 'object' && !Array.isArray(data)
+        ? { ok: true, data: data }
+        : { ok: false, error: 'not-object' };
     } catch (e) { return { ok: false, error: 'invalid' }; }
   }
 
   function importPayload(raw, targetClassCode, storage) {
-    const unp = typeof raw === 'string' ? unpackPayload(raw) : { ok: true, data: raw };
+    let unp;
+    if (typeof raw === 'string') {
+      unp = unpackPayload(raw);
+    } else if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      unp = { ok: true, data: raw };
+    } else {
+      unp = { ok: false, error: raw == null ? 'empty' : 'not-object' };
+    }
     if (!unp.ok) return { ok: false, error: unp.error, message: 'קוד QR או מחרוזת שיתוף אינם תקינים.' };
     const data = unp.data, cCode = targetClassCode || data.classCode || 'default';
     if (data.students && TEACHER.importRoster) {
@@ -163,10 +172,14 @@
       return res.ok ? { ok: true, type: 'roster', res: res, message: TEACHER.summarizeImport ? TEACHER.summarizeImport(res) : 'הרוסטר יובא בהצלחה!' }
                      : { ok: false, error: res.error, message: 'ייבוא הרוסטר נכשל.' };
     }
-    if (data.type === 'student' && data.student && data.student.name && TEACHER.importRoster) {
-      const r = { v: 1, classCode: cCode, students: {} };
-      r.students[data.student.name] = data.student;
-      TEACHER.importRoster(cCode, r, storage);
+    if (data.type === 'student' && data.student && typeof data.student.name === 'string' && TEACHER.importRoster) {
+      const students = Object.create(null);
+      students[data.student.name] = data.student;
+      const r = { v: 1, classCode: cCode, students: students };
+      const res = TEACHER.importRoster(cCode, r, storage);
+      if (!res?.ok || res.skipped > 0) {
+        return { ok: false, error: res?.error || 'shape', message: 'פורמט הנתונים אינו מוכר.' };
+      }
       return { ok: true, type: 'student', name: data.student.name, message: 'התקדמות התלמיד/ה ' + data.student.name + ' יובאה בהצלחה!' };
     }
     return { ok: false, error: 'shape', message: 'פורמט הנתונים אינו מוכר.' };
