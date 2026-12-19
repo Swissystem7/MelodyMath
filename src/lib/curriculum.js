@@ -551,18 +551,167 @@
     try { return typeof require === 'function' ? require('./mastery') : null; } catch (e) { return null; }
   }
 
+  function getMeasure() {
+    if (typeof globalThis !== 'undefined' && typeof globalThis.diagnoseMeasureError === 'function') return globalThis;
+    try { return typeof require === 'function' ? require('./measure') : null; } catch (e) { return null; }
+  }
+
+  function getDecimalWorlds() {
+    if (typeof globalThis !== 'undefined' && globalThis.MM_DECIMAL_WORLDS) return globalThis.MM_DECIMAL_WORLDS;
+    try { return typeof require === 'function' ? require('./music/decimalWorlds') : null; } catch (e) { return null; }
+  }
+
   function dataStrandTopics(grade) {
     const rows = grade ? rowsForGrade(grade) : MATRIX;
     return rows.filter(function (r) { return r.strand === 'data'; }).map(function (r) { return r.topic; });
   }
 
+  function findRemediationRow(diagnosis, gradeHint) {
+    if (!diagnosis) return null;
+    const g = gradeHint || diagnosis.grade || null;
+    const strand = diagnosis.strand;
+    const prefix = diagnosis.topicPrefix || '';
+    if (g && prefix) {
+      const exact = MATRIX.find(function (r) {
+        return r.grade === g && r.strand === strand && r.topic.indexOf(prefix) === 0;
+      });
+      if (exact) return exact;
+    }
+    if (prefix) {
+      const byPrefix = MATRIX.find(function (r) {
+        return r.strand === strand && r.topic.indexOf(prefix) === 0;
+      });
+      if (byPrefix) return byPrefix;
+    }
+    if (g) {
+      const byGradeStrand = MATRIX.find(function (r) {
+        return r.grade === g && r.strand === strand;
+      });
+      if (byGradeStrand) return byGradeStrand;
+    }
+    return MATRIX.find(function (r) { return r.strand === strand; }) || null;
+  }
+
+  function diagnoseRemediationEntry(entry) {
+    if (!entry || typeof entry !== 'object') return null;
+    const dec = getDecimalWorlds();
+    const meas = getMeasure();
+    const dDiag = dec && typeof dec.diagnoseDecimalError === 'function' ? dec.diagnoseDecimalError(entry) : null;
+    const mDiag = meas && typeof meas.diagnoseMeasureError === 'function' ? meas.diagnoseMeasureError(entry) : null;
+    if (dDiag && mDiag) {
+      const isDecimal = entry.strand === 'decimals' || entry.strand === 'שברים עשרוניים'
+        || entry.skill === 'decimals' || /\d+\.\d+|עשרוני|עשיריות|מאיות|אלפיות/.test(String(entry.prompt || ''));
+      return isDecimal ? dDiag : mDiag;
+    }
+    return dDiag || mDiag || null;
+  }
+
+  function remediationTopicsForErrors(errors, opts) {
+    const o = opts || {};
+    const list = Array.isArray(errors) ? errors : [];
+    const minCount = o.minCount != null ? Math.max(1, Math.round(Number(o.minCount)) || 1) : 2;
+    const byPattern = Object.create(null);
+    let totalErrors = 0;
+
+    list.forEach(function (raw) {
+      if (!raw || typeof raw !== 'object') return;
+      if (raw.correct === true || raw.isCorrect === true) return;
+      const entry = raw.item && typeof raw.item === 'object' ? Object.assign({}, raw.item, raw) : raw;
+      const diag = diagnoseRemediationEntry(entry);
+      if (!diag) return;
+      const weight = Number.isFinite(Number(entry.count)) && Number(entry.count) > 0
+        ? Math.round(Number(entry.count))
+        : 1;
+      totalErrors += weight;
+      const key = diag.patternId;
+      if (!byPattern[key]) {
+        byPattern[key] = { diag: diag, count: 0, sample: entry };
+      }
+      byPattern[key].count += weight;
+    });
+
+    const steps = Object.keys(byPattern)
+      .map(function (k) { return byPattern[k]; })
+      .filter(function (bucket) { return bucket.count >= minCount; })
+      .sort(function (a, b) { return b.count - a.count; })
+      .map(function (bucket) {
+        const diag = bucket.diag;
+        const sec = sectionForItem(bucket.sample);
+        const matchedBySec = sec && sec.verified
+          ? MATRIX.find(function (r) { return r.grade === sec.grade && r.topic === sec.topic; })
+          : null;
+        const row = matchedBySec || findRemediationRow(diag, o.grade || diag.grade);
+        const drill = Object.assign({}, diag.drill, {
+          topicId: row ? row.topicId : null,
+          topic: row ? row.topic : null,
+          grade: (row && row.grade) || diag.grade,
+          strandHe: row ? strandHe(row.strand) : strandHe(diag.strand),
+          remediationId: diag.patternId,
+          remediationNote: diag.drill.remediationNote || diag.remediationHe,
+        });
+        return {
+          patternId: diag.patternId,
+          strand: diag.strand,
+          strandHe: row ? strandHe(row.strand) : strandHe(diag.strand),
+          count: bucket.count,
+          topicId: row ? row.topicId : null,
+          topic: row ? row.topic : null,
+          grade: (row && row.grade) || diag.grade,
+          verified: !!(row && row.verified),
+          sourceUrl: row ? row.sourceUrl : officialPdf(diag.grade),
+          labelHe: diag.labelHe,
+          misconceptionHe: diag.misconceptionHe,
+          remediationHe: diag.remediationHe,
+          drill: drill,
+        };
+      });
+
+    const seenTopics = Object.create(null);
+    const topics = [];
+    steps.forEach(function (st) {
+      if (st.topic && !seenTopics[st.topic]) {
+        seenTopics[st.topic] = true;
+        topics.push({ topicId: st.topicId, topic: st.topic, grade: st.grade, strand: st.strand, strandHe: st.strandHe });
+      }
+    });
+
+    return {
+      steps: steps,
+      drills: steps.map(function (st) { return st.drill; }),
+      topics: topics,
+      totalErrors: totalErrors,
+    };
+  }
+
   function topicReviewPath(topicId, history, catalog) {
     const row = topicById(topicId);
     const mast = getMastery();
+    const wrong = (Array.isArray(history) ? history : []).filter(function (h) {
+      return h && !h.correct && !h.isCorrect;
+    });
+    const remediation = row
+      ? remediationTopicsForErrors(wrong, { grade: row.grade, minCount: 2 })
+      : null;
     if (row && mast && typeof mast.buildReviewPath === 'function') {
-      return mast.buildReviewPath(history, catalog, { topic: row.topic, grade: row.grade, strand: row.strand });
+      const base = mast.buildReviewPath(history, catalog, { topic: row.topic, grade: row.grade, strand: row.strand });
+      if (base && remediation && remediation.steps.length) {
+        return Object.assign({}, base, { remediation: remediation });
+      }
+      return base;
+    }
+    if (row && remediation && remediation.steps.length) {
+      return { topicId: row.topicId, topic: row.topic, grade: row.grade, remediation: remediation };
     }
     return null;
+  }
+
+  function curriculumRecommendation(history, catalog) {
+    const mast = getMastery();
+    if (mast && typeof mast.recommendNextUnit === 'function') {
+      return mast.recommendNextUnit(history, catalog);
+    }
+    const row = MATRIX[0];
+    return { topicId: row.topicId, topic: row.topic, grade: row.grade, strand: row.strand, reason: 'default' };
   }
 
   return {
@@ -592,6 +741,8 @@
     programForGrade: programForGrade,
     itemsForTopic: itemsForTopic,
     dataStrandTopics: dataStrandTopics,
+    remediationTopicsForErrors: remediationTopicsForErrors,
     topicReviewPath: topicReviewPath,
+    curriculumRecommendation: curriculumRecommendation,
   };
 });
