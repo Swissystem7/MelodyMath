@@ -106,7 +106,13 @@
     let studentsMap = {};
     if (data && typeof data === 'object') {
       if (data.students && typeof data.students === 'object') {
-        studentsMap = data.students;
+        if (Array.isArray(data.students)) {
+          data.students.forEach(function (st) {
+            if (st && st.name) studentsMap[st.name] = st;
+          });
+        } else {
+          studentsMap = data.students;
+        }
       } else if (Array.isArray(data)) {
         data.forEach(function (st) {
           if (st && st.name) studentsMap[st.name] = st;
@@ -116,7 +122,15 @@
           const raw = data.getItem('mm-roster-v1:default');
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && parsed.students) studentsMap = parsed.students;
+            if (parsed && parsed.students) {
+              if (Array.isArray(parsed.students)) {
+                parsed.students.forEach(function (st) {
+                  if (st && st.name) studentsMap[st.name] = st;
+                });
+              } else {
+                studentsMap = parsed.students;
+              }
+            }
           }
         } catch (e) {}
       } else {
