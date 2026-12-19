@@ -735,7 +735,49 @@ body.text-large, body.text-large button, body.text-large input, body.text-large 
 <div id="mixtapePlay" class="card hidden"><div class="topline"><span id="mixtapeTag" class="tag"></span><span id="mixtapeCounter"></span></div><h2 id="mixtapePrompt" class="prompt">​</h2><div class="answer-row"><label class="sr-only" for="mixtapeAnswer">תשובה</label><input id="mixtapeAnswer" dir="ltr" autocomplete="off" placeholder="הקלידו תשובה" aria-label="תשובה"><button type="button" id="mixtapeCheck" data-tap="xylo">בדיקה</button></div><div id="mixtapeFeedback" class="feedback hidden" role="status" aria-live="polite"></div></div>
 <div id="rmQuiz" class="card hidden"><div class="topline"><span id="rmCounter"></span><span id="rmSkill" class="tag"></span></div><div class="progress"><span id="rmBar"></span></div><p id="rmItemTag" class="item-tag" hidden></p><h2 id="rmPrompt" class="prompt">​</h2><div id="rmNumberPlay" class="number-play-slot"></div><p id="rmWay" class="music-way hidden"></p><div id="rmWidget" class="hidden"></div><div class="answer-row"><label class="sr-only" for="rmAnswer">תשובה</label><input id="rmAnswer" dir="ltr" autocomplete="off" placeholder="הקלידו תשובה" aria-label="תשובה"><button type="button" id="rmCheck" data-tap="xylo">בדיקה</button></div><div id="rmFeedback" class="feedback hidden" role="status" aria-live="polite"></div><button type="button" id="rmNext" class="primary hidden">הבא</button><button type="button" id="rmCancel" class="secondary no-print" style="margin-top:10px">ביטול וחזרה</button></div>
 <div id="rmReport" class="card hidden"><span class="tag">דוח פערים להורה</span><h2>מה מצאנו</h2><div id="rmStats" class="session"></div><p id="rmSummary"></p><button type="button" id="rmPractice" class="primary hidden">מתחילים תרגול אישי</button><button type="button" id="rmRestart" class="secondary hidden">אבחון חדש</button></div>
-<div id="rmPlan" class="card hidden"><div class="topline"><span id="rmPlanSkill" class="tag"></span><span id="rmPlanCounter"></span></div><p id="rmPlanTag" class="item-tag" hidden></p><h2 id="rmPlanPrompt" class="prompt">​</h2><div id="rmPlanNumberPlay" class="number-play-slot"></div><p id="rmPlanWay" class="music-way hidden"></p><div id="rmPlanPredict" class="predict hidden"></div><div id="rmPlanWidget" class="hidden"></div><div class="answer-row"><label class="sr-only" for="rmPlanAnswer">תשובה</label><input id="rmPlanAnswer" dir="ltr" autocomplete="off" placeholder="הקלידו תשובה" aria-label="תשובה"><button type="button" id="rmPlanCheck" data-tap="xylo">בדיקה</button></div><div id="rmPlanFeedback" class="feedback hidden" role="status" aria-live="polite"></div><div id="rmReward" class="result rhythm hidden" role="status" aria-live="polite"></div><button type="button" id="rmPlanNext" class="primary hidden">הבא</button><div id="rmPlanDoneActions" class="hidden" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="rmPlanRestart" class="primary">אבחון חדש</button><button type="button" id="rmPlanReport" class="secondary">חזרה לדוח הפערים</button><button type="button" class="secondary msp-offer" data-msp-offer>🎶 מסלול מוזיקליות קצר · 2–3 דקות · רשות</button></div><div id="masteryCheckHost" class="hidden" style="margin-top:16px"></div></div><div id="familyJamCard" class="card" data-family-jam></div></section>
+<div id="rmPlan" class="card hidden"><div class="topline"><span id="rmPlanSkill" class="tag"></span><span id="rmPlanCounter"></span></div><p id="rmPlanTag" class="item-tag" hidden></p><h2 id="rmPlanPrompt" class="prompt">​</h2><div id="rmPlanNumberPlay" class="number-play-slot"></div><p id="rmPlanWay" class="music-way hidden"></p><div id="rmPlanPredict" class="predict hidden"></div><div id="rmPlanWidget" class="hidden"></div><div class="answer-row"><label class="sr-only" for="rmPlanAnswer">תשובה</label><input id="rmPlanAnswer" dir="ltr" autocomplete="off" placeholder="הקלידו תשובה" aria-label="תשובה"><button type="button" id="rmPlanCheck" data-tap="xylo">בדיקה</button></div><div id="rmPlanFeedback" class="feedback hidden" role="status" aria-live="polite"></div><div id="rmReward" class="result rhythm hidden" role="status" aria-live="polite"></div><button type="button" id="rmPlanNext" class="primary hidden">הבא</button><div id="rmPlanDoneActions" class="hidden" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="rmPlanRestart" class="primary">אבחון חדש</button><button type="button" id="rmPlanReport" class="secondary">חזרה לדוח הפערים</button><button type="button" class="secondary msp-offer" data-msp-offer>🎶 מסלול מוזיקליות קצר · 2–3 דקות · רשות</button></div><div id="masteryCheckHost" class="hidden" style="margin-top:16px"></div></div>
+<section id="curriculumExplorerCard" class="card" aria-label="מפת שליטה אינטראקטיבית של 152 נושאי הלימוד א׳–ו׳">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+    <div>
+      <span class="tag">מפת שליטה א׳–ו׳ · 152 נושאים</span>
+      <h2 style="margin:6px 0 4px;">🗺️ מפת נושאי הלימוד והעולמות המוזיקליים</h2>
+    </div>
+    <div id="ceSummary" class="note" role="status" aria-live="polite" style="margin:0;font-weight:700;"></div>
+  </div>
+  <p class="note" style="margin:0 0 12px;">סננו לפי כיתה (א׳–ו׳), תחום מתמטי או סטטוס התקדמות, ולחצו על כל נושא למעבר ישיר לתרגיל ולעולם המוזיקלי שלו. נתוני ההתקדמות מקומיים למכשיר בלבד.</p>
+  <fieldset id="ceGradeFilter" class="grade-filter-pills" aria-label="סינון מפת הנושאים לפי כיתה" style="border:0;margin:0 0 10px;padding:0;min-inline-size:0;display:flex;gap:6px;flex-wrap:wrap;">
+    <button type="button" class="tab active" data-ce-grade="all" aria-pressed="true" style="min-height:44px;min-width:44px;">כל הכיתות</button>
+    <button type="button" class="tab" data-ce-grade="א" aria-pressed="false" style="min-height:44px;min-width:44px;">כיתה א׳</button>
+    <button type="button" class="tab" data-ce-grade="ב" aria-pressed="false" style="min-height:44px;min-width:44px;">כיתה ב׳</button>
+    <button type="button" class="tab" data-ce-grade="ג" aria-pressed="false" style="min-height:44px;min-width:44px;">כיתה ג׳</button>
+    <button type="button" class="tab" data-ce-grade="ד" aria-pressed="false" style="min-height:44px;min-width:44px;">כיתה ד׳</button>
+    <button type="button" class="tab" data-ce-grade="ה" aria-pressed="false" style="min-height:44px;min-width:44px;">כיתה ה׳</button>
+    <button type="button" class="tab" data-ce-grade="ו" aria-pressed="false" style="min-height:44px;min-width:44px;">כיתה ו׳</button>
+  </fieldset>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+    <label for="ceStrandFilter" class="sr-only">סינון לפי תחום מתמטי</label>
+    <select id="ceStrandFilter" aria-label="סינון לפי תחום מתמטי" style="min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);">
+      <option value="all">כל התחומים</option>
+      <option value="numbers">מספרים ופעולות</option>
+      <option value="fractions">שברים</option>
+      <option value="decimals">שברים עשרוניים</option>
+      <option value="geometry">גאומטריה</option>
+      <option value="measure">מדידות</option>
+      <option value="data">חקר נתונים</option>
+    </select>
+    <label for="ceStatusFilter" class="sr-only">סינון לפי סטטוס התקדמות</label>
+    <select id="ceStatusFilter" aria-label="סינון לפי סטטוס התקדמות" style="min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);">
+      <option value="all">כל הסטטוסים</option>
+      <option value="mastered">שליטה</option>
+      <option value="in_progress">בתהליך</option>
+      <option value="not_started">טרם התחיל</option>
+    </select>
+    <label for="ceSearch" class="sr-only">חיפוש נושא לימוד או עולם מוזיקלי</label>
+    <input id="ceSearch" type="search" placeholder="חיפוש נושא או עולם מוזיקלי..." aria-label="חיפוש נושא לימוד או עולם מוזיקלי" style="min-height:44px;flex:1;min-width:180px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);">
+  </div>
+  <div id="ceList" role="list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;max-height:540px;overflow-y:auto;padding:2px;"></div>
+</section>
+<div id="familyJamCard" class="card" data-family-jam></div></section>
 <section id="lessons" class="panel" role="tabpanel" aria-labelledby="tab-lessons" hidden><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;"><div><span class="tag">הוראה מפורשת · מוקדי כשל</span><h2 style="margin:6px 0;">🎓 שיעורים מודרכים — הבנת המושג לפני תרגול</h2></div><fieldset id="lessonsGradeFilter" class="grade-filter-pills" aria-label="סינון שיעורים לפי כיתה" style="border:0;margin:0;padding:0;min-inline-size:0;display:flex;gap:6px;flex-wrap:wrap;"></fieldset></div><p class="note" style="margin:0 0 16px;">יחידות לימוד מונחות: הסבר מושגי ⬅️ הדגמה מוזיקלית ⬅️ התנסות אינטראקטיבית ⬅️ בדיקת הבנה.</p><div class="lessons-grid" id="lessonsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:14px;"></div><div class="active-lesson-card hidden" id="activeLessonCard" style="background:#fdfaff;border:2px solid var(--purple);border-radius:20px;padding:22px;margin-top:14px;"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px;"><div><span class="tag" id="activeLessonBadge">כיתה ד׳ · שברים</span><h3 id="activeLessonTitle" style="margin:6px 0;font-size:1.35rem;color:var(--ink);">מהו שבר?</h3></div><button type="button" id="lessonCloseBtn" class="secondary" style="width:auto;min-height:44px;padding:6px 14px;">✕ חזרה לרשימת השיעורים</button></div><nav class="lesson-stepper" id="lessonStepper" aria-label="שלבי השיעור" style="display:flex;gap:8px;margin-bottom:18px;"></nav><div id="lessonStepContent" style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;"><h4 id="stepTitle" style="margin:0;font-size:1.15rem;color:var(--purple);">​</h4><button type="button" id="stepSpeakBtn" class="secondary" style="width:auto;min-height:44px;padding:4px 12px;font-size:0.85rem;" aria-label="הקראת השלב בקול">🔊 הקשב</button></div><p id="stepBody" style="font-size:1.05rem;line-height:1.6;"></p><div id="stepInteractiveBox" style="margin:16px 0;padding:16px;background:#f8f6fc;border-radius:14px;text-align:center;"></div><div id="stepQuizBox" class="hidden" style="margin:16px 0;"><fieldset class="choices" id="stepQuizChoices" aria-label="אפשרויות תשובה" style="border:0;margin:0;padding:0;min-inline-size:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;"></fieldset><div id="stepQuizFeedback" class="feedback hidden" role="status" aria-live="polite" style="margin-top:14px;"></div></div></div><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><button type="button" id="stepPrevBtn" class="secondary" style="width:auto;min-height:44px;">← שלב קודם</button><span id="stepCounterDisplay" style="font-weight:bold;color:var(--muted);">שלב 1 מתוך 4</span><button type="button" id="stepNextBtn" class="primary" style="width:auto;min-height:44px;padding:10px 24px;">שלב הבא ←</button><button type="button" id="stepPracticeBtn" class="primary hidden" style="width:auto;min-height:44px;background:var(--good);padding:10px 24px;">🎯 מעבר לתרגול בבנק!</button></div></div></div></section>
 <section id="practice" class="panel" role="tabpanel" aria-labelledby="tab-practice" hidden><div id="start" class="card"><span class="tag">מעבר לתוכנית · צלילים וטמפו</span><h2>תרגול מוזיקלי נפרד</h2><p>35 תרגילים על שברים מוזיקליים, יחסים בין צלילים וטמפו. זה לא בנק משרד החינוך. בחרו רמה. אחרי שתי נכונות ברצף עולים; אחרי שתי טעויות יורדים.</p><fieldset class="levels" aria-label="רמת קושי לתרגול" style="border:0;margin:0;padding:0;min-inline-size:0;"><button type="button" class="level selected" data-level="1" aria-pressed="true"><strong>בסיס</strong>קצב ושברים</button><button type="button" class="level" data-level="2" aria-pressed="false"><strong>מתקדמים</strong>יחסים וחזקות</button><button type="button" class="level" data-level="3" aria-pressed="false"><strong>אתגר</strong>פונקציות וצלילים</button><button type="button" class="level" data-level="4" aria-pressed="false"><strong>אתגר ו׳</strong>מעבר לתוכנית</button></fieldset><button type="button" id="begin" class="primary">מתחילים לנגן</button></div>
 <div id="quiz" class="card hidden"><div class="topline"><span id="counter" role="status" aria-live="polite"></span><span id="score"></span></div><div class="progress"><span id="bar"></span></div><div id="unitResumeBar" data-testid="unit-resume-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="התקדמות ביחידה"><span id="unitResumeFill" style="display:block;height:8px;width:0%"></span><span id="unitResumeText">0 מתוך 10 · 0%</span><span id="unitResumeStageText" class="tag" style="margin-right:6px">שלב 1 · חושבים</span></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;"><button type="button" id="unitSkipBtn" class="secondary" data-testid="skip-to-recommended">דילוג מבוקר לתרגיל המומלץ הבא</button><nav id="unitQuickNavPills" class="unit-quick-nav-pills" aria-label="מעבר מהיר בין יחידות" style="display:flex;gap:6px;"></nav></div><span id="meta" class="tag"></span><h2 id="prompt" class="prompt">תרגיל</h2><div id="practiceNumberPlay" class="number-play-slot"></div><div class="answer-row"><label class="sr-only" for="answer">תשובה</label><input id="answer" dir="ltr" autocomplete="off" placeholder="הקלידו תשובה (למשל 3 או 3:2)" aria-label="תשובה"><button type="button" id="check" data-tap="xylo">בדיקה</button></div><div id="feedback" class="feedback hidden" role="status" aria-live="polite"></div><button type="button" id="next" class="primary hidden">לתרגיל הבא</button><button type="button" id="finish" class="secondary hidden">סיום וסיכום</button><button type="button" id="quizCancel" class="secondary no-print">ביטול וחזרה</button></div>
@@ -2260,11 +2302,15 @@ function varyTopicExercise(topicId, item, round) {
   return Object.assign({}, item, patch);
 }
 function startTopicPractice(id,skill){
+  const standard=arguments[2]||'';
   const row=typeof topicById==='function'?topicById(id):null;
   if(!row||!isGrade(row.grade)||typeof itemsForTopic!=='function') return false;
   // The #750 tap items are not in the SHIPPED banks; put them first so the G6_MEAN topic opens on the tap widget.
   const extra=typeof MM_TAP_TEMPO_MEAN!=='undefined'?MM_TAP_TEMPO_MEAN.getItems():[];
-  const items=itemsForTopic(id,extra.concat(itemsForGrade(row.grade))).filter(it=>!skill||it.skill===skill);
+  const allForTopic=itemsForTopic(id,extra.concat(itemsForGrade(row.grade)));
+  const bySkill=allForTopic.filter(it=>!skill||it.skill===skill);
+  const byStandard=standard?bySkill.filter(it=>it.standard===standard):bySkill;
+  const items=byStandard.length?byStandard:(bySkill.length?bySkill:allForTopic);
   if(!items.length) return false;
   // Keep the short skill title when it belongs to the topic; otherwise (e.g. old 'decimals' items on ממוצע) show the topic.
   const stepTitle=k=>{const he=rmHe(k)||k;return String(row.topic||'').includes(he)?he:(row.topic||he);};
@@ -2274,9 +2320,102 @@ function startTopicPractice(id,skill){
   rpStep=0; rpItem=0;
   show('rmStart',false); show('rmReport',false); show('rmPlanDoneActions',false); show('rmPlan',true);
   rpRender();
+  if(typeof $==='function'&&$('rmPlan')&&typeof $('rmPlan').scrollIntoView==='function'){try{$('rmPlan').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}}
   return true;
 }
-try{const q=new URLSearchParams(location.search);if(q.get('topic'))document.addEventListener('DOMContentLoaded',function(){startTopicPractice(q.get('topic'),q.get('skill'));});}catch(e){}
+try{const q=new URLSearchParams(location.search);if(q.get('topic'))document.addEventListener('DOMContentLoaded',function(){startTopicPractice(q.get('topic'),q.get('skill'),q.get('standard'));});}catch(e){}
+
+const ceState={grade:'all',strand:'all',progressStatus:'all',query:''};
+function getExplorerHistory(){
+  const out=[];
+  try{
+    if(who&&who.name&&typeof getStudent==='function'){
+      const st=getStudent(who.classCode,who.name);
+      if(st&&Array.isArray(st.sessions)){
+        st.sessions.forEach(s=>{
+          (s.items||[]).forEach(it=>{
+            out.push({id:it.id,correct:!!it.correct,topicId:it.topicId||null,standard:it.standard||null,grade:it.grade||null,skill:it.skill||null});
+          });
+        });
+      }
+    }
+  }catch(e){}
+  if(Array.isArray(rmPlan)){
+    rmPlan.forEach(st=>{
+      (st.history||[]).forEach(h=>{
+        out.push({id:h.id,correct:!!h.correct,topicId:rmPlanTopic||null,grade:selectedGrade||null,skill:st.skill||null});
+      });
+    });
+  }
+  return out;
+}
+function allCurriculumBankItems(){
+  if(typeof grades!=='function'||typeof itemsForGrade!=='function') return [];
+  const all=[];
+  grades().forEach(g=>{itemsForGrade(g).forEach(it=>all.push(it));});
+  return all;
+}
+function renderCurriculumExplorer(){
+  const listEl=$('ceList'), sumEl=$('ceSummary');
+  if(!listEl||typeof buildCurriculumExplorer!=='function') return;
+  const data=buildCurriculumExplorer({
+    items:allCurriculumBankItems(),
+    history:getExplorerHistory(),
+    grade:ceState.grade,
+    strand:ceState.strand,
+    progressStatus:ceState.progressStatus,
+    query:ceState.query
+  });
+  if(sumEl){
+    const s=data.summary;
+    const f=data.filteredSummary;
+    sumEl.textContent=`מוצגים ${f.total} מתוך ${s.total} נושאים · שליטה: ${s.mastered} · בתהליך: ${s.inProgress} · ממוצע שליטה: ${s.overallMasteryPct}%`;
+  }
+  if(!data.entries.length){
+    listEl.innerHTML='<p class="note" style="grid-column:1/-1;margin:8px 0;">לא נמצאו נושאים התואמים לסינון שבחרתם.</p>';
+    return;
+  }
+  listEl.innerHTML=data.entries.map(e=>{
+    const mw=e.musicalWorld||{icon:'🎵',nameHe:'עולם מוזיקלי',modelHe:''};
+    const badgeColor=e.progressStatus==='mastered'?'var(--good)':(e.progressStatus==='in_progress'?'var(--purple)':'var(--muted)');
+    return `<article class="ce-card" role="listitem" data-topic-id="${escapeHtml(e.topicId||'')}" data-grade="${escapeHtml(e.grade)}" data-strand="${escapeHtml(e.strand)}" style="border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:6px;justify-content:space-between;">`
+      +`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span class="tag">כיתה ${escapeHtml(e.grade)}׳ · ${escapeHtml(e.strandHe)}</span><span style="font-size:.82rem;font-weight:700;color:${badgeColor};">${escapeHtml(e.progressStatusHe)} · ${e.masteryPct}%</span></div>`
+      +`<div style="font-weight:800;font-size:.96rem;color:var(--ink);line-height:1.35;">${escapeHtml(e.label)}</div>`
+      +`<div class="note" style="margin:0;font-size:.82rem;">${escapeHtml(e.topic)}</div>`
+      +`<div style="font-size:.84rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;"><strong>${escapeHtml(mw.icon||'🎵')} ${escapeHtml(mw.nameHe||'')}</strong>${mw.modelHe?`<div class="note" style="margin:2px 0 0;font-size:.78rem;">${escapeHtml(mw.modelHe)}</div>`:''}</div>`
+      +`<div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${e.masteryPct}" aria-label="אחוז שליטה בנושא ${escapeHtml(e.label)}" style="height:7px;background:var(--line);border-radius:999px;overflow:hidden;"><span style="display:block;height:100%;width:${e.masteryPct}%;background:${badgeColor};"></span></div>`
+      +`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;"><span class="note" style="margin:0;font-size:.78rem;">${e.attempts?`${e.correct}/${e.attempts} נכונות`:`${e.exerciseCount} תרגילים בבנק`}</span><button type="button" class="primary ce-launch-btn" data-ce-topic="${escapeHtml(e.topicId||'')}" data-ce-skill="${escapeHtml(e.primarySkill||'')}" data-ce-standard="${escapeHtml(e.standard||'')}" style="width:auto;min-height:44px;padding:6px 14px;font-size:.88rem;">▶ תרגול</button></div>`
+      +`</article>`;
+  }).join('');
+}
+function initCurriculumExplorer(){
+  const gf=$('ceGradeFilter'), sf=$('ceStrandFilter'), stf=$('ceStatusFilter'), qf=$('ceSearch'), listEl=$('ceList');
+  if(!listEl) return;
+  if(gf){
+    gf.addEventListener('click',function(ev){
+      const btn=ev.target&&ev.target.closest?ev.target.closest('[data-ce-grade]'):null;
+      if(!btn) return;
+      ceState.grade=btn.getAttribute('data-ce-grade')||'all';
+      gf.querySelectorAll('[data-ce-grade]').forEach(b=>{
+        const on=b===btn;
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      renderCurriculumExplorer();
+    });
+  }
+  if(sf) sf.addEventListener('change',function(){ceState.strand=sf.value||'all';renderCurriculumExplorer();});
+  if(stf) stf.addEventListener('change',function(){ceState.progressStatus=stf.value||'all';renderCurriculumExplorer();});
+  if(qf) qf.addEventListener('input',function(){ceState.query=qf.value||'';renderCurriculumExplorer();});
+  listEl.addEventListener('click',function(ev){
+    const btn=ev.target&&ev.target.closest?ev.target.closest('[data-ce-topic]'):null;
+    if(!btn) return;
+    startTopicPractice(btn.getAttribute('data-ce-topic'),btn.getAttribute('data-ce-skill')||'',btn.getAttribute('data-ce-standard')||'');
+  });
+  renderCurriculumExplorer();
+}
+initCurriculumExplorer();
+if(typeof window!=='undefined'){window.renderCurriculumExplorer=renderCurriculumExplorer;window.startTopicPractice=startTopicPractice;}
 
 function renderCertificate(){
   const box=$('certSheet'); if(!box) return;
