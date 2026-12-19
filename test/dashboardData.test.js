@@ -245,3 +245,100 @@ test('getDashboardData supports storage interface with getItem returning JSON wi
   assert.strictEqual(results[0].name, 'אורי');
   assert.strictEqual(results[1].name, 'דינה');
 });
+
+test('a student keyed by an Object.prototype name like __proto__ still appears on the board', () => {
+  // Build via JSON.parse so "__proto__" is a real own key, the way an imported
+  // roster JSON carries it (an object literal would set the prototype instead).
+  const roster = JSON.parse('{"students":{'
+    + '"__proto__":{"name":"__proto__","sessions":[{"items":[{"correct":true}]}]},'
+    + '"constructor":{"name":"constructor","sessions":[{"items":[{"correct":true}]}]},'
+    + '"נועה":{"name":"נועה","sessions":[{"items":[{"correct":true}]}]}'
+    + '}}');
+  const rows = dashboardLogic.getDashboardData(roster);
+  const names = rows.map(function (r) { return r.name; });
+  assert.ok(names.includes('__proto__'), 'the __proto__-keyed student must not vanish');
+  assert.ok(names.includes('constructor'), 'the constructor-keyed student must not vanish');
+  assert.strictEqual(rows.length, 3);
+
+  // The array input path is where a plain-object map used to lose the
+  // "__proto__" row to the prototype setter; it must survive too.
+  const fromArray = dashboardLogic.getDashboardData([
+    { name: '__proto__', sessions: [{ items: [{ correct: true }] }] },
+    { name: 'constructor', sessions: [{ items: [{ correct: true }] }] },
+  ]);
+  assert.deepStrictEqual(fromArray.map(function (r) { return r.name; }), ['__proto__', 'constructor']);
+});
+
+test('getStudentReport returns the matching student row and null when the name is absent', () => {
+  const roster = {
+    students: {
+      'דנה': { name: 'דנה', sessions: [{ items: [{ correct: true }, { correct: false }] }] },
+      'עידו': { name: 'עידו', sessions: [{ items: [{ correct: true }] }] }
+    }
+  };
+  const dana = dashboardLogic.getStudentReport('דנה', roster);
+  assert.ok(dana, 'existing student must be found');
+  assert.strictEqual(dana.name, 'דנה');
+  assert.strictEqual(dana.total, 2);
+  assert.strictEqual(dana.successRate, 0.5);
+  assert.strictEqual(dashboardLogic.getStudentReport('לא-קיים', roster), null);
+  assert.strictEqual(dashboardLogic.getStudentReport(null, roster), null);
+});
+
+test('getStudentReport also accepts a raw JSON string store', () => {
+  const raw = JSON.stringify({
+    students: { 'שלום': { name: 'שלום', sessions: [{ items: [{ correct: true }] }] } }
+  });
+  const report = dashboardLogic.getStudentReport('שלום', raw);
+  assert.ok(report);
+  assert.strictEqual(report.name, 'שלום');
+  assert.strictEqual(report.total, 1);
+});
+
+test('summarizeClass aggregates totals, pooled accuracy, top gaps and struggling students', () => {
+  const roster = {
+    students: {
+      'א': {
+        name: 'א',
+        sessions: [{ items: [
+          { skill: 'כפל', prompt: '2*2', correct: false },
+          { skill: 'כפל', prompt: '2*2', correct: false },
+          { skill: 'חיבור', prompt: '1+1', correct: true }
+        ] }]
+      },
+      'ב': {
+        name: 'ב',
+        sessions: [{ items: [
+          { skill: 'חיבור', prompt: '2+2', correct: true },
+          { skill: 'חיבור', prompt: '3+3', correct: true }
+        ] }]
+      }
+    }
+  };
+  const summary = dashboardLogic.summarizeClass(roster);
+  assert.strictEqual(summary.students, 2);
+  assert.strictEqual(summary.totalPractices, 5);
+  assert.strictEqual(summary.correct, 3);
+  assert.ok(Math.abs(summary.accuracy - 0.6) < 1e-9);
+  assert.strictEqual(summary.topGaps[0].skill, 'כפל');
+  assert.strictEqual(summary.topGaps[0].count, 2);
+  assert.deepStrictEqual(summary.needsHelp, ['א']);
+});
+
+test('summarizeClass on empty or invalid data returns zeroed totals and no gaps', () => {
+  const empty = dashboardLogic.summarizeClass({});
+  assert.strictEqual(empty.students, 0);
+  assert.strictEqual(empty.totalPractices, 0);
+  assert.strictEqual(empty.accuracy, 0);
+  assert.deepStrictEqual(empty.topGaps, []);
+  assert.deepStrictEqual(empty.needsHelp, []);
+  assert.deepStrictEqual(dashboardLogic.summarizeClass('not-json'), empty);
+});
+
+test('formatPercent rounds a ratio to a whole percent and never prints NaN', () => {
+  assert.strictEqual(dashboardLogic.formatPercent(0.5), '50%');
+  assert.strictEqual(dashboardLogic.formatPercent(1), '100%');
+  assert.strictEqual(dashboardLogic.formatPercent(0.333), '33%');
+  assert.strictEqual(dashboardLogic.formatPercent(undefined), '0%');
+  assert.strictEqual(dashboardLogic.formatPercent(NaN), '0%');
+});
