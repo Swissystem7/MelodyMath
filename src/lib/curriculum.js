@@ -705,6 +705,15 @@
     return null;
   }
 
+  function curriculumRecommendation(history, catalog) {
+    const mast = getMastery();
+    if (mast && typeof mast.recommendNextUnit === 'function') {
+      return mast.recommendNextUnit(history, catalog);
+    }
+    const row = MATRIX[0];
+    return { topicId: row.topicId, topic: row.topic, grade: row.grade, strand: row.strand, reason: 'default' };
+  }
+
   return {
     COVERED: COVERED,
     PARTIAL: PARTIAL,
@@ -734,5 +743,6 @@
     dataStrandTopics: dataStrandTopics,
     remediationTopicsForErrors: remediationTopicsForErrors,
     topicReviewPath: topicReviewPath,
+    curriculumRecommendation: curriculumRecommendation,
   };
 });
