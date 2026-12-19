@@ -17,28 +17,38 @@
   const STORAGE_KEY = 'mm.review.weeklySong';
 
   function toDay(date) {
-    const t = Date.parse(String(date).slice(0, 10) + 'T00:00:00Z');
+    if (date == null) return null;
+    const t = Date.parse(`${String(date).slice(0, 10)}T00:00:00Z`);
     return Number.isFinite(t) ? t : null;
   }
   function fmt(t) { return new Date(t).toISOString().slice(0, 10); }
 
   // A song starts on weekStart (any date) and spans 7 days.
   function createSong(weekStart) {
-    return { weekStart: fmt(toDay(weekStart)), bars: [], past: [] };
+    const t = toDay(weekStart);
+    return { weekStart: fmt(t === null ? Date.now() : t), bars: [], past: [] };
   }
 
   // 1-7 inside the song's week, or a number outside that range.
   function dayOfWeek(song, date) {
-    return Math.round((toDay(date) - toDay(song.weekStart)) / DAY) + 1;
+    const d = toDay(date);
+    const start = song && typeof song === 'object' ? toDay(song.weekStart) : null;
+    if (d === null || start === null) return null;
+    return Math.round((d - start) / DAY) + 1;
   }
 
   // A completed jam on `date` adds one bar (once per day). A date after the
   // week starts a new song and keeps the finished one in `past`.
   // bar is whatever the jam played that day, e.g. { topics: [...] }.
   function completeDay(song, date, bar) {
-    let s = { weekStart: song.weekStart, bars: song.bars.slice(), past: (song.past || []).slice() };
+    const base = song && typeof song === 'object' ? song : {};
+    let s = {
+      weekStart: base.weekStart || null,
+      bars: Array.isArray(base.bars) ? base.bars.slice() : [],
+      past: Array.isArray(base.past) ? base.past.slice() : [],
+    };
     let d = dayOfWeek(s, date);
-    if (d < 1) return { song: s, added: false };
+    if (d === null || d < 1) return { song: s, added: false };
     if (d > WEEK_DAYS) {
       const weeks = Math.floor((d - 1) / WEEK_DAYS);
       s.past.push({ weekStart: s.weekStart, bars: s.bars });
@@ -46,33 +56,40 @@
       d = dayOfWeek(s, date);
     }
     const day = fmt(toDay(date));
-    if (s.bars.some(function (b) { return b.date === day; })) return { song: s, added: false };
-    s.bars.push(Object.assign({ date: day, day: d }, bar || {}));
+    if (s.bars.some(function (b) { return b && b.date === day; })) return { song: s, added: false };
+    const extra = bar && typeof bar === 'object' ? bar : {};
+    s.bars.push(Object.assign({ date: day, day: d }, extra));
     return { song: s, added: true };
   }
 
   // On day 7 the song plays with every bar earned this week (missed days
   // simply have no bar); on other days nothing plays.
   function songToPlay(song, date) {
-    if (dayOfWeek(song, date) !== WEEK_DAYS || !song.bars.length) return null;
+    if (!song || typeof song !== 'object' || !Array.isArray(song.bars) || dayOfWeek(song, date) !== WEEK_DAYS || !song.bars.length) return null;
     return { weekStart: song.weekStart, bars: song.bars.slice() };
   }
 
   function loadSong(storage, weekStart, key) {
     try {
-      const raw = storage && storage.getItem(key || STORAGE_KEY);
+      const raw = storage && typeof storage.getItem === 'function' ? storage.getItem(key || STORAGE_KEY) : null;
       const v = raw ? JSON.parse(raw) : null;
-      if (v && v.weekStart && Array.isArray(v.bars)) return v;
-    } catch (e) { /* unreadable storage -> start fresh */ }
+      if (v && typeof v === 'object' && toDay(v.weekStart) !== null && Array.isArray(v.bars)) {
+        return {
+          weekStart: fmt(toDay(v.weekStart)),
+          bars: v.bars.slice(),
+          past: Array.isArray(v.past) ? v.past.slice() : [],
+        };
+      }
+    } catch (_e) { /* unreadable storage -> start fresh */ }
     return createSong(weekStart);
   }
 
   function saveSong(storage, song, key) {
-    if (!storage) return false;
+    if (!storage || typeof storage.setItem !== 'function') return false;
     try {
       storage.setItem(key || STORAGE_KEY, JSON.stringify(song));
       return true;
-    } catch (e) {
+    } catch (_e) {
       return false;
     }
   }
