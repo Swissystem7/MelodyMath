@@ -543,30 +543,30 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   }
 
-  function buildParentNote(student, extras) {
-    const o = extras || {};
-    const since = o.since;
-    const items = itemsSince(student, since);
-    const report = buildReport(student ? { name: student.name, sessions: [{ items: items }] } : null);
-    // Rebuild per-skill from the (possibly sliced) items while keeping name/errors.
-    const name = student?.name ? student.name : '';
-    const classCode = o.classCode || '';
-    const observation = String(o.observation || '').replace(/\s+/g, ' ').trim().slice(0, 280);
-    const lastNotes = listNotes(student);
-    const lastNote = lastNotes.length ? lastNotes[lastNotes.length - 1].text : '';
-    // The one topic from buildLearnerPlan, when the caller has it. Older callers
-    // pass no plan and get the same note (and the same HTML) as before.
-    const plan = o.plan && o.plan.ok !== false && o.plan.topic ? {
+  function extractPlan(o) {
+    if (!o.plan || o.plan.ok === false || !o.plan.topic) return null;
+    return {
       planTopic: String(o.plan.topic),
       planHook: String(o.plan.hook || ''),
       paceDone: Number(o.plan.paceDone) || 0,
       paceExpected: Number(o.plan.paceExpected) || 0,
       homeTip: homeTipFor(o.plan.topic),
-    } : null;
+    };
+  }
+
+  function buildParentNote(student, extras) {
+    const o = extras || {};
+    const items = itemsSince(student, o.since);
+    const report = buildReport(student ? { name: student.name, sessions: [{ items: items }] } : null);
+    const name = student?.name ? student.name : '';
+    const observation = String(o.observation || '').replace(/\s+/g, ' ').trim().slice(0, 280);
+    const lastNotes = listNotes(student);
+    const lastNote = lastNotes.length ? lastNotes[lastNotes.length - 1].text : '';
+    const plan = extractPlan(o);
     return Object.assign({
       title: 'מכתב קצר להורה — MelodyMath',
       name: name,
-      classCode: classCode,
+      classCode: o.classCode || '',
       total: report.total,
       correct: report.correct,
       perSkill: report.perSkill,
