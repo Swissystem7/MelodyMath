@@ -405,5 +405,109 @@
   music.MEAN = music.G6_MEAN;
   music.CIRCLE = music.G6_CIRCLE_TERMS;
 
-  return { grade: 'ו', rows: rows, order: order, ST: ST, standards: standards, items: items, music: music, sources: sources };
+  // Musical worlds for each grade ו׳ topic so the curriculum mastery explorer
+  // connects every topic and standard directly to its musical model.
+  const MUSIC_WORLDS = {
+    'מספרים טבעיים ו־0; סדר פעולות': {
+      id: 'g6-rhythm-groups',
+      nameHe: 'קבוצות מקצב והדגשות',
+      icon: '🥁',
+      modelHe: 'הדגשות עשרוניות, תיפוף לסירוגין וקבוצות סדר פעולות',
+      primaryWay: 'groupsFirstLongChain',
+    },
+    'כפל וחילוק שברים': {
+      id: 'g6-note-bar',
+      nameHe: 'תיבת 4/4 ומשכי תווים',
+      icon: '🎵',
+      modelHe: 'תו מנוקד (×3/2), פס שברים וחלוקת משכי תווים',
+      primaryWay: 'noteLength',
+    },
+    'כפל וחילוק שברים עשרוניים': {
+      id: 'g6-decimal-scale',
+      nameHe: 'קנה־מידה עשרוני ותדרים',
+      icon: '🎹',
+      modelHe: 'אורך תו עשרוני, פְעָמוֹת בעשיריות ומאיות ויחסי תדרים',
+      primaryWay: 'decimalNoteScale',
+    },
+    'אחוזים': {
+      id: 'g6-percent-bar',
+      nameHe: 'תיבת האחוזים והשלם',
+      icon: '🎼',
+      modelHe: 'תיבה שלמה = 100%, אריחי 50%/25%/10%, קיצור והארכת תו',
+      primaryWay: 'percentBar',
+    },
+    'מעגל ועיגול: היקף ושטח': {
+      id: 'g6-circle-fifths',
+      nameHe: 'מעגל הקווינטות וגזרות התיבה',
+      icon: '🎻',
+      modelHe: 'גזרה כתו בתוך תיבה שלמה, קוטר ככפול רדיוס ומעגל 12 עמדות',
+      primaryWay: 'sectorAsNote',
+    },
+    'מצולעים מורכבים': {
+      id: 'g6-polygon-groove',
+      nameHe: 'קבוצות שורות ומקצב צלעות',
+      icon: '🪘',
+      modelHe: 'פירוק לשורות משבצות כקבוצות ומדידת צלעות חיצוניות',
+      primaryWay: 'splitRowGroups',
+    },
+    'נפח': {
+      id: 'g6-loop-stack',
+      nameHe: 'שכבות הלופ והנפח (LoopStack)',
+      icon: '🎛️',
+      modelHe: 'שכבה של אורך×רוחב כלופ החוזר לפי הגובה והמרות ליטר/מ״ל',
+      primaryWay: 'cubeLayerGroups',
+    },
+    'ממוצע': {
+      id: 'g6-tap-tempo',
+      nameHe: 'יישור תווים וקצב BPM',
+      icon: '⏱️',
+      modelHe: 'יישור משכי תווים לאורך שווה והקשות טמפו ממוצעות',
+      primaryWay: 'levelNotes',
+    },
+    'קריאה והצגה של נתונים': {
+      id: 'g6-melody-chart',
+      nameHe: 'מנגינות הנתונים והדיאגרמות',
+      icon: '📊',
+      modelHe: 'עמודות, פיקטוגרם וגזרות עוגה כאורכי תווים בתיבה',
+      primaryWay: 'columnsAsNotes',
+    },
+  };
+
+  function musicWorldForTopic(topic) {
+    if (!topic) return null;
+    if (MUSIC_WORLDS[topic]) return Object.assign({}, MUSIC_WORLDS[topic]);
+    const matchKey = Object.keys(MUSIC_WORLDS).find((k) => k.indexOf(topic) === 0 || String(topic).indexOf(k) === 0);
+    return matchKey ? Object.assign({}, MUSIC_WORLDS[matchKey]) : null;
+  }
+
+  function musicWorldForStandard(standardOrKey) {
+    if (!standardOrKey) return null;
+    const key = ST[standardOrKey]
+      ? standardOrKey
+      : Object.keys(ST).find((k) => ST[k][0] === standardOrKey);
+    const topicPrefix = key ? ST[key][1] : standards[standardOrKey];
+    const row = topicPrefix ? rows.find((r) => r.topic.indexOf(topicPrefix) === 0) : null;
+    const base = row ? musicWorldForTopic(row.topic) : null;
+    if (!base) return null;
+    const ways = key && Array.isArray(music[key]) ? music[key] : null;
+    if (ways && ways.length) {
+      base.primaryWay = ways[0][0];
+      base.wayNoteHe = ways[0][1];
+    }
+    return base;
+  }
+
+  return {
+    grade: 'ו',
+    rows: rows,
+    order: order,
+    ST: ST,
+    standards: standards,
+    items: items,
+    music: music,
+    sources: sources,
+    MUSIC_WORLDS: MUSIC_WORLDS,
+    musicWorldForTopic: musicWorldForTopic,
+    musicWorldForStandard: musicWorldForStandard,
+  };
 });

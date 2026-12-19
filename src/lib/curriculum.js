@@ -714,12 +714,426 @@
     return { topicId: row.topicId, topic: row.topic, grade: row.grade, strand: row.strand, reason: 'default' };
   }
 
+  // Interactive Curriculum Mastery Explorer (grades א–ו, all 152 standards + 59 rows).
+  const PROGRESS_STATUS_HE = {
+    not_started: 'טרם התחיל',
+    in_progress: 'בתהליך',
+    mastered: 'שליטה',
+  };
+
+  const MUSICAL_WORLDS_BY_STRAND = {
+    numbers: {
+      id: 'rhythm-pulse',
+      nameHe: 'עולם המקצב וההדגשות',
+      icon: '🥁',
+      modelHe: 'ספירת פְעָמוֹת, קיבוץ לעשרות, דילוגים וקבוצות מקצב',
+    },
+    fractions: {
+      id: 'note-bar-44',
+      nameHe: 'עולם תיבת 4/4 ומשכי התווים',
+      icon: '🎵',
+      modelHe: 'חלוקת תיבה לחצאים, רבעים ושמיניות וחיבור משכי תווים',
+    },
+    decimals: {
+      id: 'decimal-tempo',
+      nameHe: 'עולם קנה־המידה העשרוני והטמפו',
+      icon: '🎹',
+      modelHe: 'עשיריות ומאיות של פַּעֲמָה, יחסי תדרים ותיבת המאה',
+    },
+    geometry: {
+      id: 'shape-groove',
+      nameHe: 'עולם הצורות, הזוויות והמעגל',
+      icon: '🎻',
+      modelHe: 'פינות כצלילים, צעדי היקף, גזרות ומעגל הקווינטות',
+    },
+    measure: {
+      id: 'measure-layers',
+      nameHe: 'עולם המדידות, הזמן והנפח',
+      icon: '🎛️',
+      modelHe: 'שעון כחצי תיבה, סרגל פְעָמוֹת ושכבות לופ לנפח',
+    },
+    data: {
+      id: 'melody-data',
+      nameHe: 'עולם הנתונים והמנגינות',
+      icon: '📊',
+      modelHe: 'עמודות, פיקטוגרם וממוצע כאורכי תווים וטמפו BPM',
+    },
+  };
+
+  function getGrade6Module() {
+    const g6 = GRADE_FILES[0];
+    if (g6) return g6;
+    if (typeof globalThis !== 'undefined' && globalThis.MM_GRADE6) return globalThis.MM_GRADE6;
+    return null;
+  }
+
+  function musicalWorldForTopic(rowOrTopicId, standard) {
+    const row = typeof rowOrTopicId === 'string' ? topicById(rowOrTopicId) : rowOrTopicId;
+    if (!row) return Object.assign({}, MUSICAL_WORLDS_BY_STRAND.numbers);
+    if (row.grade === 'ו') {
+      const g6 = getGrade6Module();
+      if (g6) {
+        if (standard && typeof g6.musicWorldForStandard === 'function') {
+          const byStd = g6.musicWorldForStandard(standard);
+          if (byStd) return byStd;
+        }
+        if (typeof g6.musicWorldForTopic === 'function') {
+          const byTopic = g6.musicWorldForTopic(row.topic);
+          if (byTopic) return byTopic;
+        }
+      }
+    }
+    const base = MUSICAL_WORLDS_BY_STRAND[row.strand] || MUSICAL_WORLDS_BY_STRAND.numbers;
+    return {
+      id: base.id + '-' + gradeNumber(row.grade),
+      nameHe: base.nameHe,
+      icon: base.icon,
+      modelHe: base.modelHe,
+    };
+  }
+
+  function topicExerciseTarget(entry) {
+    if (!entry) return null;
+    const topicId = entry.topicId || '';
+    const standard = entry.standard || '';
+    const skill = entry.primarySkill || (Array.isArray(entry.skills) && entry.skills[0] ? entry.skills[0] : '');
+    const params = [];
+    if (topicId) params.push('topic=' + encodeURIComponent(topicId));
+    if (skill) params.push('skill=' + encodeURIComponent(skill));
+    if (standard) params.push('standard=' + encodeURIComponent(standard));
+    return {
+      topicId: topicId,
+      grade: entry.grade || '',
+      strand: entry.strand || '',
+      standard: standard,
+      skill: skill,
+      indexHref: 'index.html' + (params.length ? '?' + params.join('&') : ''),
+      pilotHref: '#topic/' + encodeURIComponent(topicId),
+      musicalWorld: entry.musicalWorld || musicalWorldForTopic(entry, standard),
+    };
+  }
+
+  function findRowForStandard(grade, standard) {
+    const map = STANDARD_TOPIC[grade];
+    if (!map) return null;
+    const prefix = map[standard];
+    if (!prefix) return null;
+    return MATRIX.find(function (r) {
+      return r.grade === grade && r.topic.indexOf(prefix) === 0;
+    }) || null;
+  }
+
+  function explorerCatalog(opts) {
+    const o = opts || {};
+    const items = Array.isArray(o.items) ? o.items : null;
+    const mode = o.mode === 'rows' ? 'rows' : 'standards';
+    const entries = [];
+
+    if (mode === 'rows') {
+      const orderGrades = grades();
+      orderGrades.forEach(function (g) {
+        rowsForGrade(g).forEach(function (row) {
+          const mine = items ? itemsForTopic(row.topicId, items) : [];
+          const skills = [];
+          mine.forEach(function (it) {
+            if (it.skill && skills.indexOf(it.skill) < 0) skills.push(it.skill);
+          });
+          const mw = musicalWorldForTopic(row);
+          const entry = {
+            id: row.topicId,
+            topicId: row.topicId,
+            grade: row.grade,
+            strand: row.strand,
+            strandHe: strandHe(row.strand),
+            topic: row.topic,
+            standard: null,
+            label: row.topic,
+            status: row.status,
+            statusHe: statusHe(row.status),
+            verified: !!row.verified,
+            sourceUrl: row.sourceUrl,
+            exerciseCount: mine.length,
+            skills: skills,
+            primarySkill: skills[0] || '',
+            musicalWorld: mw,
+          };
+          entry.target = topicExerciseTarget(entry);
+          entries.push(entry);
+        });
+      });
+      return entries;
+    }
+
+    if (items && items.length) {
+      const seen = Object.create(null);
+      const buckets = [];
+      const bucketByKey = Object.create(null);
+      grades().forEach(function (g) {
+        items.forEach(function (it) {
+          if (!it || it.grade !== g || !it.standard) return;
+          const key = g + '||' + it.standard;
+          if (!seen[key]) {
+            seen[key] = true;
+            const row = findRowForStandard(g, it.standard);
+            const bucket = {
+              grade: g,
+              standard: it.standard,
+              row: row,
+              skills: [],
+              count: 0,
+            };
+            buckets.push(bucket);
+            bucketByKey[key] = bucket;
+          }
+          const b = bucketByKey[key];
+          b.count += 1;
+          if (it.skill && b.skills.indexOf(it.skill) < 0) b.skills.push(it.skill);
+        });
+      });
+      buckets.forEach(function (b, idx) {
+        const row = b.row;
+        const strand = row ? row.strand : 'numbers';
+        const mw = musicalWorldForTopic(row || { grade: b.grade, strand: strand, topic: b.standard }, b.standard);
+        const entry = {
+          id: (row ? row.topicId : 'mm-std-' + b.grade) + '-s' + idx,
+          topicId: row ? row.topicId : null,
+          grade: b.grade,
+          strand: strand,
+          strandHe: strandHe(strand),
+          topic: row ? row.topic : b.standard,
+          standard: b.standard,
+          label: b.standard,
+          status: row ? row.status : COVERED,
+          statusHe: statusHe(row ? row.status : COVERED),
+          verified: !!(row && row.verified),
+          sourceUrl: row ? row.sourceUrl : officialPdf(b.grade),
+          exerciseCount: b.count,
+          skills: b.skills,
+          primarySkill: b.skills[0] || '',
+          musicalWorld: mw,
+        };
+        entry.target = topicExerciseTarget(entry);
+        entries.push(entry);
+      });
+      return entries;
+    }
+
+    // Fallback without bank items: derive directly from STANDARD_TOPIC for all loaded grades.
+    let seq = 0;
+    grades().forEach(function (g) {
+      const map = STANDARD_TOPIC[g];
+      if (!map) return;
+      Object.keys(map).forEach(function (std) {
+        if (!/[א-ת]/.test(std)) return;
+        const row = findRowForStandard(g, std);
+        if (!row) return;
+        const mw = musicalWorldForTopic(row, std);
+        const entry = {
+          id: row.topicId + '-s' + seq,
+          topicId: row.topicId,
+          grade: g,
+          strand: row.strand,
+          strandHe: strandHe(row.strand),
+          topic: row.topic,
+          standard: std,
+          label: std,
+          status: row.status,
+          statusHe: statusHe(row.status),
+          verified: !!row.verified,
+          sourceUrl: row.sourceUrl,
+          exerciseCount: 0,
+          skills: [],
+          primarySkill: '',
+          musicalWorld: mw,
+        };
+        seq += 1;
+        entry.target = topicExerciseTarget(entry);
+        entries.push(entry);
+      });
+    });
+    return entries;
+  }
+
+  function computeExplorerMastery(entries, history, items) {
+    const list = Array.isArray(entries) ? entries : [];
+    const hist = Array.isArray(history) ? history : [];
+    const byItemId = Object.create(null);
+    (Array.isArray(items) ? items : []).forEach(function (it) {
+      if (it && it.id != null) byItemId[String(it.id)] = it;
+    });
+
+    const statsByStd = Object.create(null);
+    const statsByTopicAll = Object.create(null);
+    const statsByTopicOnly = Object.create(null);
+    hist.forEach(function (h) {
+      if (!h || typeof h !== 'object') return;
+      const ok = h.correct === true || h.isCorrect === true;
+      const ref = h.id != null ? byItemId[String(h.id)] : (h.itemId != null ? byItemId[String(h.itemId)] : null);
+      const grade = h.grade || (ref && ref.grade) || null;
+      const standard = h.standard || (ref && ref.standard) || null;
+      let topicId = h.topicId || null;
+      if (!topicId && grade && standard) {
+        const row = findRowForStandard(grade, standard);
+        if (row) topicId = row.topicId;
+      }
+      if (grade && standard) {
+        const sk = grade + '||' + standard;
+        if (!statsByStd[sk]) statsByStd[sk] = { attempts: 0, correct: 0 };
+        statsByStd[sk].attempts += 1;
+        if (ok) statsByStd[sk].correct += 1;
+      }
+      if (topicId) {
+        if (!statsByTopicAll[topicId]) statsByTopicAll[topicId] = { attempts: 0, correct: 0 };
+        statsByTopicAll[topicId].attempts += 1;
+        if (ok) statsByTopicAll[topicId].correct += 1;
+        if (!standard) {
+          if (!statsByTopicOnly[topicId]) statsByTopicOnly[topicId] = { attempts: 0, correct: 0 };
+          statsByTopicOnly[topicId].attempts += 1;
+          if (ok) statsByTopicOnly[topicId].correct += 1;
+        }
+      }
+    });
+
+    return list.map(function (entry) {
+      let bucket = null;
+      if (entry.standard && entry.grade) {
+        bucket = statsByStd[entry.grade + '||' + entry.standard]
+          || (entry.topicId ? statsByTopicOnly[entry.topicId] : null);
+      } else if (entry.topicId) {
+        bucket = statsByTopicAll[entry.topicId] || null;
+      }
+      const attempts = bucket ? bucket.attempts : 0;
+      const correct = bucket ? bucket.correct : 0;
+      const masteryPct = attempts > 0 ? Math.round((100 * correct) / attempts) : 0;
+      let progressStatus = 'not_started';
+      if (attempts > 0) {
+        progressStatus = (attempts >= 2 && masteryPct >= 80) ? 'mastered' : 'in_progress';
+      }
+      return Object.assign({}, entry, {
+        attempts: attempts,
+        correct: correct,
+        masteryPct: masteryPct,
+        progressStatus: progressStatus,
+        progressStatusHe: PROGRESS_STATUS_HE[progressStatus],
+      });
+    });
+  }
+
+  function filterCurriculumExplorer(entries, filters) {
+    const list = Array.isArray(entries) ? entries : [];
+    const f = filters || {};
+    const grade = f.grade && f.grade !== 'all' ? String(f.grade).trim() : '';
+    const strand = f.strand && f.strand !== 'all' ? String(f.strand).trim() : '';
+    const progressStatus = f.progressStatus && f.progressStatus !== 'all' ? String(f.progressStatus).trim() : '';
+    const q = f.query ? String(f.query).trim().toLowerCase() : '';
+
+    return list.filter(function (entry) {
+      if (grade && entry.grade !== grade) return false;
+      if (strand && entry.strand !== strand) return false;
+      if (progressStatus && entry.progressStatus !== progressStatus) return false;
+      if (q) {
+        const hay = [
+          entry.topic,
+          entry.standard,
+          entry.strandHe,
+          entry.topicId,
+          entry.musicalWorld && entry.musicalWorld.nameHe,
+          entry.musicalWorld && entry.musicalWorld.modelHe,
+        ].filter(Boolean).join(' ').toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+
+  function summarizeCurriculumExplorer(entries) {
+    const list = Array.isArray(entries) ? entries : [];
+    const out = {
+      total: list.length,
+      mastered: 0,
+      inProgress: 0,
+      notStarted: 0,
+      attempted: 0,
+      overallMasteryPct: 0,
+      byGrade: {},
+      byStrand: {},
+    };
+    let pctSum = 0;
+    list.forEach(function (e) {
+      if (e.progressStatus === 'mastered') out.mastered += 1;
+      else if (e.progressStatus === 'in_progress') out.inProgress += 1;
+      else out.notStarted += 1;
+      if (e.attempts > 0) out.attempted += 1;
+      pctSum += e.masteryPct || 0;
+
+      if (!out.byGrade[e.grade]) {
+        out.byGrade[e.grade] = { grade: e.grade, total: 0, mastered: 0, inProgress: 0, notStarted: 0, masteryPct: 0, _sum: 0 };
+      }
+      const bg = out.byGrade[e.grade];
+      bg.total += 1;
+      if (e.progressStatus === 'mastered') bg.mastered += 1;
+      else if (e.progressStatus === 'in_progress') bg.inProgress += 1;
+      else bg.notStarted += 1;
+      bg._sum += e.masteryPct || 0;
+
+      if (!out.byStrand[e.strand]) {
+        out.byStrand[e.strand] = { strand: e.strand, strandHe: e.strandHe, total: 0, mastered: 0, inProgress: 0, notStarted: 0, masteryPct: 0, _sum: 0 };
+      }
+      const bs = out.byStrand[e.strand];
+      bs.total += 1;
+      if (e.progressStatus === 'mastered') bs.mastered += 1;
+      else if (e.progressStatus === 'in_progress') bs.inProgress += 1;
+      else bs.notStarted += 1;
+      bs._sum += e.masteryPct || 0;
+    });
+    out.overallMasteryPct = list.length ? Math.round(pctSum / list.length) : 0;
+    Object.keys(out.byGrade).forEach(function (g) {
+      const bg = out.byGrade[g];
+      bg.masteryPct = bg.total ? Math.round(bg._sum / bg.total) : 0;
+      delete bg._sum;
+    });
+    Object.keys(out.byStrand).forEach(function (s) {
+      const bs = out.byStrand[s];
+      bs.masteryPct = bs.total ? Math.round(bs._sum / bs.total) : 0;
+      delete bs._sum;
+    });
+    return out;
+  }
+
+  function buildCurriculumExplorer(opts) {
+    const o = opts || {};
+    const catalog = explorerCatalog({ items: o.items, mode: o.mode });
+    const withMastery = computeExplorerMastery(catalog, o.history, o.items);
+    const filtered = filterCurriculumExplorer(withMastery, {
+      grade: o.grade,
+      strand: o.strand,
+      progressStatus: o.progressStatus,
+      query: o.query,
+    });
+    return {
+      entries: filtered,
+      allEntries: withMastery,
+      summary: summarizeCurriculumExplorer(withMastery),
+      filteredSummary: summarizeCurriculumExplorer(filtered),
+      grades: grades(),
+      strands: Object.keys(STRAND_HE).map(function (k) { return { id: k, nameHe: STRAND_HE[k] }; }),
+      filters: {
+        grade: o.grade || 'all',
+        strand: o.strand || 'all',
+        progressStatus: o.progressStatus || 'all',
+        query: o.query || '',
+      },
+    };
+  }
+
   return {
     COVERED: COVERED,
     PARTIAL: PARTIAL,
     GAP: GAP,
     STATUS_HE: STATUS_HE,
     STRAND_HE: STRAND_HE,
+    PROGRESS_STATUS_HE: PROGRESS_STATUS_HE,
+    MUSICAL_WORLDS_BY_STRAND: MUSICAL_WORLDS_BY_STRAND,
     MATRIX: MATRIX,
     statusHe: statusHe,
     strandHe: strandHe,
@@ -744,5 +1158,12 @@
     remediationTopicsForErrors: remediationTopicsForErrors,
     topicReviewPath: topicReviewPath,
     curriculumRecommendation: curriculumRecommendation,
+    musicalWorldForTopic: musicalWorldForTopic,
+    topicExerciseTarget: topicExerciseTarget,
+    explorerCatalog: explorerCatalog,
+    computeExplorerMastery: computeExplorerMastery,
+    filterCurriculumExplorer: filterCurriculumExplorer,
+    summarizeCurriculumExplorer: summarizeCurriculumExplorer,
+    buildCurriculumExplorer: buildCurriculumExplorer,
   };
 });
