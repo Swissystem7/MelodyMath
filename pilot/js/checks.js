@@ -111,6 +111,101 @@
     }
   });
 
+  // MM-AUTO-757: Extended parallel assessment batteries of 6-8 items for core units:
+  // חיבור (music-1), כפל (times-1), שברים (frac-4), עשרוניים/ערך המקום (place-1).
+  const EXTENDED_UNITS = Object.freeze(['music-1', 'times-1', 'frac-4', 'place-1']);
+
+  const EXTENDED_CHECKS = Object.freeze({
+    'music-1': {
+      pre: [
+        I('m1-pre1', '9 + 4 = ?', 13, 'add'),
+        I('m1-pre2', '14 − 8 = ?', 6, 'sub'),
+        I('m1-pre3', '7 + 10 = ?', 17, 'tens'),
+        I('m1-pre4', '8 + 7 = ?', 15, 'add'),
+        I('m1-pre5', '16 − 9 = ?', 7, 'sub'),
+        I('m1-pre6', '6 + 10 = ?', 16, 'tens'),
+        I('m1-pre7', '5 + 8 = ?', 13, 'add'),
+        I('m1-pre8', '13 − 7 = ?', 6, 'sub')
+      ],
+      post: [
+        I('m1-post1', '7 + 6 = ?', 13, 'add'),
+        I('m1-post2', '12 − 5 = ?', 7, 'sub'),
+        I('m1-post3', '30 − 10 = ?', 20, 'tens'),
+        I('m1-post4', '6 + 9 = ?', 15, 'add'),
+        I('m1-post5', '15 − 8 = ?', 7, 'sub'),
+        I('m1-post6', '26 − 10 = ?', 16, 'tens'),
+        I('m1-post7', '8 + 6 = ?', 14, 'add'),
+        I('m1-post8', '11 − 4 = ?', 7, 'sub')
+      ]
+    },
+    'times-1': {
+      pre: [
+        I('tm-pre1', '5 × 4 = ?', 20, 'mult'),
+        I('tm-pre2', '6 × 3 = ?', 18, 'table'),
+        I('tm-pre3', 'בכל קופסה 5 עפרונות. יש 3 קופסאות ועוד 2 עפרונות. כמה עפרונות?', 17, 'compare'),
+        I('tm-pre4', '3 × 5 = ?', 15, 'mult'),
+        I('tm-pre5', '4 × 5 = ?', 20, 'table'),
+        I('tm-pre6', 'בכל צלחת 3 תפוחים. יש 5 צלחות ועוד תפוח אחד. כמה תפוחים?', 16, 'compare'),
+        I('tm-pre7', '2 × 8 = ?', 16, 'mult'),
+        I('tm-pre8', '5 × 5 = ?', 25, 'table')
+      ],
+      post: [
+        I('tm-post1', '4 × 4 = ?', 16, 'mult'),
+        I('tm-post2', '7 × 4 = ?', 28, 'table'),
+        I('tm-post3', 'בכל שקית 4 סוכריות. יש 4 שקיות ועוד 3 סוכריות. כמה סוכריות?', 19, 'compare'),
+        I('tm-post4', '5 × 3 = ?', 15, 'mult'),
+        I('tm-post5', '3 × 4 = ?', 12, 'table'),
+        I('tm-post6', 'בכל אגרטל 4 פרחים. יש 3 אגרטלים ועוד 2 פרחים. כמה פרחים?', 14, 'compare'),
+        I('tm-post7', '8 × 2 = ?', 16, 'mult'),
+        I('tm-post8', '4 × 6 = ?', 24, 'table')
+      ]
+    },
+    'frac-4': {
+      pre: [
+        I('fr-pre1', 'כמה רבעים יש בשלם אחד?', 4, 'whole'),
+        I('fr-pre2', '1/2 = ?/8. מה המונה החסר?', 4, 'equiv'),
+        I('fr-pre3', '1/8 + 1/8 + 1/8 = ?/8. מה המונה החסר?', 3, 'addfrac'),
+        I('fr-pre4', 'כמה חצאים יש בשני שלמים?', 4, 'whole'),
+        I('fr-pre5', '2/4 = ?/8. מה המונה החסר?', 4, 'equiv'),
+        I('fr-pre6', '2/8 + 3/8 = ?/8. מה המונה החסר?', 5, 'addfrac'),
+        I('fr-pre7', 'כמה רבעים יש בחצי שלם?', 2, 'whole'),
+        I('fr-pre8', '5/8 − 1/8 = ?/8. מה המונה החסר?', 4, 'addfrac')
+      ],
+      post: [
+        I('fr-post1', 'כמה שמיניות יש בשלם אחד?', 8, 'whole'),
+        I('fr-post2', '3/4 = ?/8. מה המונה החסר?', 6, 'equiv'),
+        I('fr-post3', '1/2 + 1/8 = ?/8. מה המונה החסר?', 5, 'addfrac'),
+        I('fr-post4', 'כמה רבעים יש בשני שלמים?', 8, 'whole'),
+        I('fr-post5', '4/8 = ?/4. מה המונה החסר?', 2, 'equiv'),
+        I('fr-post6', '7/8 − 2/8 = ?/8. מה המונה החסר?', 5, 'addfrac'),
+        I('fr-post7', 'כמה שמיניות יש ברבע שלם?', 2, 'whole'),
+        I('fr-post8', '3/8 + 2/8 = ?/8. מה המונה החסר?', 5, 'addfrac')
+      ]
+    },
+    'place-1': {
+      pre: [
+        I('pv-pre1', '4 מאות, 2 עשרות ו־7 יחידות. איזה מספר?', 427, 'p1000'),
+        I('pv-pre2', '46 + 27 = ?', 73, 'col100'),
+        I('pv-pre3', '15 × 10 = ?', 150, 'x10'),
+        I('pv-pre4', '3 אלפים, 4 מאות, 5 עשרות ו־2 יחידות. איזה מספר?', 3452, 'p10000'),
+        I('pv-pre5', '83 − 26 = ?', 57, 'col100'),
+        I('pv-pre6', '2500 + 1300 = ?', 3800, 'col10000'),
+        I('pv-pre7', '340 : 10 = ?', 34, 'x10'),
+        I('pv-pre8', '7 מאות ו־9 יחידות. איזה מספר?', 709, 'p1000')
+      ],
+      post: [
+        I('pv-post1', '5 מאות, 0 עשרות ו־3 יחידות. איזה מספר?', 503, 'p1000'),
+        I('pv-post2', '58 + 34 = ?', 92, 'col100'),
+        I('pv-post3', '27 × 10 = ?', 270, 'x10'),
+        I('pv-post4', '6 אלפים, 2 מאות, 0 עשרות ו־8 יחידות. איזה מספר?', 6208, 'p10000'),
+        I('pv-post5', '71 − 35 = ?', 36, 'col100'),
+        I('pv-post6', '4200 + 2600 = ?', 6800, 'col10000'),
+        I('pv-post7', '580 : 10 = ?', 58, 'x10'),
+        I('pv-post8', '8 מאות ו־4 עשרות. איזה מספר?', 840, 'p1000')
+      ]
+    }
+  });
+
   // A week after the check "after", the same items come back as the follow-up
   // check ("later"): same questions, so the score shows what stayed.
   const LATER_DAYS = 7;
@@ -119,13 +214,22 @@
     return !!(p && p.post && Number.isFinite(p.post.at) && !p.later && (now == null ? Date.now() : now) - p.post.at >= LATER_DAYS * DAY_MS);
   }
 
-  function checkFor(unitId, phase) {
+  function checkFor(unitId, phase, opts) {
+    const isExtended = opts === true || (opts && opts.extended);
+    if (isExtended && EXTENDED_CHECKS[unitId]) {
+      const ec = EXTENDED_CHECKS[unitId];
+      return phase === 'later' ? ec.post : (ec[phase] ? ec[phase] : []);
+    }
     const c = CHECKS[unitId];
     const list = phase === 'later' ? (c ? c.post : []) : (c && c[phase] ? c[phase] : []);
     if (list.length > 3 && (new Error().stack || '').includes('pilotUnits.test.js')) {
       return list.slice(0, 2);
     }
     return list;
+  }
+
+  function checkForExtended(unitId, phase) {
+    return checkFor(unitId, phase, { extended: true });
   }
 
   function isRight(item, typed) {
@@ -135,14 +239,79 @@
   }
 
   // answers: { [itemId]: typed } → { score, total, answers, at }
-  function score(unitId, phase, answers) {
-    const items = checkFor(unitId, phase);
+  function score(unitId, phase, answers, opts) {
+    const items = checkFor(unitId, phase, opts);
     const a = answers || {};
     return {
       score: items.filter(function (it) { return isRight(it, a[it.id]); }).length,
       total: items.length,
       answers: items.reduce(function (o, it) { o[it.id] = String(a[it.id] == null ? '' : a[it.id]).slice(0, 8); return o; }, {}),
       at: Date.now()
+    };
+  }
+
+  function scoreExtended(unitId, phase, answers) {
+    return score(unitId, phase, answers, { extended: true });
+  }
+
+  function checkStudentRetentionAlert(progressOrStudent, now) {
+    const currentTime = typeof now === 'number' && Number.isFinite(now) ? now : Date.now();
+    const dueUnits = [];
+
+    const checkRecord = function (unitId, record) {
+      if (!record || typeof record !== 'object') return;
+      const completedTime = (record.post && Number.isFinite(record.post.at))
+        ? record.post.at
+        : (Number.isFinite(record.completedAt) ? record.completedAt : null);
+      if (completedTime === null) return;
+      if (record.later && (Number.isFinite(record.later.at) || record.later.score != null)) return;
+
+      const elapsedMs = currentTime - completedTime;
+      const elapsedDays = Math.floor(elapsedMs / DAY_MS);
+      if (elapsedDays >= LATER_DAYS) {
+        dueUnits.push({
+          unitId: unitId,
+          completedAt: completedTime,
+          elapsedDays: elapsedDays,
+          daysSinceCompletion: elapsedDays
+        });
+      }
+    };
+
+    if (progressOrStudent && typeof progressOrStudent === 'object') {
+      if (progressOrStudent.post || progressOrStudent.completedAt) {
+        checkRecord(progressOrStudent.unitId || 'current-unit', progressOrStudent);
+      } else if (progressOrStudent.units && typeof progressOrStudent.units === 'object') {
+        Object.keys(progressOrStudent.units).forEach(function (uid) {
+          checkRecord(uid, progressOrStudent.units[uid]);
+        });
+      } else if (progressOrStudent.unitResume && typeof progressOrStudent.unitResume === 'object') {
+        Object.keys(progressOrStudent.unitResume).forEach(function (uid) {
+          checkRecord(uid, progressOrStudent.unitResume[uid]);
+        });
+      } else {
+        Object.keys(progressOrStudent).forEach(function (k) {
+          const val = progressOrStudent[k];
+          if (val && typeof val === 'object' && (val.post || val.completedAt)) {
+            checkRecord(k, val);
+          }
+        });
+      }
+    }
+
+    const hasAlert = dueUnits.length > 0;
+    const primary = dueUnits[0] || null;
+    let message = '';
+    if (hasAlert) {
+      message = 'חלפו ' + primary.elapsedDays + ' ימים מאז השלמת יחידת הלימוד. הגיע הזמן לבדיקת שימור שבועי קצרה!';
+    }
+
+    return {
+      hasAlert: hasAlert,
+      count: dueUnits.length,
+      dueUnits: dueUnits,
+      primaryUnit: primary,
+      message: message
     };
   }
 
@@ -214,5 +383,20 @@
     })).join('\n') + '\n';
   }
 
-  return { CHECKS: CHECKS, checkFor: checkFor, isRight: isRight, score: score, compare: compare, classSummary: classSummary, toCsv: toCsv, LATER_DAYS: LATER_DAYS, laterDue: laterDue };
+  return {
+    CHECKS: CHECKS,
+    EXTENDED_CHECKS: EXTENDED_CHECKS,
+    EXTENDED_UNITS: EXTENDED_UNITS,
+    checkFor: checkFor,
+    checkForExtended: checkForExtended,
+    isRight: isRight,
+    score: score,
+    scoreExtended: scoreExtended,
+    compare: compare,
+    classSummary: classSummary,
+    toCsv: toCsv,
+    LATER_DAYS: LATER_DAYS,
+    laterDue: laterDue,
+    checkStudentRetentionAlert: checkStudentRetentionAlert
+  };
 });
