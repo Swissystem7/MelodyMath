@@ -24,6 +24,7 @@ const ASSETS = [
   './check.html',
   './exercise.html',
   './privacy.html',
+  './terms.html',
   './manifest.webmanifest',
   './src/lib/encouragingFeedback.js',
   './src/lib/core.js',
@@ -315,6 +316,8 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  // Vercel Web Analytics (/_vercel/insights/) always goes to the network, never the offline cache.
+  if (url.pathname.indexOf('/_vercel/') === 0) return;
   if (url.origin !== self.location.origin) return;
   const page = request.mode === 'navigate';
   const saved = () => caches.match(request, page ? { ignoreSearch: true } : undefined);
