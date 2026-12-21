@@ -62,3 +62,50 @@ test('importPayload imports student and roster or rejects corrupted data', () =>
   assert.equal(qrSync.importPayload('{}').ok, false);
   assert.equal(qrSync.importPayload({ type: 'unknown' }).ok, false);
 });
+
+test('unpackPayload rejects JSON arrays and primitives', () => {
+  for (const json of ['[1,2]', '42', '"hi"', 'null']) {
+    const res = qrSync.unpackPayload(qrSync.b64Encode(json));
+    assert.deepEqual(res, { ok: false, error: 'not-object' });
+  }
+  assert.equal(qrSync.unpackPayload('[1,2]').ok, false);
+});
+
+test('importPayload rejects null, undefined, primitives, and arrays without throwing', () => {
+  const mem = fakeStorage();
+  for (const emptyVal of [null, undefined]) {
+    const res = qrSync.importPayload(emptyVal, 'c-1', mem);
+    assert.equal(res.ok, false);
+    assert.equal(res.error, 'empty');
+  }
+  for (const badVal of [42, 0, true, false, [1, 2]]) {
+    const res = qrSync.importPayload(badVal, 'c-1', mem);
+    assert.equal(res.ok, false);
+    assert.equal(res.error, 'not-object');
+  }
+});
+
+test('importPayload rejects invalid or prototype-polluting student names and imports valid ones', () => {
+  const mem = fakeStorage();
+  for (const badName of ['   ', '__proto__', 'constructor', 123, null, ['a']]) {
+    const res = qrSync.importPayload(
+      { v: 1, type: 'student', classCode: 'c-1', student: { name: badName, grade: 'ב', sessions: [], assignments: [] } },
+      'c-1',
+      mem
+    );
+    assert.equal(res.ok, false);
+    assert.equal(res.error, 'shape');
+  }
+  assert.equal(Object.prototype.grade, undefined);
+  assert.deepEqual(teacherStore.listStudents('c-1', mem), []);
+
+  const valid = qrSync.importPayload(
+    { v: 1, type: 'student', classCode: 'c-1', student: { name: 'דנה', grade: 'ד', sessions: [], assignments: [] } },
+    'c-1',
+    mem
+  );
+  assert.equal(valid.ok, true);
+  assert.equal(valid.type, 'student');
+  assert.equal(valid.name, 'דנה');
+  assert.equal(teacherStore.getStudent('c-1', 'דנה', mem).grade, 'ד');
+});
