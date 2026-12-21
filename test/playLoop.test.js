@@ -185,3 +185,88 @@ test('index.html mounts the game on the practice tab after banks and adaptive, a
   assert.match(sw, /'\.\/src\/lib\/playLoop\.js'/);
   assert.match(sw, /'\.\/src\/components\/PlayLoopScreen\.js'/);
 });
+
+// A tiny stand-in for the DOM: enough for mount() to draw, focus, take clicks and submit the form.
+function fakeCard() {
+  const handlers = {};
+  const input = { value: '', focused: 0, focus() { this.focused++; } };
+  const el = {
+    innerHTML: '',
+    addEventListener: (type, fn) => { handlers[type] = fn; },
+    querySelector: (sel) => (sel === '#plAnswer' ? input : { focus() {} }),
+  };
+  const click = (attrs, disabled) => handlers.click({
+    target: { closest: () => (attrs ? { disabled: !!disabled, getAttribute: (k) => (k in attrs ? attrs[k] : null) } : null) },
+  });
+  let prevented = 0;
+  const submit = (isForm) => handlers.submit({ target: { hasAttribute: (k) => isForm && k === 'data-pl-form' }, preventDefault: () => { prevented++; } });
+  return { el, input, click, submit, prevented: () => prevented };
+}
+
+function withStorage(entries, fn) {
+  const store = new Map(entries);
+  const saved = globalThis.localStorage;
+  globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
+  try { return fn(store); } finally {
+    if (saved === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = saved;
+  }
+}
+
+test('mount(): starts on the page grade, plays a whole stage and saves the progress', () => {
+  withStorage([['mm-grade', 'ה']], (store) => {
+    const card = fakeCard();
+    const h = SCREEN.mount(card.el);
+    assert.equal(h.state.grade, 'ה');
+    assert.match(card.el.innerHTML, /מסע הנקודות/);
+    card.click(null);
+    card.click({ 'data-act': 'grade', 'data-grade': 'ב' }, true);
+    assert.equal(h.state.grade, 'ה', 'a disabled button does nothing');
+    card.click({ 'data-act': 'grade', 'data-grade': 'ב' });
+    assert.equal(h.state.grade, 'ב');
+    card.click({ 'data-act': 'start' });
+    assert.equal(h.state.stage.number, 1);
+    card.submit(false);
+    assert.equal(card.prevented(), 0, 'another form is left alone');
+    card.click({ 'data-act': 'hint' });
+    assert.equal(h.state.stage.hinted, true);
+    for (let i = 0; i < PL.STAGE_SIZE; i++) {
+      card.input.value = String(h.state.stage.current.answer);
+      card.submit(true);
+    }
+    assert.equal(card.prevented(), PL.STAGE_SIZE);
+    assert.equal(h.state.stage.done, true);
+    assert.ok(card.input.focused >= PL.STAGE_SIZE, 'focus goes back to the answer box');
+    const saved = JSON.parse(store.get(PL.STORAGE_KEY));
+    assert.equal(saved.stages, 1);
+    assert.equal(saved.stars, 3);
+    assert.equal(saved.points, h.state.progress.points);
+  });
+});
+
+test('mount(): an unknown page grade falls back to א׳, and the screen mounts itself on #plCard', () => {
+  withStorage([['mm-grade', 'zz']], () => {
+    const card = fakeCard();
+    const savedDoc = globalThis.document;
+    globalThis.document = { getElementById: (id) => (id === 'plCard' ? card.el : null) };
+    const file = require.resolve('../src/components/PlayLoopScreen.js');
+    delete require.cache[file];
+    try {
+      require(file);
+      assert.match(card.el.innerHTML, /aria-pressed="true"[^>]*>א׳/);
+    } finally {
+      delete require.cache[file];
+      if (savedDoc === undefined) delete globalThis.document;
+      else globalThis.document = savedDoc;
+    }
+  });
+});
+
+test('a grade with no playable items says so instead of breaking', () => {
+  const st = SCREEN.startStage(SCREEN.createState('ז', PL.createProgress()), first);
+  assert.equal(st.grade, 'א', 'unknown grade is א׳');
+  const empty = Object.assign({}, st, { stage: Object.assign({}, st.stage, { current: null }) });
+  assert.match(SCREEN.renderHtml(empty), /אין עדיין שאלות/);
+  assert.equal(SCREEN.answer(empty, '3'), empty);
+  assert.equal(SCREEN.useHint(empty), empty);
+});
