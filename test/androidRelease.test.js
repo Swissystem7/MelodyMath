@@ -5,15 +5,18 @@ const path = require('path');
 
 const root = path.join(__dirname, '..');
 
-test('the Trusted Web Activity manifest points at the live GitHub Pages app and not a bundled snapshot', () => {
+test('the Trusted Web Activity manifest points at the live Vercel app and not a bundled snapshot', () => {
   const twa = JSON.parse(fs.readFileSync(path.join(root, 'android', 'twa-manifest.json'), 'utf8'));
   assert.equal(twa.packageId, 'com.swissystem.melodymath');
-  assert.equal(twa.host, 'swissystem7.github.io');
+  assert.equal(twa.host, 'melodymath.vercel.app');
   assert.equal(twa.name, 'MelodyMath');
   assert.equal(twa.launcherName, 'MelodyMath');
-  assert.equal(twa.startUrl, '/MelodyMath/index.html');
-  assert.equal(twa.fullScopeUrl, 'https://swissystem7.github.io/MelodyMath/');
-  assert.equal(twa.webManifestUrl, 'https://swissystem7.github.io/MelodyMath/manifest.webmanifest');
+  assert.equal(twa.startUrl, '/?utm_source=pwa&utm_medium=app');
+  assert.equal(twa.fullScopeUrl, 'https://melodymath.vercel.app/');
+  assert.equal(twa.webManifestUrl, 'https://melodymath.vercel.app/manifest.webmanifest');
+  assert.equal(twa.iconUrl, 'https://melodymath.vercel.app/icons/icon-512.png');
+  assert.equal(twa.maskableIconUrl, 'https://melodymath.vercel.app/icons/icon-maskable-512.png');
+  assert.doesNotMatch(JSON.stringify(twa), /github\.io/);
   assert.equal(twa.display, 'standalone');
   assert.equal(twa.fallbackType, 'customtabs');
   assert.equal(twa.enableNotifications, false);
@@ -37,8 +40,8 @@ test('asset links stay an example until a real Play signing certificate exists',
 
 test('the Play steps name the origin-root asset link and the Bubblewrap build', () => {
   const doc = fs.readFileSync(path.join(root, 'docs', 'android-release.md'), 'utf8');
-  assert.match(doc, /https:\/\/swissystem7\.github\.io\/\.well-known\/assetlinks\.json/);
-  assert.match(doc, /swissystem7\.github\.io/);
+  assert.match(doc, /https:\/\/melodymath\.vercel\.app\/\.well-known\/assetlinks\.json/);
+  assert.match(doc, /https:\/\/melodymath\.vercel\.app\/privacy\.html/);
   assert.match(doc, /@bubblewrap\/cli@1\.27\.0/);
   assert.match(doc, /BUBBLEWRAP_KEYSTORE_PASSWORD/);
   assert.match(doc, /targetSdkVersion 36/);
@@ -46,4 +49,101 @@ test('the Play steps name the origin-root asset link and the Bubblewrap build', 
   assert.match(doc, /27f66919302fb81cee74168a45df8feec3356bff/);
   assert.match(doc, /Android Debug/);
   assert.doesNotMatch(doc, /BEGIN (RSA |OPENSSH )?PRIVATE KEY/);
+});
+
+// Swissystem Studio launch measurement (21.12.2026): cookieless Vercel Web Analytics,
+// QR scan counter and install events. Nothing about the child is sent.
+// The beforeSend line is byte-for-byte the shared spec. The script tag is added from the same
+// inline block (as @vercel/analytics inject() does) so the repo's local-file checks
+// (check:html, tools/live-check.js) do not look for a platform path on disk.
+const SNIPPET_LOADER = "s.defer=true;s.src='/_vercel/insights/script.js';d.head.appendChild(s)";
+const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+
+test('the entry pages load Vercel Web Analytics same-origin, with beforeSend keeping only utm_ params', () => {
+  ['index.html', 'privacy.html', 'terms.html', 'go/melodymath-qr/index.html'].forEach((page) => {
+    const html = read(page);
+    const head = html.slice(0, html.indexOf('</head>'));
+    assert.ok(head.includes(SNIPPET_LOADER), page + ' has no analytics script in <head>');
+    assert.match(head, /<script data-analytics="vercel">/, page);
+    assert.match(head, /window\.va\('beforeSend'/, page);
+    assert.match(head, /k\.indexOf\('utm_'\)!==0\)u\.searchParams\.delete\(k\)/, page);
+    assert.match(head, /u\.hash=''/, page);
+    assert.doesNotMatch(html, /document\.cookie/, page);
+  });
+});
+
+test('the beforeSend filter drops every non-utm param and the hash', () => {
+  const html = read('index.html');
+  const body = html.match(/<script data-analytics="vercel">(window\.va=[\s\S]*?)<\/script>/)[1];
+  const calls = [];
+  const win = {};
+  const appended = [];
+  const doc = { createElement: () => ({}), head: { appendChild: (el) => appended.push(el) } };
+  new Function('window', 'document', body)(win, doc);
+  assert.deepEqual(appended, [{ defer: true, src: '/_vercel/insights/script.js' }]);
+  win.vaq.forEach((args) => calls.push(args));
+  const before = calls.find((c) => c[0] === 'beforeSend')[1];
+  const out = before({ url: 'https://melodymath.vercel.app/?name=Dana&utm_source=qr&class=3#x' });
+  assert.equal(out.url, 'https://melodymath.vercel.app/?utm_source=qr');
+  assert.deepEqual(before({ url: 'not a url' }), { url: 'not a url' });
+});
+
+test('the QR page counts a scan and redirects to the app with the launch UTM', () => {
+  const html = read('go/melodymath-qr/index.html');
+  const target = '/?utm_source=qr&utm_medium=print&utm_campaign=melodymath-launch&utm_content=qr-sticker';
+  assert.match(html, /<html lang="he" dir="rtl">/);
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.ok(html.includes("location.replace(target)"));
+  assert.ok(html.includes("var target = '" + target + "'"));
+  assert.match(html, /setTimeout\(function \(\) \{ location\.replace\(target\); \}, 500\)/);
+  const escaped = target.replace(/&/g, '&amp;');
+  assert.ok(html.includes('<noscript><meta http-equiv="refresh" content="0;url=' + escaped + '"></noscript>'));
+  assert.ok(html.includes('href="' + escaped + '"'), 'visible fallback link');
+  assert.match(html, /name: 'qr_scan', data: \{ app: 'melodymath' \}/);
+});
+
+test('install prompt and install are counted without touching the install UX', () => {
+  const { trackPwaInstall } = require('../src/lib/core');
+  const listeners = {};
+  const sent = [];
+  const win = { addEventListener: (type, fn) => { listeners[type] = fn; } };
+  assert.equal(trackPwaInstall(win, 'melodymath'), true);
+  const prompt = { preventDefault: () => { throw new Error('install UX must stay untouched'); } };
+  listeners.beforeinstallprompt(prompt);
+  win.va = (...args) => sent.push(args);
+  listeners.beforeinstallprompt(prompt);
+  listeners.appinstalled({});
+  assert.deepEqual(sent, [
+    ['event', { name: 'pwa_prompt_shown', data: { app: 'melodymath' } }],
+    ['event', { name: 'pwa_installed', data: { app: 'melodymath' } }],
+  ]);
+  const other = {};
+  trackPwaInstall({ addEventListener: (t, fn) => { other[t] = fn; }, va: (...a) => sent.push(a) });
+  other.appinstalled();
+  assert.deepEqual(sent[2], ['event', { name: 'pwa_installed', data: { app: 'melodymath' } }]);
+  assert.equal(trackPwaInstall(null), false);
+  assert.equal(trackPwaInstall({}), false);
+});
+
+test('the service worker precaches terms.html and leaves analytics to the network', () => {
+  const sw = read('sw.js');
+  assert.ok(sw.includes("'./terms.html'"));
+  assert.ok(sw.includes("url.pathname.indexOf('/_vercel/') === 0) return;"));
+});
+
+test('privacy and terms are truthful and linked: cookieless counting, no ads, no accounts', () => {
+  const privacy = read('privacy.html');
+  assert.match(privacy, /Vercel Web Analytics/);
+  assert.match(privacy, /בלי עוגיות/);
+  assert.match(privacy, /pwa_installed/);
+  assert.doesNotMatch(privacy, /ואין אנליטיקה/);
+  assert.match(privacy, /href="terms\.html"/);
+  const terms = read('terms.html');
+  assert.match(terms, /<html lang="he" dir="rtl">/);
+  assert.match(terms, /<main[^>]*id="main"[^>]*tabindex="-1"/);
+  assert.match(terms, /href="privacy\.html"/);
+  assert.match(terms, /https:\/\/github\.com\/Swissystem7\/swissystem7\.github\.io\/issues/);
+  assert.match(terms, /אין פרסומות/);
+  assert.doesNotMatch(terms, /@[a-z0-9-]+\.[a-z]{2,}|05\d-?\d{7}/i, 'no personal email or phone');
+  assert.match(read('index.html'), /href="terms\.html"/);
 });

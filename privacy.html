@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MelodyMath">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="description" content="מה MelodyMath שומר על תלמידים, איפה, ואיך מוחקים. בלי שרת, בלי חשבון, בלי מעקב.">
+<meta name="description" content="מה MelodyMath שומר על תלמידים, איפה, ואיך מוחקים. בלי שרת, בלי חשבון, בלי עוגיות. ספירת ביקורים אנונימית בלבד.">
 <style>
   :root{--ink:#1f1e1d;--muted:#6b6a65;--line:#e8e6dc;--bg:#faf9f5;--card:#ffffff;--soft:#f4f1ea;--green-d:#d97757;--teal:#d97757;
     --sans:"Assistant","Heebo","Rubik","Segoe UI",system-ui,sans-serif}
@@ -34,6 +34,8 @@
   #main:focus{outline:none}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script data-analytics="vercel">window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};window.va('beforeSend',function(e){try{var u=new URL(e.url);Array.from(u.searchParams.keys()).forEach(function(k){if(k.indexOf('utm_')!==0)u.searchParams.delete(k)});u.hash='';e.url=u.toString()}catch(_){}return e});
+(function(d){var s=d.createElement('script');s.defer=true;s.src='/_vercel/insights/script.js';d.head.appendChild(s)})(document);</script>
 </head>
 <body>
 <a class="mm-skip" href="#main">דלגו לתוכן</a>
@@ -54,8 +56,19 @@
 </section>
 <section id="where">
   <h2>איפה זה נשמר</h2>
-  <p>רק ב־<code>localStorage</code> של הדפדפן במכשיר הזה. <b>אין שרת, אין חשבון, אין עוגיות מעקב, ואין אנליטיקה.</b> הדפים לא טוענים קוד מאתר אחר. אותו קוד כיתה בטאבלט אחר לא רואה את הנתונים.</p>
+  <p>רק ב־<code>localStorage</code> של הדפדפן במכשיר הזה. <b>אין שרת שמקבל נתוני תלמידים, אין חשבון, אין עוגיות, אין פרסומות, ואין מכירת נתונים.</b> הדפים לא טוענים קוד מאתר אחר. אותו קוד כיתה בטאבלט אחר לא רואה את הנתונים.</p>
   <p>כמה ילדים על אותו טאבלט: לכל ילד שורה נפרדת לפי קוד כיתה + שם. מעבר בין ילדים בלחיצה על השם לא מעביר תשובות מילד לילד.</p>
+</section>
+<section id="analytics">
+  <h2>ספירת ביקורים (Vercel Web Analytics)</h2>
+  <p>האתר מאוחסן ב־Vercel. כדי לדעת כמה פעמים פותחים אותו, כמה סורקים את קוד ה־QR וכמה מתקינים אותו, חלק מהדפים טוענים את <b>Vercel Web Analytics</b> מאותו אתר עצמו (<code>/_vercel/insights/</code>), לא מאתר אחר.</p>
+  <ul>
+    <li><b>בלי עוגיות</b> ובלי מזהה קבוע: Vercel מזהה ביקור לפי גיבוב שמתאפס כל יום, ולא בפרופיל משתמש.</li>
+    <li>מה נשלח: כתובת הדף (בלי פרמטרים, חוץ מתגי <code>utm_</code> של קמפיין), האתר שממנו הגיעו, סוג דפדפן, מערכת הפעלה, סוג מכשיר ומדינה.</li>
+    <li>שני אירועים בלבד: <code>pwa_prompt_shown</code> (הדפדפן הציע להתקין) ו־<code>pwa_installed</code> (האפליקציה הותקנה), עם שם האפליקציה בלבד.</li>
+    <li><b>לא נשלח</b> שום דבר על הילד: לא שם, לא קוד כיתה, לא תשובות ולא תוצאות. אלה נשארים ב־<code>localStorage</code>.</li>
+  </ul>
+  <p>חוסם פרסומות או מצב «אל תעקוב» בדפדפן יכולים לחסום את הספירה. האתר עובד בדיוק אותו דבר גם כך.</p>
 </section>
 <section id="out">
   <h2>מתי משהו יוצא מהמכשיר</h2>
@@ -72,10 +85,11 @@
 </section>
 <section id="parents">
   <h2>להורים ולמנהל/ת</h2>
-  <p>זה דמו פתוח, לא מערכת בית ספרית ולא רשומה רשמית. המספרים הם ספירה במכשיר, לא ציון ולא אבחון. כדאי לקבל אישור הורים לפי נוהלי בית הספר לפני שימוש עם שמות אמיתיים. שאלה? <a href="offer.html">דף הניסוי</a> מוביל לערוץ הפנייה.</p>
+  <p>זה דמו פתוח, לא מערכת בית ספרית ולא רשומה רשמית. אין בו פרסומות ואין רכישות. המספרים הם ספירה במכשיר, לא ציון ולא אבחון. כדאי לקבל אישור הורים לפי נוהלי בית הספר לפני שימוש עם שמות אמיתיים. שאלה? <a href="offer.html">דף הניסוי</a> מוביל לערוץ הפנייה, ואפשר לפתוח פנייה ב־<a href="https://github.com/Swissystem7/swissystem7.github.io/issues">GitHub</a>. ראו גם <a href="terms.html">תנאי שימוש</a>.</p>
+  <p>אחראי: Aviran Swissa (Swissystem Studio). עודכן: 21.12.2026.</p>
 </section>
 </main>
-<footer><div class="wrap">MelodyMath · פרטיות · <a href="./">תרגול יסודי</a> · <a href="curriculum.html">כיסוי תוכנית</a> · <a href="offer.html">ניסוי כיתתי</a> · <a href="landing.html">אודות</a></div></footer>
+<footer><div class="wrap">MelodyMath · פרטיות · <a href="terms.html">תנאי שימוש</a> · <a href="./">תרגול יסודי</a> · <a href="curriculum.html">כיסוי תוכנית</a> · <a href="offer.html">ניסוי כיתתי</a> · <a href="landing.html">אודות</a></div></footer>
 <script src="src/lib/access.js"></script>
 <script src="src/lib/core.js"></script>
 </body>

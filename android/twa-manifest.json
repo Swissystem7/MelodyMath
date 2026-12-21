@@ -1,6 +1,6 @@
 {
   "packageId": "com.swissystem.melodymath",
-  "host": "swissystem7.github.io",
+  "host": "melodymath.vercel.app",
   "name": "MelodyMath",
   "launcherName": "MelodyMath",
   "display": "standalone",
@@ -12,9 +12,9 @@
   "navigationDividerColorDark": "#6946E8",
   "backgroundColor": "#F7F4FF",
   "enableNotifications": false,
-  "startUrl": "/MelodyMath/index.html",
-  "iconUrl": "https://swissystem7.github.io/MelodyMath/icons/icon-512.png",
-  "maskableIconUrl": "https://swissystem7.github.io/MelodyMath/icons/icon-maskable-512.png",
+  "startUrl": "/?utm_source=pwa&utm_medium=app",
+  "iconUrl": "https://melodymath.vercel.app/icons/icon-512.png",
+  "maskableIconUrl": "https://melodymath.vercel.app/icons/icon-maskable-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./android.keystore",
@@ -24,7 +24,7 @@
   "appVersion": "1",
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://swissystem7.github.io/MelodyMath/manifest.webmanifest",
+  "webManifestUrl": "https://melodymath.vercel.app/manifest.webmanifest",
   "fallbackType": "customtabs",
   "features": {},
   "alphaDependencies": {
@@ -33,7 +33,7 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://swissystem7.github.io/MelodyMath/",
+  "fullScopeUrl": "https://melodymath.vercel.app/",
   "minSdkVersion": 21,
   "orientation": "default",
   "fingerprints": [],
