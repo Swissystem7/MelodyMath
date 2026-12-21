@@ -227,7 +227,7 @@ test('a prototype-key grade falls back instead of crashing', () => {
     assert.deepEqual(banks.skillsForGrade(g), []);
     assert.deepEqual(banks.diagnosticItems(g), banks.diagnosticItems('א'));
   });
-  banks.GRADES.forEach((g) => assert.equal(banks.isGrade(g), true, g));
+  banks.GRADES.forEach((g) => { assert.equal(banks.isGrade(g), true, g); });
 });
 
 test('classItems follows the selected grade and keeps the grade-1 default', () => {
@@ -237,7 +237,7 @@ test('classItems follows the selected grade and keeps the grade-1 default', () =
   assert.ok(g3.length > 0);
   assert.ok(g3.every((i) => i.grade === 'ג'));
   assert.ok(banks.classItems('ב').every((i) => i.grade === 'ב'));
-  banks.GRADES.forEach((g) => assert.ok(banks.classItems(g).every((i) => !i.typed), g + ' has typed items'));
+  banks.GRADES.forEach((g) => { assert.ok(banks.classItems(g).every((i) => !i.typed), g + ' has typed items'); });
 });
 
 test('regroupItems is a grade-ב duo pack for beat mode (#465)', () => {
@@ -256,7 +256,7 @@ test('regroupItems is a grade-ב duo pack for beat mode (#465)', () => {
 test('a prompt repeats only where a decision keeps it (#1096)', () => {
   const all = banks.allItems();
   const byPrompt = new Map();
-  all.forEach((it) => byPrompt.set(it.prompt, (byPrompt.get(it.prompt) || []).concat(it)));
+  all.forEach((it) => { byPrompt.set(it.prompt, (byPrompt.get(it.prompt) || []).concat(it)); });
   const repeats = [...byPrompt.values()].filter((its) => its.length > 1);
 
   // #751 keeps the twelve grade ב׳ cube counts in grade ד׳ too (test/musicWays.test.js).
@@ -274,7 +274,7 @@ test('a prompt repeats only where a decision keeps it (#1096)', () => {
 test('23.11.2026: the five replaced items keep their ids, are worked out here, and sound (#1096)', () => {
   const all = banks.allItems();
   const byPrompt = new Map();
-  all.forEach((it) => byPrompt.set(it.prompt, (byPrompt.get(it.prompt) || []).concat(it)));
+  all.forEach((it) => { byPrompt.set(it.prompt, (byPrompt.get(it.prompt) || []).concat(it)); });
 
   const dir = path.join(__dirname, '../src/lib/music');
   const mods = fs.readdirSync(dir).filter((f) => f.endsWith('.js')).map((f) => {
@@ -288,7 +288,7 @@ test('23.11.2026: the five replaced items keep their ids, are worked out here, a
   assert.equal(corner.answer, 'כן', 'the corner of a square is a right angle');
   const sixty = by('א-geometry-307');
   assert.match(sixty.prompt, /60 מעלות/);
-  assert.equal(sixty.answer, 60 === 90 ? 'כן' : 'לא');
+  assert.equal(sixty.answer, 'לא');
   // grade ה׳: denominators that need a common one
   const add = by('ה-fractions-437');
   assert.equal(add.prompt, '1/2 + 1/5 = ?');
