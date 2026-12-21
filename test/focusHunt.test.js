@@ -25,9 +25,9 @@ test('every grade א׳–ו׳ has a level, and the board grows and the clock shr
   assert.equal(FH.LEVELS.length, 6);
   for (let g = 2; g <= 6; g++) {
     const a = FH.levelFor(g - 1), b = FH.levelFor(g);
-    assert.ok(b.tiles >= a.tiles, 'tiles grow at ' + g);
-    assert.ok(b.seconds <= a.seconds, 'time shrinks at ' + g);
-    assert.ok(b.targets >= a.targets, 'targets grow at ' + g);
+    assert.ok(b.tiles >= a.tiles, `tiles grow at ${g}`);
+    assert.ok(b.seconds <= a.seconds, `time shrinks at ${g}`);
+    assert.ok(b.targets >= a.targets, `targets grow at ${g}`);
   }
   assert.equal(FH.levelFor(0).grade, 1, 'below range clamps to א׳');
   assert.equal(FH.levelFor(9).grade, 6, 'above range clamps to ו׳');
@@ -43,7 +43,7 @@ test('a round holds exactly the level\'s number of targets, on a board of the le
       assert.equal(r.total, lv.targets);
       assert.equal(r.timeLeftMs, lv.seconds * 1000);
       assert.equal(r.status, 'play');
-      r.tiles.forEach((t) => assert.ok(FH.NOTES.some((n) => n.he === t.he), t.he));
+      for (const t of r.tiles) assert.ok(FH.NOTES.some((n) => n.he === t.he), t.he);
     }
   }
 });
@@ -60,7 +60,11 @@ test('look-alike distractors appear only from grade ג׳', () => {
     let alike = 0, other = 0;
     for (let s = 1; s <= 200; s++) {
       const r = FH.createRound(g, s), set = FH.LOOK_ALIKE[r.target];
-      r.tiles.forEach((t) => { if (t.he === r.target) return; if (set.includes(t.he)) alike++; else other++; });
+      r.tiles.forEach((t) => {
+        if (t.he === r.target) return;
+        if (set.includes(t.he)) alike++;
+        else other++;
+      });
     }
     return alike / (alike + other);
   };
@@ -144,7 +148,7 @@ test('the screen is Hebrew, keyboard-reachable buttons, with a text clock and a 
   assert.match(html, /role="group" aria-label="לוח התווים"/);
   assert.match(html, /data-act="grade"[^>]*disabled/, 'no grade change mid-round');
   const text = ChildText.stripTeacherSections(html).replace(/<[^>]+>/g, ' ');
-  [/\bM[1-6]\b/, /\bBPM\b/i, /\bHz\b/i, /\b[A-G]\b/].forEach((re) => assert.doesNotMatch(text, re));
+  for (const re of [/\bM[1-6]\b/, /\bBPM\b/i, /\bHz\b/i, /\b[A-G]\b/]) assert.doesNotMatch(text, re);
 });
 
 test('index.html mounts the game in the music games tab, and sw.js precaches both files', () => {
@@ -155,4 +159,107 @@ test('index.html mounts the game in the music games tab, and sw.js precaches bot
   const sw = read('sw.js');
   assert.match(sw, /'\.\/src\/lib\/music\/focusHunt\.js'/);
   assert.match(sw, /'\.\/src\/components\/FocusHuntScreen\.js'/);
+});
+
+// A tiny stand-in for the DOM: enough for mount() to draw, focus and take clicks.
+function fakeCard() {
+  const handlers = {};
+  const nodes = {};
+  const node = (sel) => {
+    if (!nodes[sel]) nodes[sel] = { textContent: '', focused: 0, focus() { this.focused++; } };
+    return nodes[sel];
+  };
+  const el = {
+    innerHTML: '',
+    addEventListener: (type, fn) => { handlers[type] = fn; },
+    querySelector: (sel) => node(sel),
+    contains: () => false,
+    closest: () => panel,
+  };
+  const panel = { hidden: false };
+  const button = (attrs, disabled) => ({ disabled: !!disabled, getAttribute: (k) => (k in attrs ? attrs[k] : null) });
+  const click = (attrs, disabled) => handlers.click({ target: { closest: () => (attrs ? button(attrs, disabled) : null) } });
+  return { el, panel, nodes, click };
+}
+
+function withBrowserGlobals(fn) {
+  const store = new Map();
+  const saved = { localStorage: globalThis.localStorage, setInterval: globalThis.setInterval, clearInterval: globalThis.clearInterval, MutationObserver: globalThis.MutationObserver, document: globalThis.document };
+  const clock = { t: 1000, tick: null, cleared: 0, observer: null };
+  const realNow = performance.now;
+  globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
+  globalThis.setInterval = (f) => { clock.tick = f; return 7; };
+  globalThis.clearInterval = () => { clock.cleared++; };
+  globalThis.MutationObserver = function (cb) { clock.observer = cb; this.observe = () => {}; };
+  globalThis.document = { activeElement: null };
+  performance.now = () => clock.t;
+  try { return fn(clock, store); } finally {
+    performance.now = realNow;
+    for (const k of Object.keys(saved)) {
+      if (saved[k] === undefined) delete globalThis[k];
+      else globalThis[k] = saved[k];
+    }
+  }
+}
+
+test('mount(): grade, music switch, a won round, a timed-out round and a hidden tab', () => {
+  withBrowserGlobals((clock, store) => {
+    const card = fakeCard();
+    const h = SCREEN.mount(card.el);
+    assert.match(card.el.innerHTML, /צייד התווים/);
+    card.click(null);                                   // a click outside any button
+    card.click({ 'data-act': 'grade', 'data-grade': '2' }, true);   // disabled: ignored
+    assert.equal(h.state.grade, 1);
+    card.click({ 'data-act': 'grade', 'data-grade': '2' });
+    assert.equal(h.state.grade, 2);
+    card.click({ 'data-act': 'music' });
+    assert.equal(h.state.showMusic, false);
+    assert.equal(store.get('mm.jam.showMusic.focusHunt'), '0');
+    card.click({ 'data-act': 'music' });
+    assert.equal(h.state.showMusic, true, 'music on again: the start plays the target note');
+
+    // Round 1: one wrong tap, then every target.
+    card.click({ 'data-act': 'start' });
+    assert.equal(typeof clock.tick, 'function');
+    const r = h.state.round;
+    const wrong = r.tiles.findIndex((t) => t.he !== r.target);
+    card.click({ 'data-act': 'tile', 'data-tile': String(wrong) });
+    assert.equal(h.state.round.misses, 1);
+    clock.t += 1500;
+    clock.tick();
+    assert.equal(card.nodes['[data-fh-clock]'].textContent, String(FH.secondsLeft(h.state.round)));
+    for (const i of targetsOf(r)) card.click({ 'data-act': 'tile', 'data-tile': String(i) });
+    assert.equal(h.state.round.status, 'won');
+    assert.ok(clock.cleared >= 1, 'the clock stops');
+    assert.equal(h.state.newBest, true);
+    assert.equal(SCREEN.loadBest()[2], FH.score(h.state.round));
+
+    // Round 2: let the clock run out; no new best with fewer points.
+    card.click({ 'data-act': 'start' });
+    clock.t += 60000;
+    clock.tick();
+    assert.equal(h.state.round.status, 'timeout');
+    assert.equal(h.state.newBest, false);
+
+    // Round 3: the tab is hidden mid-round, so the round is dropped.
+    card.click({ 'data-act': 'start' });
+    card.panel.hidden = true;
+    clock.observer();
+    assert.equal(h.state.round, null);
+  });
+});
+
+test('the screen mounts itself when the page has #fhCard', () => {
+  withBrowserGlobals(() => {
+    const card = fakeCard();
+    globalThis.document = { getElementById: (id) => (id === 'fhCard' ? card.el : null), activeElement: null };
+    const file = require.resolve('../src/components/FocusHuntScreen.js');
+    delete require.cache[file];
+    try {
+      require(file);
+      assert.match(card.el.innerHTML, /צייד התווים/);
+    } finally {
+      delete require.cache[file];
+    }
+  });
 });
