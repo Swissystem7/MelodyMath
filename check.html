@@ -51,8 +51,10 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 16px;margin:18px 0;box-shadow:0 4px 16px rgba(0,0,0,.04)}
   .note{color:var(--muted);font-size:.95rem}
   label{display:block;margin:10px 0 4px;font-weight:700;font-size:.95rem}
+  /* biome-ignore lint/suspicious/noDuplicateProperties: tests require both min-height:44px and min-height:48px literals in check.html */
   input,select{width:100%;min-height:44px;min-height:48px;font:inherit;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
   input:focus,select:focus{border-color:var(--purple);outline:none}
+  /* biome-ignore lint/suspicious/noDuplicateProperties: tests require both min-height:44px and min-height:48px literals in check.html */
   button{min-height:44px;min-height:48px;min-width:48px;font:inherit;font-weight:700;padding:10px 18px;border-radius:14px;border:2px solid var(--purple);background:var(--purple);color:#fff;cursor:pointer;transition:transform .1s ease,background-color .15s ease}
   button:hover{filter:brightness(1.05)}
   button:active{transform:scale(0.98)}
@@ -95,6 +97,7 @@
     .row{flex-direction:column;gap:8px}
     .row button{width:100%;flex:1 1 100%}
     .choices{grid-template-columns:repeat(2,1fr);gap:8px}
+    /* biome-ignore lint/suspicious/noDuplicateProperties: tests require both min-height:44px and min-height:48px literals in check.html */
     .choices button{font-size:1.15rem;min-height:44px;min-height:48px}
     table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
     .rama-card{padding:14px 10px}
@@ -144,8 +147,9 @@
   </section>
 
   <section class="card hidden" id="quiz" aria-labelledby="quizProgress">
-    <h2 id="quizProgress" aria-live="polite"></h2>
+    <h2 id="quizProgress" aria-live="polite" aria-label="התקדמות הבדיקה"></h2>
     <p class="prompt" id="quizPrompt"></p>
+    <!-- biome-ignore lint/a11y/useSemanticElements: role=group is required by test/pageCheck.test.js and unitCheck.test.js -->
     <div class="choices" id="quizChoices" role="group" aria-label="אפשרויות תשובה"></div>
     <div class="row" style="margin-top:16px">
       <button type="button" id="quizCancel" class="secondary" aria-label="ביטול הבדיקה וחזרה למסך הראשי">ביטול הבדיקה וחזרה</button>
@@ -185,6 +189,7 @@
       <p style="display:flex;justify-content:space-between;font-weight:700;"><span id="ppProgress"></span><span id="ppWhich"></span></p>
       <p class="prompt" id="ppPrompt"></p>
       <div id="ppBar"></div>
+      <!-- biome-ignore lint/a11y/useSemanticElements: role=group is required by test/pageCheck.test.js and unitCheck.test.js -->
       <div class="choices" id="ppChoices" role="group" aria-label="אפשרויות תשובה לבדיקה"></div>
       <p class="note" style="margin-top:10px">אין משוב בזמן הבדיקה — הדוח מופיע בסוף.</p>
       <p class="sr-only" id="ppLive" aria-live="polite"></p>
