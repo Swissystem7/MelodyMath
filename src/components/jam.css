@@ -161,3 +161,9 @@
   }
 }
 
+.fh-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.fh-tile{min-width:0;width:100%}
+.fh-tile:disabled{cursor:default;opacity:.85}
+.fh-grade[aria-pressed="true"]{background:#FFC93C}
+.fh-clock,.fh-best,.fh-result{font-weight:800;color:#1B1446;margin:6px 0}
+.fh-tile:focus-visible,.fh-grade:focus-visible{outline:3px solid #5EC8FF;outline-offset:2px}
