@@ -26,6 +26,9 @@ test('isNewBest: higher accuracy, or the same accuracy with fewer hints (spec ac
   assert.equal(P.isNewBest({ acc: 0.5, h: 0 }, { acc: 0.6, h: 3 }), true);
   assert.equal(P.isNewBest({ acc: 0.8, h: 1 }, { acc: 0.8, h: 1 }), false);
   assert.equal(P.isNewBest(null, { acc: 1, h: 0 }), false, 'the first run sets the bar; there is nothing to beat yet');
+  assert.equal(P.isNewBest({ acc: NaN, h: 0 }, { acc: 1, h: 0 }), false);
+  assert.equal(P.isNewBest({ acc: 0.8, h: 0 }, { acc: Infinity, h: 0 }), false);
+  assert.equal(P.isNewBest([], { acc: 1, h: 0 }), false);
 });
 test('recordRun keeps one best per child and topic, and only raises it', () => {
   P.setStorage(mockStorage());
@@ -104,6 +107,90 @@ test('a long encore stops when the exercise changes: nothing plays over the next
   assert.equal(pending.size, 0, 'stop() clears every waiting phrase and bar');
   assert.equal(played.length, now);
   assert.equal(P.playEncore(null, {}), null);
+});
+
+test('hardening against malformed storage data, numeric extremes, and invalid plans', () => {
+  // Corrupted JSON arrays or primitive storage payloads
+  const badStore = mockStorage({ 'mm.personalBest.v1': JSON.stringify([1, 2, 3]) });
+  P.setStorage(badStore);
+  assert.equal(P.bestFor('me', 'topic'), null);
+  const recBad = P.recordRun('me', 'topic', { correct: 5, total: 5 });
+  assert.equal(recBad.first, true);
+
+  // Corrupted non-object child entries and invalid run entries in storage
+  const badEntriesStore = mockStorage({
+    'mm.personalBest.v1': JSON.stringify({
+      me: 'corrupt',
+      arrKid: [1, 2],
+      kid: { topic: { acc: 'bad', h: 0 }, nil: null, valid: { acc: 0.75, h: 1 } },
+    }),
+  });
+  P.setStorage(badEntriesStore);
+  assert.equal(P.bestFor('me', 'topic'), null);
+  assert.equal(P.bestFor('arrKid', '0'), null);
+  assert.equal(P.bestFor('kid', 'topic'), null);
+  assert.deepEqual(P.bestFor('kid', 'valid'), { acc: 0.75, h: 1 });
+  assert.equal(P.recordRun('me', 'topic', { correct: 3, total: 4 }).first, true);
+  assert.equal(P.recordRun('kid', 'topic', { correct: 3, total: 4 }).first, true);
+
+  // Storage item throwing errors
+  const throwingStore = {
+    getItem() { throw new Error('disk fail'); },
+    setItem() { throw new Error('disk fail'); },
+  };
+  P.setStorage(throwingStore);
+  assert.equal(P.bestFor('me', 'topic'), null);
+  const recThrow = P.recordRun('me', 'topic', { correct: 5, total: 5 });
+  assert.equal(recThrow.run.acc, 1);
+
+  // Reset normal mock storage
+  const st = mockStorage();
+  P.setStorage(st);
+
+  // Numeric extremes in toRun / recordRun
+  const rNaN = P.recordRun('me', 'topic', { correct: NaN, total: Infinity, hintsUsed: -Infinity });
+  assert.equal(rNaN.run.acc, 0);
+  assert.equal(rNaN.run.h, 0);
+  assert.equal(rNaN.first, false);
+
+  const rNeg = P.recordRun('me', 'topic', { correct: -5, total: 6, hintsUsed: -2 });
+  assert.equal(rNeg.run.acc, 0);
+  assert.equal(rNeg.run.h, 0);
+
+  const rOver = P.recordRun('me', 'topic', { correct: 10, total: 5, hintsUsed: 3 });
+  assert.equal(rOver.run.acc, 1);
+
+  // Non-array song / malformed phrases in encorePlan
+  const planBadSong = P.encorePlan('not-an-array', { storage: st });
+  assert.deepEqual(planBadSong.phrases, []);
+
+  const planMalformedPhrase = P.encorePlan([null, { notes: 'not-array' }, { notes: [440] }], { storage: st });
+  assert.equal(planMalformedPhrase.phrases.length, 1);
+
+  // playEncore with missing/non-array phrases/backing and extreme delays/beats
+  const played = [];
+  const encRes = P.playEncore(
+    { lead: 'piano', phrases: 'not-array', backing: 'not-array', beats: NaN },
+    { playPhrase: (p) => { played.push(p); return {}; } },
+    -5,
+    { set: (f) => f(), clear: () => {} },
+  );
+  assert.ok(encRes);
+  assert.ok(encRes.seconds >= 0);
+
+  const encMalformedPhrases = P.playEncore(
+    {
+      lead: 'piano',
+      phrases: [{ notes: 'bad', durations: [0.5, NaN] }, { notes: [440], durations: 'bad' }],
+      backing: 'bad',
+      beats: -4,
+    },
+    { playPhrase: (p) => { played.push(p); return {}; } },
+    NaN,
+    { set: (f) => f(), clear: () => {} },
+  );
+  assert.ok(encMalformedPhrases);
+  assert.ok(encMalformedPhrases.seconds > 0);
 });
 test('the page stops the encore on the next exercise and when the child leaves the practice screen', () => {
   const html = read('index.html');
