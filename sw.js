@@ -87,6 +87,8 @@ const ASSETS = [
   './src/lib/adultGate.js',
   './src/lib/print.css',
   './src/lib/learnerPlanView.js',
+  './src/lib/playLoop.js',
+  './src/components/PlayLoopScreen.js',
   './src/lib/music/groove.js',
   './src/lib/music/streak.js',
   './src/components/TimesTableGroove.js',
