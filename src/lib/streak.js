@@ -28,25 +28,78 @@
     return null;
   }
 
+  function hasOwn(obj, key) {
+    return Object.prototype.hasOwnProperty.call(obj, key);
+  }
+
+  function isPlainObject(v) {
+    return Boolean(v && typeof v === 'object' && !Array.isArray(v));
+  }
+
+  function validNotesOf(notes) {
+    if (!Array.isArray(notes)) return [];
+    return notes.filter(function (hz) { return typeof hz === 'number' && Number.isFinite(hz) && hz > 0; });
+  }
+
+  function safeDuration(durations, i) {
+    const raw = Array.isArray(durations) ? durations[i] : NaN;
+    return typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? raw : 0.15;
+  }
+
+  function sanitizePhrase(u) {
+    if (!isPlainObject(u)) return null;
+    if (typeof u.id !== 'string' || !u.id || typeof u.name !== 'string' || !u.name || typeof u.instrument !== 'string' || !u.instrument) return null;
+    const notes = validNotesOf(u.notes);
+    if (!notes.length) return null;
+    const durations = notes.map(function (_, i) { return safeDuration(u.durations, i); });
+    const seq = typeof u.seq === 'number' && Number.isFinite(u.seq) && u.seq >= 0 ? u.seq : 0;
+    const unlockedAtStreak = typeof u.unlockedAtStreak === 'number' && Number.isFinite(u.unlockedAtStreak) && u.unlockedAtStreak >= 0
+      ? Math.floor(u.unlockedAtStreak)
+      : STREAK_TARGET;
+    return {
+      id: u.id, name: u.name, instrument: u.instrument, seq: seq,
+      notes: notes, durations: durations, unlockedAtStreak: unlockedAtStreak,
+    };
+  }
+
+  function sanitizeTopicEntry(entry) {
+    if (!isPlainObject(entry)) return null;
+    const streak = typeof entry.streak === 'number' && Number.isFinite(entry.streak) && entry.streak >= 0
+      ? Math.floor(entry.streak)
+      : 0;
+    const unlocks = Array.isArray(entry.unlocks) ? entry.unlocks.map(sanitizePhrase).filter(Boolean) : [];
+    return { streak: streak, unlocks: unlocks };
+  }
+
   function loadState() {
+    topicState = {};
     const s = getStorage();
-    if (!s) return;
+    if (!s || typeof s.getItem !== 'function') return;
     try {
       const raw = s.getItem(STORAGE_KEY);
-      if (raw) { const p = JSON.parse(raw); if (p && typeof p === 'object') topicState = p; }
+      if (!raw || typeof raw !== 'string') return;
+      const p = JSON.parse(raw);
+      if (!isPlainObject(p)) return;
+      Object.keys(p).forEach(function (k) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        const clean = sanitizeTopicEntry(p[k]);
+        if (clean) topicState[k] = clean;
+      });
     } catch (e) { /* ignore */ }
   }
 
   function saveState() {
     const s = getStorage();
-    if (s) { try { s.setItem(STORAGE_KEY, JSON.stringify(topicState)); } catch (e) { /* ignore */ } }
+    if (s && typeof s.setItem === 'function') {
+      try { s.setItem(STORAGE_KEY, JSON.stringify(topicState)); } catch (e) { /* ignore */ }
+    }
   }
 
   function recordAnswer(topicId, isCorrect, options) {
     const id = String(topicId || 'default');
-    const opts = options || {};
+    const opts = isPlainObject(options) ? options : {};
     const instrument = opts.instrument || 'default';
-    if (!topicState[id]) topicState[id] = { streak: 0, unlocks: [] };
+    if (!hasOwn(topicState, id)) topicState[id] = { streak: 0, unlocks: [] };
     const cur = topicState[id];
 
     if (!isCorrect) {
@@ -72,17 +125,25 @@
     return { streak: cur.streak, unlocked: Boolean(unlocked), phrase: unlocked, keepsUnlocks: true, totalUnlocks: cur.unlocks.length };
   }
 
-  function getStreak(id) { return (topicState[String(id || 'default')] || {}).streak || 0; }
-  function getUnlocks(id) { return ((topicState[String(id || 'default')] || {}).unlocks || []).slice(); }
+  function getStreak(id) {
+    const k = String(id || 'default');
+    return hasOwn(topicState, k) ? topicState[k].streak : 0;
+  }
+  function getUnlocks(id) {
+    const k = String(id || 'default');
+    return hasOwn(topicState, k) ? topicState[k].unlocks.slice() : [];
+  }
   function softReset(id) {
     const k = String(id || 'default');
-    if (topicState[k]) { topicState[k].streak = 0; saveState(); }
+    if (hasOwn(topicState, k)) { topicState[k].streak = 0; saveState(); }
     return { streak: 0, unlocks: getUnlocks(k) };
   }
   function resetAll() {
     topicState = {};
     const s = getStorage();
-    if (s) { try { s.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ } }
+    if (s && typeof s.removeItem === 'function') {
+      try { s.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+    }
   }
   function setStorage(s) { storageRef = s; loadState(); }
 
@@ -113,7 +174,9 @@
   // Plays a phrase on the instrument's voice (instrumentVoices.playVoice),
   // starting `delay` seconds from now so it follows the right-answer sound.
   function playPhrase(phrase, instrument, audioCtx, delay) {
-    if (!phrase || !phrase.notes || typeof window === 'undefined') return null;
+    if (!isPlainObject(phrase) || typeof window === 'undefined') return null;
+    const validNotes = validNotesOf(phrase.notes);
+    if (!validNotes.length) return null;
     const g = globalThis;
     if (g.audioState && g.audioState.muted) return null;
     const ac = audioCtx || (typeof g.getSharedAudioContext === 'function' ? g.getSharedAudioContext() : null);
@@ -121,9 +184,11 @@
     if (ac.state === 'suspended') { try { ac.resume(); } catch (e) { /* autoplay policy */ } }
     const voice = voiceFor(instrument || phrase.instrument);
     try {
-      let t = ac.currentTime + 0.05 + (Number(delay) || 0);
-      phrase.notes.forEach(function (hz, i) {
-        const dur = (phrase.durations && phrase.durations[i]) || 0.15;
+      const numDelay = Number(delay);
+      const safeDelay = Number.isFinite(numDelay) && numDelay > 0 ? numDelay : 0;
+      let t = ac.currentTime + 0.05 + safeDelay;
+      validNotes.forEach(function (hz, i) {
+        const dur = safeDuration(phrase.durations, i);
         if (typeof g.playVoice === 'function') g.playVoice(ac, voice, hz, t);
         else {
           const osc = ac.createOscillator(), gain = ac.createGain();
@@ -137,33 +202,45 @@
         }
         t += dur + 0.03;
       });
-      return { started: true, notes: phrase.notes.length, voice: voice };
+      return { started: true, notes: validNotes.length, voice: voice };
     } catch (e) { return null; }
   }
 
   // "השיר שלי": every unlocked phrase from every topic, in unlock order.
   function mySong() {
     const all = [];
-    Object.keys(topicState).forEach(function (k) { (topicState[k].unlocks || []).forEach(function (p) { all.push(p); }); });
+    Object.keys(topicState).forEach(function (k) {
+      if (hasOwn(topicState, k)) {
+        topicState[k].unlocks.forEach(function (p) { all.push(p); });
+      }
+    });
     return all.sort(function (a, b) { return (a.seq || 0) - (b.seq || 0); });
+  }
+  function resolveSongList(list) {
+    const src = list === undefined || list === null ? mySong() : (Array.isArray(list) ? list : []);
+    return src.filter(isPlainObject);
   }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function mySongHtml(list) {
-    const song = list || mySong();
+    const song = resolveSongList(list);
     if (!song.length) return '<p class="note">5 תשובות נכונות ברצף פותחות משפט מוזיקלי לשיר שלך.</p>';
     const g = typeof globalThis !== 'undefined' ? globalThis : {};
     return '<button type="button" data-song="all">▶ נגנו את כל השיר</button>' + song.map(function (p, i) {
+      const name = typeof p.name === 'string' ? p.name : '';
       const x = p.instrument && typeof g.instrumentById === 'function' ? g.instrumentById(p.instrument) : null;
       const on = x && x.instrument ? ' · ' + x.instrument.he : '';
-      return '<button type="button" data-song="' + i + '">▶ ' + esc(p.name + on) + '</button>';
+      return '<button type="button" data-song="' + i + '">▶ ' + esc(name + on) + '</button>';
     }).join('');
   }
   // Plays the whole song, phrase after phrase.
   function playSong(list, audioCtx) {
     let delay = 0;
-    (list || mySong()).forEach(function (p) {
+    resolveSongList(list).forEach(function (p) {
+      const notes = validNotesOf(p.notes);
+      if (!notes.length) return;
       playPhrase(p, null, audioCtx, delay);
-      delay += p.notes.length * 0.03 + (p.durations || []).reduce(function (a, b) { return a + b; }, 0) + 0.3;
+      const dursSum = notes.reduce(function (sum, _, i) { return sum + safeDuration(p.durations, i); }, 0);
+      delay += notes.length * 0.03 + dursSum + 0.3;
     });
     return delay;
   }
