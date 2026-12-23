@@ -131,3 +131,88 @@ test('a new week starts a new song and keeps the finished one', () => {
   assert.deepEqual(song.loadSong(store, '2026-11-01'), r.song);
   assert.equal(song.loadSong(null, '2026-11-01').weekStart, '2026-11-01');
 });
+
+test('dayOfWeek returns null for null/undefined song, invalid weekStart, or invalid date', () => {
+  assert.equal(song.dayOfWeek(null, '2026-10-18'), null);
+  assert.equal(song.dayOfWeek(undefined, '2026-10-18'), null);
+  assert.equal(song.dayOfWeek({ weekStart: 'not-a-date' }, '2026-10-18'), null);
+  assert.equal(song.dayOfWeek({ weekStart: null }, '2026-10-18'), null);
+  assert.equal(song.dayOfWeek(song.createSong('2026-10-18'), 'bad-date'), null);
+  assert.equal(song.dayOfWeek(song.createSong('2026-10-18'), null), null);
+  assert.equal(song.dayOfWeek(song.createSong('2026-10-18'), undefined), null);
+});
+
+test('createSong falls back to today when weekStart is missing or invalid', () => {
+  const isoDate = /^\d{4}-\d{2}-\d{2}$/;
+  for (const bad of [null, undefined, '', 'not-a-date']) {
+    const s = song.createSong(bad);
+    assert.match(s.weekStart, isoDate);
+    assert.notEqual(s.weekStart, '1970-01-01');
+    assert.deepEqual(s.bars, []);
+    assert.deepEqual(s.past, []);
+  }
+});
+
+test('completeDay handles invalid date, null song, missing bars/past, and non-object bar without throwing', () => {
+  const s = song.createSong('2026-10-18');
+  assert.equal(song.completeDay(s, 'invalid-date').added, false);
+  assert.equal(song.completeDay(s, null).added, false);
+  assert.equal(song.completeDay(s, '2026-10-17').added, false);
+
+  const fromNull = song.completeDay(null, '2026-10-18');
+  assert.equal(fromNull.added, false);
+  assert.deepEqual(fromNull.song, { weekStart: null, bars: [], past: [] });
+
+  const noArraysInvalidDate = song.completeDay({ weekStart: '2026-10-18' }, 'bad');
+  assert.equal(noArraysInvalidDate.added, false);
+  assert.deepEqual(noArraysInvalidDate.song, { weekStart: '2026-10-18', bars: [], past: [] });
+
+  const noArraysValid = song.completeDay({ weekStart: '2026-10-18', bars: 'bad', past: 42 }, '2026-10-18', 'ignored');
+  assert.equal(noArraysValid.added, true);
+  assert.deepEqual(noArraysValid.song.bars, [{ date: '2026-10-18', day: 1 }]);
+  assert.deepEqual(noArraysValid.song.past, []);
+});
+
+test('songToPlay returns null without throwing on null song, missing bars, or invalid date', () => {
+  assert.equal(song.songToPlay(null, '2026-10-24'), null);
+  assert.equal(song.songToPlay(undefined, '2026-10-24'), null);
+  assert.equal(song.songToPlay({ weekStart: '2026-10-18' }, '2026-10-24'), null);
+  assert.equal(song.songToPlay({ weekStart: '2026-10-18', bars: 'not-array' }, '2026-10-24'), null);
+  const s = song.completeDay(song.createSong('2026-10-18'), '2026-10-18').song;
+  assert.equal(song.songToPlay(s, 'bad-date'), null);
+  assert.equal(song.songToPlay(s, null), null);
+});
+
+test('loadSong falls back on corrupted/throwing storage and normalizes past', () => {
+  const fallback = '2026-11-01';
+  const badJson = { getItem: () => '{not-json' };
+  assert.deepEqual(song.loadSong(badJson, fallback), { weekStart: fallback, bars: [], past: [] });
+
+  const throwing = { getItem: () => { throw new Error('denied'); } };
+  assert.deepEqual(song.loadSong(throwing, fallback), { weekStart: fallback, bars: [], past: [] });
+
+  const noGetItem = {};
+  assert.deepEqual(song.loadSong(noGetItem, fallback), { weekStart: fallback, bars: [], past: [] });
+
+  const invalidWeekStart = { getItem: () => JSON.stringify({ weekStart: 'invalid', bars: [] }) };
+  assert.deepEqual(song.loadSong(invalidWeekStart, fallback), { weekStart: fallback, bars: [], past: [] });
+
+  const nonArrayBars = { getItem: () => JSON.stringify({ weekStart: '2026-10-18', bars: 'nope' }) };
+  assert.deepEqual(song.loadSong(nonArrayBars, fallback), { weekStart: fallback, bars: [], past: [] });
+
+  const nonArrayPast = {
+    getItem: () => JSON.stringify({ weekStart: '2026-10-18T12:00:00Z', bars: [{ date: '2026-10-18', day: 1 }], past: 'bad' }),
+  };
+  assert.deepEqual(song.loadSong(nonArrayPast, fallback), {
+    weekStart: '2026-10-18',
+    bars: [{ date: '2026-10-18', day: 1 }],
+    past: [],
+  });
+});
+
+test('saveSong returns false when storage is null, lacks setItem, or throws', () => {
+  const s = song.createSong('2026-10-18');
+  assert.equal(song.saveSong(null, s), false);
+  assert.equal(song.saveSong({}, s), false);
+  assert.equal(song.saveSong({ setItem: () => { throw new Error('quota'); } }, s), false);
+});
