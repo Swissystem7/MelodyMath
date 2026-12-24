@@ -81,7 +81,7 @@ test('the beforeSend filter drops every non-utm param and the hash', () => {
   const doc = { createElement: () => ({}), head: { appendChild: (el) => appended.push(el) } };
   new Function('window', 'document', body)(win, doc);
   assert.deepEqual(appended, [{ defer: true, src: '/_vercel/insights/script.js' }]);
-  win.vaq.forEach((args) => calls.push(args));
+  for (const args of win.vaq) calls.push(args);
   const before = calls.find((c) => c[0] === 'beforeSend')[1];
   const out = before({ url: 'https://melodymath.vercel.app/?name=Dana&utm_source=qr&class=3#x' });
   assert.equal(out.url, 'https://melodymath.vercel.app/?utm_source=qr');

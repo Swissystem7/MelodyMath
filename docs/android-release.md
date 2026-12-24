@@ -18,7 +18,7 @@ The APK is a small Kotlin WebView shell:
 - Built with Android Gradle Plugin 8.5.2.
 - Signed with the well-known **Android debug** certificate (`CN=Android Debug, O=Android, C=US`), created the same minute as the upload (`notBefore` `2026-10-12 23:13:17Z`). Play does not accept that certificate. There is no release key in this repo.
 - It is not Capacitor and not Bubblewrap. The classes have no Capacitor package and no `androidbrowserhelper` / Trusted Web Activity. `MainActivity` loads `file:///android_asset/www/index.html` through `androidx.webkit.WebViewAssetLoader` (`appassets.androidplatform.net`).
-- `assets/www` matches git commit `27f66919302fb81cee74168a45df8feec3356bff` (2026-10-13, service worker `melodymath-offline-v15`) after normalizing CRLF. 47 files are identical; the two PNGs differ by one byte. The Android project that produced the APK was never committed. Current `master` is not that snapshot.
+- `assets/www` matches git commit `27f66919302fb81cee74168a45df8feec3356bff` (2026-10-13, service worker `melodymath-offline-v15`) after normalizing CRLF. 47 files are identical; the two PNG files differ by one byte. The Android project that produced the APK was never committed. Current `master` is not that snapshot.
 
 A Play update cannot be signed with the debug key. Treat `com.swissystem.melodymath` as a free package id (it was never a Play upload), and create a new upload key.
 
