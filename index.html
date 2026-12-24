@@ -784,7 +784,7 @@ body.text-large, body.text-large button, body.text-large input, body.text-large 
     <label for="ceSearch" class="sr-only">חיפוש נושא לימוד או עולם מוזיקלי</label>
     <input id="ceSearch" type="search" placeholder="חיפוש נושא או עולם מוזיקלי..." aria-label="חיפוש נושא לימוד או עולם מוזיקלי" style="min-height:44px;flex:1;min-width:180px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);">
   </div>
-  <div id="ceList" role="list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;max-height:540px;overflow-y:auto;padding:2px;"></div>
+  <ul id="ceList" style="list-style:none;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;max-height:540px;overflow-y:auto;padding:2px;"></ul>
 </section>
 <div id="familyJamCard" class="card" data-family-jam></div></section>
 <section id="lessons" class="panel" role="tabpanel" aria-labelledby="tab-lessons" hidden><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;"><div><span class="tag">הוראה מפורשת · מוקדי כשל</span><h2 style="margin:6px 0;">🎓 שיעורים מודרכים — הבנת המושג לפני תרגול</h2></div><fieldset id="lessonsGradeFilter" class="grade-filter-pills" aria-label="סינון שיעורים לפי כיתה" style="border:0;margin:0;padding:0;min-inline-size:0;display:flex;gap:6px;flex-wrap:wrap;"></fieldset></div><p class="note" style="margin:0 0 16px;">יחידות לימוד מונחות: הסבר מושגי ⬅️ הדגמה מוזיקלית ⬅️ התנסות אינטראקטיבית ⬅️ בדיקת הבנה.</p><div class="lessons-grid" id="lessonsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:14px;"></div><div class="active-lesson-card hidden" id="activeLessonCard" style="background:#fdfaff;border:2px solid var(--purple);border-radius:20px;padding:22px;margin-top:14px;"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px;"><div><span class="tag" id="activeLessonBadge">כיתה ד׳ · שברים</span><h3 id="activeLessonTitle" style="margin:6px 0;font-size:1.35rem;color:var(--ink);">מהו שבר?</h3></div><button type="button" id="lessonCloseBtn" class="secondary" style="width:auto;min-height:44px;padding:6px 14px;">✕ חזרה לרשימת השיעורים</button></div><nav class="lesson-stepper" id="lessonStepper" aria-label="שלבי השיעור" style="display:flex;gap:8px;margin-bottom:18px;"></nav><div id="lessonStepContent" style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;"><h4 id="stepTitle" style="margin:0;font-size:1.15rem;color:var(--purple);">​</h4><button type="button" id="stepSpeakBtn" class="secondary" style="width:auto;min-height:44px;padding:4px 12px;font-size:0.85rem;" aria-label="הקראת השלב בקול">🔊 הקשב</button></div><p id="stepBody" style="font-size:1.05rem;line-height:1.6;"></p><div id="stepInteractiveBox" style="margin:16px 0;padding:16px;background:#f8f6fc;border-radius:14px;text-align:center;"></div><div id="stepQuizBox" class="hidden" style="margin:16px 0;"><fieldset class="choices" id="stepQuizChoices" aria-label="אפשרויות תשובה" style="border:0;margin:0;padding:0;min-inline-size:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;"></fieldset><div id="stepQuizFeedback" class="feedback hidden" role="status" aria-live="polite" style="margin-top:14px;"></div></div></div><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><button type="button" id="stepPrevBtn" class="secondary" style="width:auto;min-height:44px;">← שלב קודם</button><span id="stepCounterDisplay" style="font-weight:bold;color:var(--muted);">שלב 1 מתוך 4</span><button type="button" id="stepNextBtn" class="primary" style="width:auto;min-height:44px;padding:10px 24px;">שלב הבא ←</button><button type="button" id="stepPracticeBtn" class="primary hidden" style="width:auto;min-height:44px;background:var(--good);padding:10px 24px;">🎯 מעבר לתרגול בבנק!</button></div></div></div></section>
@@ -2359,7 +2359,7 @@ function getExplorerHistory(){
 function allCurriculumBankItems(){
   if(typeof grades!=='function'||typeof itemsForGrade!=='function') return [];
   const all=[];
-  grades().forEach(g=>{itemsForGrade(g).forEach(it=>all.push(it));});
+  grades().forEach(g=>{itemsForGrade(g).forEach(it=>{all.push(it);});});
   return all;
 }
 function renderCurriculumExplorer(){
@@ -2379,20 +2379,20 @@ function renderCurriculumExplorer(){
     sumEl.textContent=`מוצגים ${f.total} מתוך ${s.total} נושאים · שליטה: ${s.mastered} · בתהליך: ${s.inProgress} · ממוצע שליטה: ${s.overallMasteryPct}%`;
   }
   if(!data.entries.length){
-    listEl.innerHTML='<p class="note" style="grid-column:1/-1;margin:8px 0;">לא נמצאו נושאים התואמים לסינון שבחרתם.</p>';
+    listEl.innerHTML='<li class="note" style="grid-column:1/-1;margin:8px 0;">לא נמצאו נושאים התואמים לסינון שבחרתם.</li>';
     return;
   }
   listEl.innerHTML=data.entries.map(e=>{
     const mw=e.musicalWorld||{icon:'🎵',nameHe:'עולם מוזיקלי',modelHe:''};
     const badgeColor=e.progressStatus==='mastered'?'var(--good)':(e.progressStatus==='in_progress'?'var(--purple)':'var(--muted)');
-    return `<article class="ce-card" role="listitem" data-topic-id="${escapeHtml(e.topicId||'')}" data-grade="${escapeHtml(e.grade)}" data-strand="${escapeHtml(e.strand)}" style="border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:6px;justify-content:space-between;">`
+    return `<li class="ce-card" data-topic-id="${escapeHtml(e.topicId||'')}" data-grade="${escapeHtml(e.grade)}" data-strand="${escapeHtml(e.strand)}" style="border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:6px;justify-content:space-between;">`
       +`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span class="tag">כיתה ${escapeHtml(e.grade)}׳ · ${escapeHtml(e.strandHe)}</span><span style="font-size:.82rem;font-weight:700;color:${badgeColor};">${escapeHtml(e.progressStatusHe)} · ${e.masteryPct}%</span></div>`
       +`<div style="font-weight:800;font-size:.96rem;color:var(--ink);line-height:1.35;">${escapeHtml(e.label)}</div>`
       +`<div class="note" style="margin:0;font-size:.82rem;">${escapeHtml(e.topic)}</div>`
       +`<div style="font-size:.84rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;"><strong>${escapeHtml(mw.icon||'🎵')} ${escapeHtml(mw.nameHe||'')}</strong>${mw.modelHe?`<div class="note" style="margin:2px 0 0;font-size:.78rem;">${escapeHtml(mw.modelHe)}</div>`:''}</div>`
       +`<div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${e.masteryPct}" aria-label="אחוז שליטה בנושא ${escapeHtml(e.label)}" style="height:7px;background:var(--line);border-radius:999px;overflow:hidden;"><span style="display:block;height:100%;width:${e.masteryPct}%;background:${badgeColor};"></span></div>`
       +`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;"><span class="note" style="margin:0;font-size:.78rem;">${e.attempts?`${e.correct}/${e.attempts} נכונות`:`${e.exerciseCount} תרגילים בבנק`}</span><button type="button" class="primary ce-launch-btn" data-ce-topic="${escapeHtml(e.topicId||'')}" data-ce-skill="${escapeHtml(e.primarySkill||'')}" data-ce-standard="${escapeHtml(e.standard||'')}" style="width:auto;min-height:44px;padding:6px 14px;font-size:.88rem;">▶ תרגול</button></div>`
-      +`</article>`;
+      +`</li>`;
   }).join('');
 }
 function initCurriculumExplorer(){

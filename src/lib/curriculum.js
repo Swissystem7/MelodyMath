@@ -453,7 +453,7 @@
       const skills = [];
       mine.forEach(function (t) {
         let g = skills.find(function (x) { return x.skill === t.it.skill; });
-        if (!g) skills.push(g = { skill: t.it.skill, count: 0 });
+        if (!g) { g = { skill: t.it.skill, count: 0 }; skills.push(g); }
         g.count += 1;
       });
       return {
