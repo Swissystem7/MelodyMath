@@ -693,6 +693,14 @@ body.text-large, body.text-large button, body.text-large input, body.text-large 
   <a class="navcard" href="offer.html"><strong>ניסוי כיתתי · 4 שבועות · חינם</strong><span>מכתב מוכן למנהל/ת ודף אחד להדפסה. בלי חשבונית ובלי טענת יעילות.</span></a>
   <a class="navcard" href="frequency.html"><strong>מעבדת תדרים · העשרה ה׳–ו׳</strong><span>אוקטבה פי 2, קווינטה 3:2, טור הרמוני ומונוכורד. שומעים את היחס ומחשבים אותו.</span></a>
 </nav>
+<fieldset id="adultGate" class="card no-print hidden" aria-labelledby="adultGateTitle" style="border:0;margin:0;padding:0;min-inline-size:0;"><span class="tag">למבוגרים בלבד</span><h2 id="adultGateTitle">דוח המורה פתוח רק למבוגר</h2>
+  <label for="adultGateAnswer" id="adultGateQ">כמה זה ?</label>
+  <input id="adultGateAnswer" inputmode="numeric" autocomplete="off" aria-label="תשובה לשאלת המבוגר" aria-describedby="adultGateMsg">
+  <button type="button" id="adultGateOk" class="primary" aria-label="אישור: לחצו והחזיקו 3 שניות כדי לפתוח את דוח המורה">אישור</button>
+  <p id="adultGateHold" class="hint">כתבו תשובה, ואז לחצו והחזיקו «אישור» 3 שניות.</p>
+  <button type="button" id="adultGateCancel" class="secondary" aria-label="ביטול, חזרה לתרגול">ביטול</button>
+  <p id="adultGateMsg" class="feedback" role="status" aria-live="polite"></p>
+</fieldset>
 <section id="remediation" class="panel active" role="tabpanel" aria-labelledby="tab-remediation"><section id="welcomeHero" class="card welcome-hero" aria-label="ברוכים הבאים ל-MelodyMath">
   <span class="tag">ברוכים הבאים · תרגול יסודי א׳–ו׳</span>
   <h2 style="font-size:1.65rem;margin:8px 0 6px;">מנגנים ולומדים חשבון ברוגע ♫</h2>
@@ -831,14 +839,6 @@ body.text-large, body.text-large button, body.text-large input, body.text-large 
   <p id="beatDoneNote">המספרים האלה הם ספירה — כולל חלון שנסגר בלי תשובה. לא ציון ולא הוכחה שהקצב עוזר.</p>
   <button type="button" id="beatAgain" class="primary">סבב נוסף</button><button type="button" class="secondary msp-offer" data-msp-offer>🎶 מסלול מוזיקליות קצר · 2–3 דקות · רשות</button>
 </div></section>
-<fieldset id="adultGate" class="card no-print hidden" aria-labelledby="adultGateTitle" style="border:0;margin:0;padding:0;min-inline-size:0;"><span class="tag">למבוגרים בלבד</span><h2 id="adultGateTitle">דוח המורה פתוח רק למבוגר</h2>
-  <label for="adultGateAnswer" id="adultGateQ">כמה זה ?</label>
-  <input id="adultGateAnswer" inputmode="numeric" autocomplete="off" aria-label="תשובה לשאלת המבוגר" aria-describedby="adultGateMsg">
-  <button type="button" id="adultGateOk" class="primary" aria-label="אישור: לחצו והחזיקו 3 שניות כדי לפתוח את דוח המורה">אישור</button>
-  <p id="adultGateHold" class="hint">כתבו תשובה, ואז לחצו והחזיקו «אישור» 3 שניות.</p>
-  <button type="button" id="adultGateCancel" class="secondary" aria-label="ביטול, חזרה לתרגול">ביטול</button>
-  <p id="adultGateMsg" class="feedback" role="status" aria-live="polite"></p>
-</fieldset>
 <section id="teacherReport" class="panel" role="tabpanel" aria-labelledby="tab-teacherReport" hidden><div class="card" id="trialKit">
   <span class="tag">ערכת פיילוט · 4 שבועות · חינם</span>
   <h2>דף הפעלה למורה</h2>
@@ -1194,7 +1194,7 @@ $('begin').onclick=()=>{history=[];current=null;seed=Date.now()&0x7fffffff;const
 // שער מבוגר לפני דוח המורה (#737). כל כניסה לטאב עוברת ב־activateHomeTab: לחיצה, מקלדת (tabs.js קורא ל־click) וקוד. ההדפסה מציגה את הדוח רק עם body.adult-ok.
 let adultOk=false,adultQ=null,adultTab=null;
 function askAdult(msg){adultQ=adultQuestion();$('adultGateQ').textContent=adultQ.text;$('adultGateAnswer').value='';$('adultGateMsg').textContent=msg||''}
-function openAdultGate(btn){adultTab=btn;askAdult('');show('adultGate',true);setTimeout(()=>{if(typeof $('adultGateAnswer').focus==='function')$('adultGateAnswer').focus()},0)}
+function openAdultGate(btn){adultTab=btn;askAdult('');show('adultGate',true);if(typeof $('adultGate').scrollIntoView==='function')$('adultGate').scrollIntoView({block:'center'});setTimeout(()=>{if(typeof $('adultGateAnswer').focus==='function')$('adultGateAnswer').focus()},0)}
 function confirmAdultGate(){const v=$('adultGateAnswer').value;if(!String(v).trim()){$('adultGateMsg').textContent='כתבו תשובה קודם.';return false}if(adultAnswerOk(adultQ,v)){adultOk=true;adultQ=null;show('adultGate',false);activateHomeTab(adultTab);return true}askAdult('לא נכון — הדוח נשאר סגור. הנה שאלה חדשה.');if(typeof $('adultGateAnswer').focus==='function')$('adultGateAnswer').focus();return false}
 let adultHoldAt=null;
 function holdAdultGate(phase,now){if(phase==='start'){if(adultHoldAt===null)adultHoldAt=now;return null}const t=adultHoldAt;adultHoldAt=null;if(!holdLongEnough(t,now)){$('adultGateMsg').textContent='לחצו והחזיקו «אישור» 3 שניות.';return false}return confirmAdultGate()}
@@ -2225,7 +2225,12 @@ function initWelcomeHero(){
   if(gradePills)gradePills.onclick=function(e){const b=e.target.closest('[data-qs-grade]');if(!b)return;saveGrade(b.getAttribute('data-qs-grade'));drawGrades();if(instStep)instStep.classList.remove('hidden');if(launchBtn)launchBtn.classList.remove('hidden');};
   if(instPills)instPills.onclick=function(e){const b=e.target.closest('[data-qs-inst]');if(!b)return;if(typeof MM_MY_INSTRUMENT!=='undefined')MM_MY_INSTRUMENT.setMyInstrument(b.getAttribute('data-qs-inst'));drawInsts();if(launchBtn)launchBtn.classList.remove('hidden');};
   const teacherLink=$('qsTeacherLink');
-  if(teacherLink)teacherLink.onclick=(e)=>{e.preventDefault();const t=$('tab-teacherReport');if(t)t.click();};
+  const openTeacherTab=()=>{const t=$('tab-teacherReport');if(t)t.click();};
+  if(teacherLink)teacherLink.onclick=(e)=>{e.preventDefault();openTeacherTab();};
+  if(typeof window!=='undefined'){
+    if(window.location&&window.location.hash==='#tab-teacherReport')openTeacherTab();
+    window.addEventListener('hashchange',()=>{if(window.location&&window.location.hash==='#tab-teacherReport')openTeacherTab();});
+  }
   if(launchBtn)launchBtn.onclick=function(){const hero=$('welcomeHero');if(hero)hero.classList.add('hidden');const b=$('rmBegin');if(b)b.click();};
   const restoreHero=function(){const hero=$('welcomeHero');if(hero)hero.classList.remove('hidden');};
   if($('rmCancel'))$('rmCancel').addEventListener('click',restoreHero);
