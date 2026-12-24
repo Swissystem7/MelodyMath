@@ -1654,7 +1654,7 @@
   function coverageMapCard() {
     const m = COV.map();
     const byGrade = {};
-    m.rows.forEach(function (r) { (byGrade[r.grade] = byGrade[r.grade] || []).push(r); });
+    m.rows.forEach(function (r) { if (!byGrade[r.grade]) byGrade[r.grade] = []; byGrade[r.grade].push(r); });
     return '<div class="mm-card" data-testid="coverage-map"><h2>מפת כיסוי: כל נושאי כיתות א׳–ו׳</h2>'
       + '<p class="mm-sub" data-testid="coverage-summary" data-covered="' + m.covered + '" data-total="' + m.total + '"><strong>' + m.covered + ' מתוך ' + m.total + '</strong> הנושאים של כיתות א׳–ו׳ בתוכנית משרד החינוך מתורגלים בהדגמה, בכל תרגיל עם מוזיקה ועם הסבר «למה». הרשימה נקראת מ־<span class="ltr">src/lib/curriculum.js</span>. תרגול בהדגמה לא אומר שהנושא כולו נלמד. לחיצה על תרגיל פותחת אותו בתצוגה מקדימה.</p>'
       + Object.keys(byGrade).map(function (g) {
@@ -2372,7 +2372,7 @@
   // browser without service workers just keeps working online.
   try {
     if (G.navigator && G.navigator.serviceWorker && G.isSecureContext) {
-      var scopeUrl = new URL('../', location.href);
+      const scopeUrl = new URL('../', location.href);
       G.navigator.serviceWorker.register('../sw.js', {
         scope: scopeUrl.href,
         updateViaCache: 'none'
