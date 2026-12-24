@@ -103,7 +103,7 @@ test('CONTACT.form is the owner\'s Google Form; the pages link to it instead of 
 
 // mountContactBlocks is the only part that runs in the browser, so the pages'
 // markup is checked above but the filling itself needs a stand-in document.
-test('mountContactBlocks fills every block on the page with its own subject', () => {
+test('mountContactBlocks fills every block on the page without a mailto link when email is empty', () => {
   const made = [];
   const fake = {
     querySelectorAll: () => made,
@@ -113,16 +113,59 @@ test('mountContactBlocks fills every block on the page with its own subject', ()
   }
   assert.equal(contact.mountContactBlocks(fake), 2);
   assert.match(made[0].innerHTML, /mm-contact-links/);
-  assert.ok(made[0].innerHTML.includes(encodeURIComponent('MelodyMath · ניסוי כיתתי')), 'the offer block keeps its own subject');
-  assert.ok(made[1].innerHTML.includes(encodeURIComponent('MelodyMath · שאלת הסיום')), 'the week-4 block keeps its own subject');
+  assert.match(made[1].innerHTML, /mm-contact-links/);
+  assert.doesNotMatch(made[0].innerHTML, /mailto:/);
+  assert.doesNotMatch(made[1].innerHTML, /mailto:/);
+  assert.ok(made[0].innerHTML.includes('href="' + OWNER_FORM.replace(/&/g, '&amp;') + '"'));
+  assert.ok(made[1].innerHTML.includes('href="' + OWNER_FORM.replace(/&/g, '&amp;') + '"'));
+  // When an address is passed explicitly, each block keeps its own subject.
+  assert.ok(
+    contact.renderContactHtml({ email: 'owner@example.org' }, 'MelodyMath · ניסוי כיתתי')
+      .includes(encodeURIComponent('MelodyMath · ניסוי כיתתי')),
+    'the offer block keeps its own subject'
+  );
   // A document without blocks is not an error, and a non-document is ignored.
   assert.equal(contact.mountContactBlocks({ querySelectorAll: () => [] }), 0);
   assert.equal(contact.mountContactBlocks({}), 0);
 });
 
-test('contact.js changed, so the service worker cache moved to v9 or later', () => {
+test('no private email ships in CONTACT or any shipped file; feedback form stays', () => {
+  assert.equal(contact.CONTACT.email, '');
+  assert.equal(contact.projectEmail(), '');
+  const html = contact.renderContactHtml(contact.CONTACT);
+  assert.doesNotMatch(html, /mailto:/);
+  assert.doesNotMatch(html, /דוא״ל לפרויקט/);
+  assert.ok(html.includes('href="' + OWNER_FORM.replace(/&/g, '&amp;') + '"'));
+
+  const shipped = [];
+  for (const name of fs.readdirSync(root)) {
+    if (name.endsWith('.html') || name === 'sw.js' || name === 'manifest.webmanifest') {
+      shipped.push(name);
+    }
+  }
+  function walk(dir) {
+    if (!fs.existsSync(path.join(root, dir))) return;
+    for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+      const rel = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name === 'node_modules' || entry.name === 'e2e') continue;
+        walk(rel);
+      } else if (entry.name.endsWith('.js') || entry.name.endsWith('.html')) {
+        shipped.push(rel);
+      }
+    }
+  }
+  walk('src');
+  walk('pilot');
+  for (const rel of shipped) {
+    const text = read(rel);
+    assert.doesNotMatch(text, /gmail\.com/i, rel + ' must not contain a personal gmail address');
+  }
+});
+
+test('contact.js changed, so the service worker cache moved to v106 or later', () => {
   const m = read('sw.js').match(/const CACHE = 'melodymath-offline-v(\d+)'/);
   assert.ok(m, 'CACHE constant not found');
-  assert.ok(Number(m[1]) >= 9, 'CACHE should be at least v9');
+  assert.ok(Number(m[1]) >= 106, 'CACHE should be at least v106');
   assert.ok(read('sw.js').includes("'./src/lib/contact.js'"), 'contact.js is in ASSETS');
 });
