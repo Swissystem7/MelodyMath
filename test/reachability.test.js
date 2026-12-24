@@ -30,6 +30,7 @@ const INTENTIONALLY_UNUSED = {
   'dataRepresentationMath.js': 'pure category-comparison and pictogram helper awaiting UI integration',
   'multPropertiesMath.js': 'pure multiplication-properties helper awaiting UI integration',
   'starProgressCard.js': 'child-friendly visual progress card helper module with star ratings and session progress chart awaiting UI integration',
+  'practiceDaySummary.js': 'pure per-day practice summary helper (attempts, correct, accuracy) awaiting UI integration',
 };
 
 function loadedByPages() {
@@ -142,5 +143,51 @@ test('banks refactored validation and tag helpers handle valid and edge cases', 
     ],
   });
   assert.ok(Array.isArray(targetedWithSkill));
+});
+
+test('tempoRuler extreme BPM values, invalid inputs and boundary ticks hardening checks', () => {
+  const tr = require('../src/lib/music/tempoRuler.js');
+
+  // validBpm / bpmToSeconds / secondsToBeats edge cases
+  assert.equal(tr.bpmToSeconds(4, 0), null);
+  assert.equal(tr.bpmToSeconds(4, -60), null);
+  assert.equal(tr.bpmToSeconds(4, 500), null);
+  assert.equal(tr.bpmToSeconds(4, NaN), null);
+  assert.equal(tr.bpmToSeconds(4, null), null);
+  assert.equal(tr.bpmToSeconds(NaN, 120), null);
+  assert.equal(tr.bpmToSeconds(Infinity, 120), null);
+
+  assert.equal(tr.secondsToBeats(2, 0), null);
+  assert.equal(tr.secondsToBeats(2, -120), null);
+  assert.equal(tr.secondsToBeats(2, 600), null);
+  assert.equal(tr.secondsToBeats(NaN, 120), null);
+  assert.equal(tr.secondsToBeats(2, NaN), null);
+
+  // convertUnits edge cases
+  assert.equal(tr.convertUnits(NaN, 'beat', 'second', { bpm: 60 }), null);
+  assert.equal(tr.convertUnits(4, 'unknownUnit', 'beat', { bpm: 60 }), null);
+  assert.equal(tr.convertUnits(4, 'beat', 'unknownUnit', { bpm: 60 }), null);
+  assert.equal(tr.convertUnits(4, 'beat', 'bar', { beatsPerBar: 0 }), null);
+  assert.equal(tr.convertUnits(4, 'beat', 'bar', { beatsPerBar: -4 }), null);
+  assert.equal(tr.convertUnits(4, 'beat', 'bar', { beatsPerBar: NaN }), null);
+
+  // compareLengths edge cases
+  assert.equal(tr.compareLengths({ value: 1, unit: 'beat' }, { value: NaN, unit: 'beat' }), null);
+  assert.equal(tr.compareLengths({ value: 1, unit: 'unknown' }, { value: 1, unit: 'beat' }), null);
+
+  // measureWithSticks edge cases
+  assert.equal(tr.measureWithSticks(-1, 'beat'), null);
+  assert.equal(tr.measureWithSticks(4, 'nonexistentStick'), null);
+  assert.equal(tr.measureWithSticks(NaN, 'beat'), null);
+
+  // stickPlan edge cases
+  assert.deepEqual(tr.stickPlan('beat', -5, 120), []);
+  assert.deepEqual(tr.stickPlan('beat', 10, 0), []);
+  assert.deepEqual(tr.stickPlan('unknown', 4, 120), []);
+
+  // label & phaseAt & report edge cases
+  assert.equal(tr.label(5, 'unknown'), '5');
+  assert.deepEqual(tr.phaseAt(null, 0), { phase: 'pre' });
+  assert.equal(tr.report(null), null);
 });
 

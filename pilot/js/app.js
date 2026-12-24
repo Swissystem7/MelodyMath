@@ -1264,6 +1264,11 @@
       + '</p>';
   }
 
+  function getEffectClassification(cohenD) {
+    if (cohenD == null || !G.MMPilotAnalyticsStats || typeof G.MMPilotAnalyticsStats.classifyEffectSize !== 'function') return null;
+    return G.MMPilotAnalyticsStats.classifyEffectSize(cohenD);
+  }
+
   function classGainBodyHtml(sum, rows) {
     if (!sum.all.n) {
       const emptyMsg = sum.started ? 'יש בדיקות לפני, אבל עוד אין תלמיד/ה שעשה/תה גם את הבדיקה אחרי.' : 'אין עדיין בדיקות במכשיר הזה.';
@@ -1271,9 +1276,7 @@
     }
     const a = sum.all;
     const cohenD = computeClassCohenD(rows, sum);
-    const effectCls = (cohenD != null && G.MMPilotAnalyticsStats && typeof G.MMPilotAnalyticsStats.classifyEffectSize === 'function')
-      ? G.MMPilotAnalyticsStats.classifyEffectSize(cohenD)
-      : null;
+    const effectCls = getEffectClassification(cohenD);
     const ceilingNote = a.ceiling ? '<p class="mm-sub">' + a.ceiling + ' מהזוגות התחילו עם הכול נכון כבר לפני, ולכן לא יכלו להראות שיפור.</p>' : '';
     return classGainSummaryHtml(a, cohenD, effectCls)
       + classGainLaterHtml(a)
