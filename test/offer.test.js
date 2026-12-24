@@ -105,15 +105,17 @@ test('without a principal address the letter is not silently addressed to the pr
   assert.doesNotMatch(mail.mailto, /aviran|gmail/);
 });
 
-test('the project gets a copy only when the teacher ticks the box', () => {
+test('with no configured project email, copyProject does not add a project address', () => {
   const project = require('../src/lib/contact').projectEmail();
-  assert.ok(project, 'CONTACT.email is empty; this test needs the configured address');
-  const enc = encodeURIComponent(project).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  assert.equal(project, '');
+  assert.equal(offer.PROJECT_MAIL, '');
   const off = offer.buildPrincipalEmail(sample);
-  assert.doesNotMatch(off.mailto, new RegExp(enc));
+  assert.equal(off.copiesProject, false);
   const on = offer.buildPrincipalEmail(Object.assign({}, sample, { copyProject: true, replyEmail: 'teacher@example.school.il' }));
+  assert.equal(on.copiesProject, false);
   assert.match(on.mailto, /^mailto:principal%40example\.school\.il\?/);
-  assert.match(on.mailto, new RegExp('cc=teacher%40example\\.school\\.il%2C' + enc));
+  assert.match(on.mailto, /cc=teacher%40example\.school\.il$/);
+  assert.doesNotMatch(on.mailto, /gmail/);
   assert.equal(offer.normalizeTrialRequest({ copyProject: 'yes' }).copyProject, true);
   assert.equal(offer.normalizeTrialRequest({}).copyProject, false);
 });

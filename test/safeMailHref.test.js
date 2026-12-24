@@ -11,7 +11,7 @@ test('safeMailHref returns input string if starting with mailto:, and empty stri
   // An empty To: is what a letter with no principal address now builds.
   assert.strictEqual(offer.safeMailHref('mailto:?subject=x'), 'mailto:?subject=x');
   assert.strictEqual(offer.safeMailHref('JavaScript:alert(1)'), '');
-  assert.strictEqual(offer.safeMailHref('mailto:aviran2606@gmail.com'), 'mailto:aviran2606@gmail.com');
+  assert.strictEqual(offer.safeMailHref('mailto:contact@example.org'), 'mailto:contact@example.org');
   assert.strictEqual(offer.safeMailHref('mailto:principal@school.edu?subject=trial'), 'mailto:principal@school.edu?subject=trial');
   assert.strictEqual(offer.safeMailHref('mailto:'), 'mailto:');
   assert.strictEqual(offer.safeMailHref('javascript:alert(1)'), '');
