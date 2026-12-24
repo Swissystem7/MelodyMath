@@ -31,6 +31,7 @@ const INTENTIONALLY_UNUSED = {
   'multPropertiesMath.js': 'pure multiplication-properties helper awaiting UI integration',
   'starProgressCard.js': 'child-friendly visual progress card helper module with star ratings and session progress chart awaiting UI integration',
   'focusGame.js': 'pure focus mini-game round, scoring and level helper awaiting UI integration',
+  'practiceDaySummary.js': 'pure per-day practice summary helper (attempts, correct, accuracy) awaiting UI integration',
 };
 
 function loadedByPages() {

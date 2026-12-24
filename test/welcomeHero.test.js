@@ -91,3 +91,68 @@ test('drawGrades no longer calls createElement for grade buttons', () => {
   assert.match(drawGradesSrc, /classList\.toggle\(['"]active['"]/);
   assert.match(drawGradesSrc, /aria-pressed/);
 });
+
+test('qsTeacherLink opens #adultGate above #remediation, scrolls it into view, and handles #tab-teacherReport hash', () => {
+  const vm = require('node:vm');
+  // #adultGate sits before #remediation so opening it never renders 5000px below the fold.
+  const gatePos = indexHtml.indexOf('id="adultGate"');
+  const remPos = indexHtml.indexOf('id="remediation"');
+  assert.ok(gatePos !== -1 && remPos !== -1, '#adultGate and #remediation exist');
+  assert.ok(gatePos < remPos, '#adultGate appears before #remediation in DOM order');
+
+  // openAdultGate calls scrollIntoView synchronously so touch/mobile browsers show the gate.
+  const openGateLine = indexHtml.match(/^function openAdultGate\(.*$/m);
+  assert.ok(openGateLine, 'openAdultGate found');
+  assert.match(openGateLine[0], /scrollIntoView/);
+
+  // Execute initWelcomeHero() in a minimal DOM harness to verify click + hash navigation.
+  const initStart = indexHtml.indexOf('function initWelcomeHero(){');
+  const initEnd = indexHtml.indexOf('\ninitWelcomeHero();', initStart);
+  assert.ok(initStart !== -1 && initEnd !== -1, 'initWelcomeHero block found');
+  const initSrc = indexHtml.slice(initStart, initEnd);
+
+  let teacherTabClicks = 0;
+  let prevented = false;
+  const listeners = {};
+  const els = {
+    qsStartBtn: {},
+    qsSteps: { classList: { add() {}, remove() {} } },
+    qsIntro: { classList: { add() {}, remove() {} } },
+    qsGradePills: { querySelectorAll: () => [] },
+    qsInstPills: { replaceChildren() {}, appendChild() {} },
+    qsInstStep: { classList: { remove() {} } },
+    qsLaunchBtn: { classList: { remove() {} } },
+    qsCancelBtn: {},
+    qsTeacherLink: {},
+    'tab-teacherReport': { click() { teacherTabClicks += 1; } },
+  };
+  const win = {
+    location: { hash: '' },
+    addEventListener(ev, fn) { listeners[ev] = fn; },
+  };
+  const ctx = {
+    $: id => els[id] || null,
+    selectedGrade: 'א',
+    document: { createElement: () => ({ setAttribute() {}, className: '', textContent: '' }) },
+    window: win,
+  };
+  vm.createContext(ctx);
+  vm.runInContext(`${initSrc}\ninitWelcomeHero();`, ctx);
+
+  // 1. Clicking #qsTeacherLink prevents default and clicks #tab-teacherReport.
+  assert.equal(typeof els.qsTeacherLink.onclick, 'function');
+  els.qsTeacherLink.onclick({ preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(teacherTabClicks, 1);
+
+  // 2. Navigating via hashchange to #tab-teacherReport also opens the teacher tab.
+  assert.equal(typeof listeners.hashchange, 'function');
+  win.location.hash = '#tab-teacherReport';
+  listeners.hashchange();
+  assert.equal(teacherTabClicks, 2);
+
+  // 3. Initial load with #tab-teacherReport hash opens the teacher tab immediately.
+  teacherTabClicks = 0;
+  vm.runInContext('initWelcomeHero();', ctx);
+  assert.equal(teacherTabClicks, 1);
+});

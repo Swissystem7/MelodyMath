@@ -1,8 +1,7 @@
 // MelodyMath — the one place that says how to reach the project.
 //
 // CONTACT holds the only contact values in the repo.
-//   email: the owner put this address in offer.js on 13.8.2026 (c94fdd8); it
-//          moved here unchanged. '' hides the email link.
+//   email: '' hides the email link; no private address ships to users.
 //   form:  the public channel. The owner decided on 28.9 that it is his Google
 //          Form "משוב על האפליקציות", with the app field pre-filled as MelodyMath.
 //          https only; '' (or anything else) brings back the Hebrew GitHub issue form.
@@ -20,7 +19,7 @@
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const CONTACT = {
-    email: 'aviran2606@gmail.com',
+    email: '',
     form: 'https://docs.google.com/forms/d/e/1FAIpQLSdT8YduNx-VWKM3bWGUJdiSj4Sw9D-EA6R6c-oYVYCQmOVXxQ/viewform?usp=pp_url&entry.368039752=MelodyMath',
   };
   const ISSUE_FORM_URL = 'https://github.com/Swissystem7/MelodyMath/issues/new?template=pilot.yml';

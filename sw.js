@@ -10,7 +10,7 @@
    one missing URL must not stop the service worker from installing.
    A navigation that cannot reach the network uses the cached page, then
    ./index.html. Scope is this file's directory (/MelodyMath/ on GitHub Pages). */
-const CACHE = 'melodymath-offline-v104';
+const CACHE = 'melodymath-offline-v106';
 const ASSETS = [
   './',
   './index.html',
@@ -87,6 +87,8 @@ const ASSETS = [
   './src/lib/adultGate.js',
   './src/lib/print.css',
   './src/lib/learnerPlanView.js',
+  './src/lib/playLoop.js',
+  './src/components/PlayLoopScreen.js',
   './src/lib/music/groove.js',
   './src/lib/music/streak.js',
   './src/components/TimesTableGroove.js',
@@ -151,6 +153,8 @@ const ASSETS = [
   './src/components/DataBeats.js',
   './src/lib/music/musicianship.js',
   './src/components/MusicianshipPath.js',
+  './src/lib/music/focusHunt.js',
+  './src/components/FocusHuntScreen.js',
   './src/components/PercentMixPad.js',
   './src/lib/music/moreFamilies.js',
   './src/components/EnsembleStudio.js',
