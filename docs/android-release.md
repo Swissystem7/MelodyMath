@@ -18,40 +18,40 @@ The APK is a small Kotlin WebView shell:
 - Built with Android Gradle Plugin 8.5.2.
 - Signed with the well-known **Android debug** certificate (`CN=Android Debug, O=Android, C=US`), created the same minute as the upload (`notBefore` `2026-10-12 23:13:17Z`). Play does not accept that certificate. There is no release key in this repo.
 - It is not Capacitor and not Bubblewrap. The classes have no Capacitor package and no `androidbrowserhelper` / Trusted Web Activity. `MainActivity` loads `file:///android_asset/www/index.html` through `androidx.webkit.WebViewAssetLoader` (`appassets.androidplatform.net`).
-- `assets/www` matches git commit `27f66919302fb81cee74168a45df8feec3356bff` (2026-10-13, service worker `melodymath-offline-v15`) after normalizing CRLF. 47 files are identical; the two PNGs differ by one byte. The Android project that produced the APK was never committed. Current `master` is not that snapshot.
+- `assets/www` matches git commit `27f66919302fb81cee74168a45df8feec3356bff` (2026-10-13, service worker `melodymath-offline-v15`) after normalizing CRLF. 47 files are identical; the two PNG files differ by one byte. The Android project that produced the APK was never committed. Current `master` is not that snapshot.
 
 A Play update cannot be signed with the debug key. Treat `com.swissystem.melodymath` as a free package id (it was never a Play upload), and create a new upload key.
 
 ## Why a Trusted Web Activity
 
-The site is static files. It does not need a native SDK. A Trusted Web Activity opens `https://swissystem7.github.io/MelodyMath/` in Chrome, so a Play update of the shell is rare and a site deploy reaches installed copies. Capacitor would mean another Android project and, unless it is pointed at the same URL, another snapshot like the debug APK. Use Capacitor only if a later version needs a native API Play's TWA does not cover.
+The site is static files. It does not need a native SDK. A Trusted Web Activity opens `https://melodymath.vercel.app/` in Chrome, so a Play update of the shell is rare and a site deploy reaches installed copies. Capacitor would mean another Android project and, unless it is pointed at the same URL, another snapshot like the debug APK. Use Capacitor only if a later version needs a native API Play's TWA does not cover.
 
 Bubblewrap CLI **1.27.0** is the version these steps were checked against. Its template sets `targetSdkVersion 36` and `compileSdkVersion 36`. As of 31 August 2026, new Play apps must target Android 16 (API 36). Confirm the generated `app/build.gradle` still says `targetSdkVersion 36` before you upload. If a newer Bubblewrap drops below 36, set it back to 36 and rebuild.
 
 `android/twa-manifest.json` is the config. Generated Gradle output, keystores, and bundles are gitignored.
 
-## Digital Asset Links (required, and not served from this repo)
+## Digital Asset Links (required, served from this repo on Vercel)
 
-Play checks the **origin root**:
+Since 21.12.2026 the Play build targets the Vercel deployment `melodymath.vercel.app` (Swissystem Studio launch), not GitHub Pages. Vercel serves this repo from the origin root, so Play checks:
 
-`https://swissystem7.github.io/.well-known/assetlinks.json`
+`https://melodymath.vercel.app/.well-known/assetlinks.json`
 
-That URL is the user site `https://github.com/Swissystem7/swissystem7.github.io`. It is not this project. A file committed here is published at `https://swissystem7.github.io/MelodyMath/.well-known/...`, which Play does not read. Today the origin-root URL returns 404.
+That is the file `.well-known/assetlinks.json` in **this repo**. `.well-known/assetlinks.json.example` is the shape. After you have the real SHA-256 fingerprints, add `.well-known/assetlinks.json` here in its own PR. Do not put the placeholder fingerprint on the live URL.
 
-`.well-known/assetlinks.json.example` is the shape. After you have the real SHA-256 fingerprints, add `.well-known/assetlinks.json` to the **user site repo** (create the `.well-known` directory there). Do not put the placeholder fingerprint on the live URL.
+The old target, `https://swissystem7.github.io/.well-known/assetlinks.json` (the user site repo), is no longer used by this package.
 
 With Play App Signing, which new apps use, the fingerprint that must match is the **app signing** certificate from Play Console → Test and release → App signing. The upload keystore fingerprint is a different certificate. List both SHA-256 values in `sha256_cert_fingerprints` so verification succeeds for the signing key Play actually uses.
 
 Check before submitting a release:
 
 ```bash
-curl -sI https://swissystem7.github.io/.well-known/assetlinks.json
-curl -s "https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://swissystem7.github.io&relation=delegate_permission/common.handle_all_urls"
+curl -sI https://melodymath.vercel.app/.well-known/assetlinks.json
+curl -s "https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://melodymath.vercel.app&relation=delegate_permission/common.handle_all_urls"
 ```
 
 The first command must be HTTP 200 and `content-type` JSON. The second must list `com.swissystem.melodymath`.
 
-A custom domain on the MelodyMath project is the other way to put `assetlinks.json` in this repo: a project site's custom domain is served from `/`, so `.well-known/assetlinks.json` here would be the origin root. That also changes the public URL. `host`, `startUrl`, and `fullScopeUrl` in `android/twa-manifest.json` would have to change with it. Domain registration is a separate cost. The github.io user site does not need one.
+The TWA `startUrl` is `/?utm_source=pwa&utm_medium=app`, so launches from the Play app show in Vercel Web Analytics as `utm_source=pwa`.
 
 ## Build, sign, and upload
 
@@ -67,7 +67,7 @@ A custom domain on the MelodyMath project is the other way to put `assetlinks.js
 
    Put that file at `android/android.keystore` (the path in `twa-manifest.json` is `./android.keystore`, relative to `android/`). `*.keystore` is gitignored. Keep the passwords in a password manager.
 
-3. Generate the Android project from the committed manifest. Run this after `icons/icon-maskable-512.png` is on GitHub Pages, because `maskableIconUrl` points at that file. `icon-512.png` is already there.
+3. Generate the Android project from the committed manifest. `iconUrl` and `maskableIconUrl` point at `https://melodymath.vercel.app/icons/`, so the Vercel deployment must be live first.
 
    ```bash
    cd android
@@ -92,19 +92,19 @@ A custom domain on the MelodyMath project is the other way to put `assetlinks.js
    keytool -list -v -keystore android.keystore -alias melodymath
    ```
 
-   After the Play app exists, copy the app-signing SHA-256 from Play Console as well. Put the real values into the user site's `.well-known/assetlinks.json`, starting from `.well-known/assetlinks.json.example`. You can also record them with:
+   After the Play app exists, copy the app-signing SHA-256 from Play Console as well. Put the real values into this repo's `.well-known/assetlinks.json`, starting from `.well-known/assetlinks.json.example`. You can also record them with:
 
    ```bash
    npx --yes @bubblewrap/cli@1.27.0 fingerprint add "AA:BB:..." --name "Play app signing"
    ```
 
-   That writes `assetlinks.json` in the current directory. Move that file to the user site repo. Do not commit the keystore next to it.
+   That writes `assetlinks.json` in the current directory. Move that file to `.well-known/` in this repo. Do not commit the keystore next to it.
 
 6. In Play Console, create the app with package name `com.swissystem.melodymath`. That id is permanent. Upload the `.aab` to an internal test track first.
 
    Store listing extras this repo does not invent for you:
 
-   - Privacy policy URL: `https://swissystem7.github.io/MelodyMath/privacy.html`
+   - Privacy policy URL: `https://melodymath.vercel.app/privacy.html`, terms `https://melodymath.vercel.app/terms.html`
    - Content rating, data safety, and target audience. The product is elementary practice, so the listing may include children. If it does, the Families policy applies (ads, data collection, the privacy policy). Data safety should match `privacy.html`: no account and no server, progress stays on the device. Confirm that against the build you upload.
    - New **personal** Play accounts have had to run a closed test (12 testers for 14 days) before production. Organization accounts differ and can require a D-U-N-S number. Use the rule Play Console shows for the account type you open.
 

@@ -25,6 +25,7 @@ const ASSETS = [
   './check.html',
   './exercise.html',
   './privacy.html',
+  './terms.html',
   './manifest.webmanifest',
   './src/lib/encouragingFeedback.js',
   './src/lib/core.js',
@@ -272,6 +273,8 @@ self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  // Vercel Web Analytics (/_vercel/insights/) always goes to the network, never the offline cache.
+  if (url.pathname.indexOf('/_vercel/') === 0) return;
   // Start the network request right away: on a cache hit it only refreshes
   // the stored copy for the next visit; on a miss it is the response.
   const refresh = refreshFromNetwork(event.request);

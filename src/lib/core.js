@@ -319,6 +319,21 @@
     });
   }
 
+  // Swissystem Studio measurement (spec section 4): count install prompts and
+  // installs through Vercel Web Analytics when a page loaded its snippet
+  // (window.va). Listen only: no preventDefault, so the browser's own install
+  // UX is unchanged. Sends the app name and nothing else.
+  function trackPwaInstall(win, app) {
+    if (!win || typeof win.addEventListener !== 'function') return false;
+    const name = typeof app === 'string' && app ? app : 'melodymath';
+    function send(eventName) {
+      if (typeof win.va === 'function') win.va('event', { name: eventName, data: { app: name } });
+    }
+    win.addEventListener('beforeinstallprompt', function () { send('pwa_prompt_shown'); });
+    win.addEventListener('appinstalled', function () { send('pwa_installed'); });
+    return true;
+  }
+
   function api() {
     const parts = pick();
     return Object.assign({}, parts, {
@@ -328,6 +343,7 @@
       showExerciseSessionSummary: showExerciseSessionSummary,
       hookPracticeFinishSummary: hookPracticeFinishSummary,
       siteNavHtml: siteNavHtml,
+      trackPwaInstall: trackPwaInstall,
     });
   }
 
@@ -335,6 +351,7 @@
   if (IN_NODE) module.exports = exported;
   else {
     Object.assign(root, exported);
+    trackPwaInstall(root, 'melodymath');
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', installSharedChrome);
     else installSharedChrome();
   }
