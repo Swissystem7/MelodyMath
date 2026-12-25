@@ -194,6 +194,11 @@ input, select {
   font-weight: 700;
   padding: 0 16px;
 }
+input[dir="ltr"]::placeholder {
+  direction: rtl;
+  text-align: center;
+  font-size: 0.85em;
+}
 .answer-row button {
   min-height: 48px;
   min-width: 100px;
