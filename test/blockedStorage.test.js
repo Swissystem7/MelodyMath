@@ -95,8 +95,12 @@ test('auto-mounted components and storage modules do not throw when localStorage
 
 test('inline a11y boot script in index.html does not throw when sessionStorage getter throws SecurityError', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-  const a11yScript = scripts.find((s) => s.includes('mm_a11y_contrast'));
+  // Plain string search (no HTML regex): take the inline <script> block that mentions the a11y key.
+  const keyAt = html.indexOf('mm_a11y_contrast');
+  const openTag = '<script>';
+  const start = keyAt < 0 ? -1 : html.lastIndexOf(openTag, keyAt);
+  const end = start < 0 ? -1 : html.indexOf('</script>', keyAt);
+  const a11yScript = start < 0 || end < 0 ? undefined : html.slice(start + openTag.length, end);
   assert.ok(a11yScript, 'inline a11y script found in index.html');
 
   const classes = new Set();
