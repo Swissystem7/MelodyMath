@@ -77,9 +77,12 @@
       '<p>רמה ' + (state.index + 1) + ' מתוך ' + PC.levels().length + ': <bdi dir="ltr">' + e(lvl.id) + '</bdi></p>' + body +
       '<p class="jam-msg ' + (state.status === 'right' ? 'good' : state.status === 'retry' ? 'soft' : '') + '" role="status" aria-live="polite">' + e(state.message) + '</p>';
   }
+  function safeStorage() {
+    try { return root.localStorage || null; } catch (e) { return null; }
+  }
   function mount(el) {
-    const store = root.localStorage;
-    function read(key) { try { return store.getItem(key); } catch (err) { return null; } }
+    const store = safeStorage();
+    function read(key) { try { return store ? store.getItem(key) : null; } catch (err) { return null; } }
     let state = createState({ grade: read('mm-grade'), showMusic: JAM.loadShowMusic(GAME), instrument: MY.getMyInstrument() || undefined });
     let playing = null;
     JAM.registerTapVoices();

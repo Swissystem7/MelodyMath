@@ -152,8 +152,12 @@
       (on ? '<details class="teacher-info teacher-only hidden" style="display:none!important;margin-top:8px" role="region" aria-label="מידע למורה"><summary style="cursor:pointer;color:var(--muted);font-size:0.85rem">למורה ▸</summary><div class="teacher-body" style="font-size:0.85rem;color:var(--muted);padding:4px 0">שיטה: M2 (פְעָמוֹת מודגשות ומקובצות) · כיתות ב׳–ד׳ · 100 פְעָמוֹת לדקה · מקור: Das 2023</div></details>' : '');
   }
 
+  function safeStorage() {
+    try { return root.localStorage || null; } catch (e) { return null; }
+  }
+
   function mount(el) {
-    const store = root.localStorage;
+    const store = safeStorage();
     let state = createState(Object.assign({ showMusic: JAM.loadShowMusic(GAME), streak: STREAK.loadStreak(store) }, pick()));
     let playing = null;
     JAM.registerTapVoices();

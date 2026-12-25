@@ -194,9 +194,13 @@
     return head + '<h3>🕒 סיימתם את כל הבדיקות</h3>' + reportHtml(state.report);
   }
 
+  function safeStorage() {
+    try { return root.localStorage || null; } catch (e) { return null; }
+  }
+
   function mount(el, props) {
     const p = props || {};
-    const storage = p.storage || root.localStorage;
+    const storage = p.storage || safeStorage();
     const clock = p.now || function () { return Date.now(); };
     JAM.registerTapVoices();
     let rec = CHK.load(storage);
