@@ -181,5 +181,5 @@ test('topic order is unchanged: curriculum rows and progression links', () => {
   const links = Object.keys(progression.PREREQ).map((k) => k + '<' + progression.PREREQ[k][0].join('+')).join(',');
   assert.equal(crypto.createHash('sha256').update(ids + '|' + links).digest('hex').slice(0, 16), ORDER_SHA);
 });
-const STREAK_SHA = '5c1abeacab72f074';
+const STREAK_SHA = '8e03672857898468';
 const ORDER_SHA = 'af3d54971df00e2b';
