@@ -197,7 +197,7 @@ input, select {
 input[dir="ltr"]::placeholder {
   direction: rtl;
   text-align: center;
-  font-size: 0.85em;
+  font-size: 0.78em;
 }
 .answer-row button {
   min-height: 48px;
