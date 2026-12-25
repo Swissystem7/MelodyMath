@@ -120,9 +120,13 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   }
 
+  function safeStorage() {
+    try { return (root && root.localStorage) || null; } catch (e) { return null; }
+  }
+
   function createState(opts) {
     opts = opts || {};
-    const storage = opts.storage || (root && root.localStorage);
+    const storage = opts.storage || safeStorage();
     const kidInstId = (opts && opts.instrument) || (MY && typeof MY.getMyInstrument === 'function' ? MY.getMyInstrument(storage) : null) || 'darbuka';
     const parentInstId = getComplementaryInstrument(kidInstId);
     const topic = pickTodayTopic(opts);

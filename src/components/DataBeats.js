@@ -260,9 +260,13 @@
     return head + body + msg;
   }
 
+  function safeStorage() {
+    try { return root.localStorage || null; } catch (e) { return null; }
+  }
+
   function mount(el, props) {
     const p = props || {};
-    const storage = p.storage || root.localStorage;
+    const storage = p.storage || safeStorage();
     const voices = { data: JAM.instrument('cajon', 'woodClick').voice, percent: JAM.instrument('darbuka', 'drumLow').voice };
     JAM.registerTapVoices();
     let state = createState({ data: CK.load(storage), showMusic: JAM.loadShowMusic(GAME), now: p.now ? p.now() : Date.now() });

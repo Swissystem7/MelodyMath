@@ -234,9 +234,12 @@
     if (!storage) return false;
     try { storage.setItem(key || STORAGE_KEY, JSON.stringify(data)); return true; } catch (_) { return false; }
   }
+  function safeStorage() {
+    try { return typeof globalThis !== 'undefined' && globalThis.localStorage ? globalThis.localStorage : null; } catch (_) { return null; }
+  }
   function createMasteryTracker(options) {
     const opts = options || {}, storageKey = opts.key || STORAGE_KEY, topics = new Map();
-    const storage = opts.storage !== undefined ? opts.storage : (typeof globalThis !== 'undefined' && globalThis.localStorage ? globalThis.localStorage : null);
+    const storage = opts.storage !== undefined ? opts.storage : safeStorage();
     function persist() {
       if (!storage) return false;
       const obj = {};
