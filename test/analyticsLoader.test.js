@@ -5,7 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'src', 'lib', 'analytics.js'), 'utf8');
+const FILE = path.join(__dirname, '..', 'src', 'lib', 'analytics.js');
+const SRC = fs.readFileSync(FILE, 'utf8');
 
 function run(protocol, alreadyLoaded) {
   const added = [];
@@ -15,7 +16,7 @@ function run(protocol, alreadyLoaded) {
     createElement: () => ({}),
     head: { appendChild: (el) => added.push(el) },
   };
-  vm.runInNewContext(SRC, { window, document, location: { protocol }, URL });
+  vm.runInNewContext(SRC, { window, document, location: { protocol }, URL }, { filename: FILE });
   return { window, added };
 }
 
