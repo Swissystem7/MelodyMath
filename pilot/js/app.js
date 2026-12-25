@@ -452,6 +452,7 @@
       + assignmentCardHtml(tasks)
       + featuredUnitCardHtml(unit, p, st)
       + otherUnitsListHtml(acc, unit.id)
+      + curriculumExplorerCard('student')
       + '<p class="mm-note">ההתקדמות נשמרת אוטומטית במכשיר הזה.</p>'
       + '</section>';
   }
@@ -1542,7 +1543,7 @@
   function coverageMapCard() {
     const m = COV.map();
     const byGrade = {};
-    m.rows.forEach(function (r) { (byGrade[r.grade] = byGrade[r.grade] || []).push(r); });
+    m.rows.forEach(function (r) { if (!byGrade[r.grade]) byGrade[r.grade] = []; byGrade[r.grade].push(r); });
     return '<div class="mm-card" data-testid="coverage-map"><h2>מפת כיסוי: כל נושאי כיתות א׳–ג׳</h2>'
       + '<p class="mm-sub" data-testid="coverage-summary" data-covered="' + m.covered + '" data-total="' + m.total + '"><strong>' + m.covered + ' מתוך ' + m.total + '</strong> הנושאים של כיתות א׳–ג׳ בתוכנית משרד החינוך מתורגלים בהדגמה, בכל תרגיל עם מוזיקה ועם הסבר «למה». הרשימה נקראת מ־<span class="ltr">src/lib/curriculum.js</span>. תרגול בהדגמה לא אומר שהנושא כולו נלמד. לחיצה על תרגיל פותחת אותו בתצוגה מקדימה.</p>'
       + Object.keys(byGrade).map(function (g) {
@@ -1621,6 +1622,112 @@
       + '</div></div>';
   }
 
+  const pilotExplorerFilters = { grade: 'all', strand: 'all', progressStatus: 'all', query: '' };
+
+  function pilotExplorerHistory(studentId) {
+    const out = [];
+    const targetStudents = studentId
+      ? [accountById(studentId)].filter(Boolean)
+      : students();
+    targetStudents.forEach(function (s) {
+      UNITS.forEach(function (u) {
+        const p = store.progress(s.id, u.id);
+        const results = (p && p.results) || {};
+        u.questions.forEach(function (q) {
+          const r = results[q.id];
+          if (!r) return;
+          const ok = !!(r.correct || r.firstTry);
+          const ids = COV.currOf(u, q) || [];
+          ids.forEach(function (tid) {
+            out.push({ topicId: tid, correct: ok, id: q.id });
+          });
+        });
+      });
+    });
+    return out;
+  }
+
+  function pilotUnitForTopic(topicId) {
+    const m = COV.map();
+    const row = (m.rows || []).filter(function (r) { return r.id === topicId; })[0];
+    if (!row || !row.units || !row.units.length) return null;
+    const u = row.units[0];
+    return { unitId: u.id, title: u.title, qid: (u.questions && u.questions[0]) || '' };
+  }
+
+  function curriculumExplorerCard(role) {
+    if (typeof G.buildCurriculumExplorer !== 'function') return '';
+    const studentId = role === 'student' && state.account ? state.account.id : null;
+    const hist = pilotExplorerHistory(studentId);
+    const data = G.buildCurriculumExplorer({
+      history: hist,
+      grade: pilotExplorerFilters.grade,
+      strand: pilotExplorerFilters.strand,
+      progressStatus: pilotExplorerFilters.progressStatus,
+      query: pilotExplorerFilters.query
+    });
+    const s = data.summary;
+    const f = data.filteredSummary;
+    const gradeOptions = ['all'].concat(data.grades || []).map(function (g) {
+      const label = g === 'all' ? 'כל הכיתות' : 'כיתה ' + g + '׳';
+      const sel = pilotExplorerFilters.grade === g ? ' selected' : '';
+      return '<option value="' + esc(g) + '"' + sel + '>' + esc(label) + '</option>';
+    }).join('');
+    const strandOptions = '<option value="all"' + (pilotExplorerFilters.strand === 'all' ? ' selected' : '') + '>כל התחומים</option>'
+      + (data.strands || []).map(function (st) {
+        const sel = pilotExplorerFilters.strand === st.id ? ' selected' : '';
+        return '<option value="' + esc(st.id) + '"' + sel + '>' + esc(st.nameHe) + '</option>';
+      }).join('');
+    const statusOptions = [
+      ['all', 'כל הסטטוסים'],
+      ['mastered', 'שליטה'],
+      ['in_progress', 'בתהליך'],
+      ['not_started', 'טרם התחיל']
+    ].map(function (pair) {
+      const sel = pilotExplorerFilters.progressStatus === pair[0] ? ' selected' : '';
+      return '<option value="' + esc(pair[0]) + '"' + sel + '>' + esc(pair[1]) + '</option>';
+    }).join('');
+
+    const rowsHtml = data.entries.length
+      ? '<ul class="mm-cov-list" data-testid="explorer-topic-list">' + data.entries.map(function (e) {
+        const mw = e.musicalWorld || { icon: '🎵', nameHe: 'עולם מוזיקלי' };
+        const pilotMatch = pilotUnitForTopic(e.topicId);
+        const target = e.target || (typeof G.topicExerciseTarget === 'function' ? G.topicExerciseTarget(e) : null);
+        const indexHref = target ? '../' + target.indexHref : '../index.html?topic=' + encodeURIComponent(e.topicId || '');
+        const pilotBtn = pilotMatch
+          ? (role === 'teacher'
+            ? '<a class="mm-ex-link" href="#preview/' + esc(pilotMatch.unitId) + '/' + esc(pilotMatch.qid) + '" data-act="preview" data-unit="' + esc(pilotMatch.unitId) + '" data-q="' + esc(pilotMatch.qid) + '" data-testid="explorer-pilot-link">תצוגה בהדגמה</a> '
+            : '<button type="button" class="mm-btn mm-btn--white mm-btn--small" data-act="open-unit" data-unit="' + esc(pilotMatch.unitId) + '" data-testid="explorer-pilot-link">פתיחה בהדגמה</button> ')
+          : '';
+        const chipCls = e.progressStatus === 'mastered' ? 'mm-chip--mint' : (e.progressStatus === 'in_progress' ? 'mm-chip--curr' : '');
+        return '<li class="mm-cov-row" data-testid="explorer-topic-row" data-topic-id="' + esc(e.topicId || '') + '" data-grade="' + esc(e.grade) + '" data-strand="' + esc(e.strand) + '">'
+          + '<div class="mm-cov-row__head">'
+          + '<span class="mm-chip">כיתה ' + esc(e.grade) + '׳ · ' + esc(e.strandHe) + '</span> '
+          + '<strong>' + esc(e.label) + '</strong> '
+          + '<span class="mm-chip ' + chipCls + '" data-testid="explorer-mastery-pct">' + esc(e.progressStatusHe) + ' · ' + e.masteryPct + '%</span>'
+          + '</div>'
+          + '<div class="mm-sub">' + esc(mw.icon || '🎵') + ' ' + esc(mw.nameHe || '') + '</div>'
+          + '<div class="mm-row-actions">' + pilotBtn
+          + '<a class="mm-ex-link" href="' + esc(indexHref) + '" data-testid="explorer-exercise-link">מעבר לתרגיל (' + esc(e.topicId || '') + ')</a>'
+          + '</div></li>';
+      }).join('') + '</ul>'
+      : '<p class="mm-sub" data-testid="explorer-empty">לא נמצאו נושאים התואמים לסינון.</p>';
+
+    return '<div class="mm-card" data-testid="curriculum-explorer">'
+      + '<h2>מפת שליטה אינטראקטיבית: נושאי א׳–ו׳ והעולמות המוזיקליים</h2>'
+      + '<p class="mm-sub" data-testid="curriculum-explorer-summary" data-total="' + s.total + '" data-filtered="' + f.total + '" data-mastery="' + s.overallMasteryPct + '">'
+      + 'מוצגים <strong>' + f.total + ' מתוך ' + s.total + '</strong> נושאים · שליטה: ' + s.mastered + ' · בתהליך: ' + s.inProgress + ' · ממוצע שליטה: ' + s.overallMasteryPct + '%</p>'
+      + '<div class="mm-row-actions" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">'
+      + '<label class="mm-field">כיתה<select id="mm-exp-grade" data-testid="explorer-filter-grade">' + gradeOptions + '</select></label>'
+      + '<label class="mm-field">תחום<select id="mm-exp-strand" data-testid="explorer-filter-strand">' + strandOptions + '</select></label>'
+      + '<label class="mm-field">סטטוס<select id="mm-exp-status" data-testid="explorer-filter-status">' + statusOptions + '</select></label>'
+      + '<button type="button" class="mm-btn mm-btn--small" data-act="filter-explorer" data-testid="explorer-filter-apply">סינון</button>'
+      + '<button type="button" class="mm-btn mm-btn--white mm-btn--small" data-act="reset-explorer-filter" data-testid="explorer-filter-reset">איפוס</button>'
+      + '</div>'
+      + rowsHtml
+      + '</div>';
+  }
+
   function viewTeacher() {
     const acc = state.account;
     return '<section class="mm-view" data-testid="view-teacher">'
@@ -1639,6 +1746,7 @@
       + '</form>'
       + '<div class="mm-card"><h2>משימות שהוקצו</h2>' + teacherAssignments() + '</div>'
       + '</div>'
+      + curriculumExplorerCard('teacher')
       + coverageMapCard()
       + unitsCard()
       + coverageCard()
@@ -2020,6 +2128,24 @@
     render();
   }
 
+  function handleActionFilterExplorer() {
+    const gradeEl = root.querySelector('#mm-exp-grade') || root.querySelector('[data-testid="explorer-filter-grade"]');
+    const strandEl = root.querySelector('#mm-exp-strand') || root.querySelector('[data-testid="explorer-filter-strand"]');
+    const statusEl = root.querySelector('#mm-exp-status') || root.querySelector('[data-testid="explorer-filter-status"]');
+    if (gradeEl) pilotExplorerFilters.grade = gradeEl.value || 'all';
+    if (strandEl) pilotExplorerFilters.strand = strandEl.value || 'all';
+    if (statusEl) pilotExplorerFilters.progressStatus = statusEl.value || 'all';
+    render();
+  }
+
+  function handleActionResetExplorerFilter() {
+    pilotExplorerFilters.grade = 'all';
+    pilotExplorerFilters.strand = 'all';
+    pilotExplorerFilters.progressStatus = 'all';
+    pilotExplorerFilters.query = '';
+    render();
+  }
+
   function rootClickHandler(e) {
     const btn = e.target.closest('[data-act]');
     if (!btn || btn.disabled) return;
@@ -2051,6 +2177,8 @@
     if (act === 'export-clean-report') return handleActionExportCleanReport();
     if (act === 'filter-report') return handleActionFilterReport();
     if (act === 'reset-report-filter') return handleActionResetReportFilter();
+    if (act === 'filter-explorer') return handleActionFilterExplorer();
+    if (act === 'reset-explorer-filter') return handleActionResetExplorerFilter();
   }
   root.addEventListener('click', rootClickHandler);
 
@@ -2121,7 +2249,7 @@
   // browser without service workers just keeps working online.
   try {
     if (G.navigator && G.navigator.serviceWorker && G.isSecureContext) {
-      var scopeUrl = new URL('../', location.href);
+      const scopeUrl = new URL('../', location.href);
       G.navigator.serviceWorker.register('../sw.js', {
         scope: scopeUrl.href,
         updateViaCache: 'none'
@@ -2137,7 +2265,10 @@
       printAggregatedReport: handleActionPrintAggregatedReport,
       checkRows: checkRows,
       isControlRow: isControlRow,
-      aggregatedReportFilters: aggregatedReportFilters
+      aggregatedReportFilters: aggregatedReportFilters,
+      curriculumExplorerCard: curriculumExplorerCard,
+      pilotExplorerFilters: pilotExplorerFilters,
+      pilotExplorerHistory: pilotExplorerHistory
     });
   }
 })();
