@@ -5,7 +5,7 @@ const { test, expect } = require('@playwright/test');
 test('LoopStack opens from the menu, plays, and ends with a no-music check', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('/index.html');
+  await page.goto('/index.html#all');
   await page.locator('#tab-musicGames').click();
   const card = page.locator('#lsCard');
   await expect(card.locator('.ls-layer')).toHaveCount(2);

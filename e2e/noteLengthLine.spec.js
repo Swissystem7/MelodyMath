@@ -6,7 +6,7 @@ const { test, expect } = require('@playwright/test');
 test('NoteLengthLine: drag, chosen then true length, compare, no-music check', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('/index.html');
+  await page.goto('/index.html#all');
   await page.locator('#tab-musicGames').click();
   const card = page.locator('#nllCard');
   await page.evaluate(() => { window.__nll = []; const p = window.MM_JAM.playNotes; window.MM_JAM.playNotes = (n, a, b) => { window.__nll.push(n.map((x) => x.dur)); return p(n, a, b); }; });

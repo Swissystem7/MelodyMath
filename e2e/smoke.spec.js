@@ -81,7 +81,7 @@ async function clickPanelButtons(page, tab) {
 
 test('every home tab opens and its panel buttons click without errors', async ({ page }) => {
   const problems = watch(page);
-  await page.goto('index.html');
+  await page.goto('index.html#all');
   await expect(page.locator('.tabs [role="tab"]')).toHaveCount(TABS.length);
   for (const tab of TABS) {
     await openTab(page, tab);
@@ -93,7 +93,7 @@ test('every home tab opens and its panel buttons click without errors', async ({
 
 test('diagnosis, then practice on the gaps, then the teacher report', async ({ page }) => {
   const problems = watch(page);
-  await page.goto('index.html');
+  await page.goto('index.html#all');
 
   // The teacher report only fills for a saved student on this device.
   await page.locator('#classCode').fill('e2e');

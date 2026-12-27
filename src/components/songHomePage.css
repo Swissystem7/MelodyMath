@@ -1,0 +1,26 @@
+/* The few rules the song home needs outside its own shadow root. */
+html.sh-open, html.sh-open body { background: var(--accent); margin: 0; }
+html.sh-open body > :not(#songHome) { display: none !important; }
+html:not(.sh-open) #songHome { display: none; }
+/* clip, not hidden: a hidden body is its own scroller, and nothing sticks in it. */
+body { overflow-x: clip; }
+/* Stays at the top of the practice page: home is always one tap away. */
+.sh-back {
+  position: sticky;
+  inset-block-start: 10px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-block-end: 12px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--card);
+  font: 800 1.0625rem/1.2 "Rubik", var(--font);
+  cursor: pointer;
+}
+body.class-live .sh-back { display: none; }
+@media print { .sh-back { display: none; } }

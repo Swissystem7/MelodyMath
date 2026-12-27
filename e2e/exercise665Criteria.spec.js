@@ -21,7 +21,7 @@ function watchErrors(page) {
 
 test('e2e criteria #665: card word counts <= 15 words', async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto('index.html');
+  await page.goto('index.html#all');
   await page.locator('#tab-remediation').click();
 
   // Inspect prompts & hints across initial cards
@@ -45,7 +45,7 @@ test('e2e criteria #665: card word counts <= 15 words', async ({ page }) => {
 test('e2e criteria #665: second try after wrong answer and answerY < 400px', async ({ page }) => {
   const errors = watchErrors(page);
 
-  await page.goto('index.html');
+  await page.goto('index.html#all');
   await page.locator('#classCode').fill('e2e-665');
   await page.locator('#studentName').fill('בדיקה');
   await page.locator('#whoSave').click();
@@ -83,7 +83,7 @@ test('e2e criteria #665: second try after wrong answer and answerY < 400px', asy
 test('e2e criteria #665: practice flow wrong answer gives short gentle feedback', async ({ page }) => {
   const errors = watchErrors(page);
 
-  await page.goto('index.html');
+  await page.goto('index.html#all');
 
   // Start practice exercise card
   await page.locator('#tab-practice').click();
@@ -110,7 +110,7 @@ test('e2e criteria #665: practice flow wrong answer gives short gentle feedback'
 test('e2e criteria #665: practice answerY relative to exercise card top < 400px', async ({ page }) => {
   const errors = watchErrors(page);
 
-  await page.goto('index.html');
+  await page.goto('index.html#all');
   await page.locator('#tab-practice').click();
   await page.locator('#begin').click();
   await expect(page.locator('#quiz')).toBeVisible();

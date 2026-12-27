@@ -7,7 +7,7 @@ const { test, expect } = require('@playwright/test');
 test('after a beat-mode session the offer opens the path; the whole path saves only mm.musicianship.progress', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('/index.html');
+  await page.goto('/index.html#all');
   await page.waitForFunction(() => window.MM_MUSICIANSHIP_PATH && window.MM_MUSICIANSHIP_PATH.handle);
   const keysBefore = await page.evaluate(() => Object.keys(localStorage).sort());
 

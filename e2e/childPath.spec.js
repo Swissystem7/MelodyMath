@@ -19,7 +19,7 @@ test('child path: open app, pick instrument, solve 3 exercises via music, wrong 
   const errors = watchErrors(page);
 
   // 1. Open app: verifies page loads, heading and grade buttons render.
-  await page.goto('index.html');
+  await page.goto('index.html#all');
   await expect(page.locator('#main')).toBeVisible();
   await expect(page).toHaveTitle(/MelodyMath/i);
 

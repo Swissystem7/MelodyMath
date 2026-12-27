@@ -4,7 +4,7 @@ const { test, expect } = require('@playwright/test');
 
 test('topic open → first interactive exercise in under 10 s, in a round of ≤4', async ({ page }) => {
   const t0 = Date.now();
-  await page.goto('index.html');
+  await page.goto('index.html#all');
   await page.locator('#rmBegin').click();
   await expect(page.locator('#rmAnswer')).toBeEnabled();
   await expect(page.locator('#rmPrompt')).not.toBeEmpty();

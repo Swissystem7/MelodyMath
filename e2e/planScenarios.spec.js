@@ -29,7 +29,7 @@ async function openWith(page, grade, student) {
     : { grade: grade, student: false });
   const errors = [];
   page.on('pageerror', (err) => errors.push(String(err)));
-  await page.goto('/index.html');
+  await page.goto('/index.html#all');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'he');
   return errors;
