@@ -84,7 +84,7 @@ const PARTS = ['rmStart', 'lessonsGrid', 'plCard', 'beatGate', 'start', 'setlist
 const TABS = ['remediation', 'lessons', 'musicGames', 'beatMode', 'practice', 'playground', 'classMode', 'teacherReport'];
 
 // A window with the practice page's landmarks, a history, and sound that is written down.
-function makeWindow({ hash = '', saved = {}, broken = false } = {}) {
+function makeWindow({ hash = '', state = null, saved = {}, broken = false } = {}) {
   const doc = new El('document');
   doc.documentElement = new El('html');
   doc.body = new El('body');
@@ -98,7 +98,7 @@ function makeWindow({ hash = '', saved = {}, broken = false } = {}) {
     document: doc, scrollTo() {}, location: { hash, search: '', pathname: '/' },
     localStorage: { getItem: (k) => { if (broken) throw new Error('blocked'); return data[k] ?? null; }, setItem: (k, v) => { if (broken) throw new Error('blocked'); data[k] = v; } },
   });
-  const entries = [{ state: null, hash }];
+  const entries = [{ state: null, hash: '' }, { state, hash }].slice(state ? 0 : 1);
   const go = (state, url) => { if (url !== undefined) win.location.hash = url.startsWith('#') ? url : ''; return { state, hash: win.location.hash }; };
   win.history = {
     get state() { return entries[entries.length - 1].state; },
@@ -317,6 +317,16 @@ test('back and forward between the two pages follow the address', () => {
   assert.equal(report.view(), 'menu');
   report.$('#mx').click();
   assert.equal(report.view(), 'home');
+});
+
+test('back from a page the options screen links to opens the options screen; a reload inside a round opens home', () => {
+  const options = page({ state: { sh: 'menu' } });
+  assert.equal(options.view(), 'menu');
+  options.$('#mx').click();
+  assert.equal(options.view(), 'home');
+  const round = page({ state: { sh: 'play' } });
+  assert.equal(round.view(), 'home');
+  assert.equal(round.win.history.state, null);
 });
 
 test('settings: sound, large letters and contrast, shared with the practice page', () => {

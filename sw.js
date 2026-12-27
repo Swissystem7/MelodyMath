@@ -1,16 +1,12 @@
 /* MelodyMath — offline copy for a school tablet.
    CACHE is the version. Activate deletes every other cache, so bumping it
-   drops a bad copy at once (see pwa.test.js). While the name stays, each
-   visit refreshes cached files in the background (stale-while-revalidate):
-   this load keeps the page and its scripts on one version, and the next
-   load sees the fix. Navigations use that same policy. HTML and scripts
-   share unversioned URLs, so a network-first document would mix a new page
-   with an old script.
+   drops a bad copy at once (see pwa.test.js). While the name stays, every
+   visit with a network gets the current files and saves them for later.
    Install caches the shell with addAll. Every other file is best-effort:
    one missing URL must not stop the service worker from installing.
-   A navigation that cannot reach the network uses the cached page, then
-   ./index.html. Scope is this file's directory (/MelodyMath/ on GitHub Pages). */
-const CACHE = 'melodymath-offline-v111';
+   Without a network a page comes from the saved copy, or else ./index.html.
+   Scope is this file's directory (/MelodyMath/ on GitHub Pages). */
+const CACHE = 'melodymath-offline-v112';
 const ASSETS = [
   './',
   './index.html',
@@ -265,38 +261,46 @@ self.addEventListener('activate', function (event) {
   );
 });
 
-// Fetch from the network and, on a good same-origin response, store a copy.
-// Resolves with the network response; rejects when offline.
-function refreshFromNetwork(request) {
-  return fetch(request).then(function (res) {
-    if (!res || res.status !== 200 || res.type !== 'basic') return res;
-    const copy = res.clone();
-    return caches.open(CACHE).then(function (cache) {
-      return cache.put(request, copy);
-    }).then(function () {
-      return res;
-    });
-  });
+const SLOW_MS = 4000;
+const STEADY = /\.(?:png|jpe?g|webp|svg|ico|woff2?|mp3|ogg|wav)$/i;
+// Pages that were opened from the saved copy. Their files come from there too.
+const savedPages = new Set();
+
+function save(request, res) {
+  const copy = res.clone();
+  return caches.open(CACHE).then((cache) => cache.put(request, copy));
 }
 
-self.addEventListener('fetch', function (event) {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
+// Pages, code and data: the network first, so the first visit after a release shows the release
+// (the saved copy used to win, and a returning visitor met the old site once more).
+// No network, a server error or a page that takes over SLOW_MS: the saved copy, and that page
+// stays with saved files, so one visit never mixes two versions.
+// Pictures, fonts and sounds: the saved copy first, refreshed behind it.
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  // Start the network request right away: on a cache hit it only refreshes
-  // the stored copy for the next visit; on a miss it is the response.
-  const refresh = refreshFromNetwork(event.request);
-  const refreshQuietly = refresh.catch(function () { return null; });
-  event.respondWith(
-    caches.match(event.request).then(function (hit) {
-      if (hit) {
-        event.waitUntil(refreshQuietly);
-        return hit;
-      }
-      return refresh.catch(function () {
-        if (event.request.mode === 'navigate') return caches.match('./index.html');
-        return caches.match(event.request);
-      });
-    })
+  const page = request.mode === 'navigate';
+  const saved = () => caches.match(request, page ? { ignoreSearch: true } : undefined);
+  const network = fetch(request);
+  // Runs to the end after a saved answer too, so the next visit has the new file.
+  event.waitUntil(network.then((res) => (res.status === 200 && res.type === 'basic' ? save(request, res) : null)).catch(() => null));
+  if (STEADY.test(url.pathname) || savedPages.has(event.clientId)) {
+    event.respondWith(saved().then((hit) => hit || network));
+    return;
+  }
+  let answered = false;
+  const fallBack = () => saved().then((hit) => {
+    if (hit && page && !answered) savedPages.add(event.resultingClientId);
+    return hit;
+  });
+  const fresh = network.then(
+    (res) => (res.status >= 500 ? fallBack().then((hit) => hit || res) : res),
+    // A page that was never saved opens the home page instead.
+    (error) => fallBack().then((hit) => hit || (page ? caches.match('./index.html') : null)).then((hit) => { if (hit) return hit; throw error; }),
   );
+  if (!page) { event.respondWith(fresh); return; }
+  const slow = new Promise((resolve) => { setTimeout(resolve, SLOW_MS); }).then(fallBack).then((hit) => hit || fresh);
+  event.respondWith(Promise.race([fresh, slow]).then((res) => { answered = true; return res; }));
 });

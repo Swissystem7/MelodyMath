@@ -198,7 +198,7 @@ test('installation survives one missing precache file, and offline navigations f
   assert.match(sw, /function addBestEffort/);
   assert.match(sw, /cache\.addAll\(SHELL\)/);
   assert.match(sw, /addBestEffort\(cache, ASSETS\)/);
-  assert.match(sw, /event\.request\.mode === 'navigate'/);
+  assert.match(sw, /request\.mode === 'navigate'/);
   assert.match(sw, /caches\.match\('\.\/index\.html'\)/);
 });
 

@@ -505,8 +505,11 @@
     main.insertBefore(back, main.firstChild);
 
     // A reload in the middle of a round opens home, so its old state goes too.
-    if (isOpen()) win.history.replaceState(null, '');
+    // Coming back from a page that the options screen links to opens the options screen.
+    const toOptions = isOpen() && win.history.state?.sh === 'menu';
+    if (isOpen() && !toOptions) win.history.replaceState(null, '');
     paintHome();
+    if (toOptions) openMenu();
     showNamedTab();
     api.mounted = true;
     return true;
