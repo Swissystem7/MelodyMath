@@ -118,6 +118,12 @@
     .rama-card{border:1px solid #000;box-shadow:none;page-break-inside:avoid}
     .rama-item{border:1px solid #ccc;page-break-inside:avoid}
   }
+  .pp-bar{display:flex;gap:3px;border:3px solid var(--confidence);border-radius:12px;padding:4px;background:var(--card);margin:14px 0}
+  .pp-cell{flex:1 1 0;min-width:0;height:48px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px}
+  .pp-cell.on{background:var(--confidence);border-color:var(--confidence)}
+  .pp-kicker{margin:0;color:var(--muted);font-size:.9rem;font-weight:700}
+  .pp-report .report-table td{white-space:nowrap}
+  .pp-report .report-table td:first-child{white-space:normal;word-break:break-word}
 </style>
 <link rel="stylesheet" href="src/sefirot.css">
 </head>
@@ -339,9 +345,68 @@
     if (!sel || typeof unitIds!=='function' || typeof unitById!=='function') return;
     sel.innerHTML = unitIds().map(id => '<option value="' + escapeHtml(id) + '">' + escapeHtml(unitById(id).title || unitById(id).he || id) + '</option>').join('');
   }
+  // The name and class typed at the top of this page are who the report is about.
+  function syncWho() {
+    if ($('classCode')) who.classCode = normalizeCode($('classCode').value);
+    if ($('studentName')) who.name = studentLabel($('studentName').value) || '';
+    return who.name;
+  }
+  let ppState = null;
+  function ppRenderReport() {
+    syncWho();
+    if ($('ppReport') && typeof renderPrePostHtml==='function' && typeof classPrePost==='function') {
+      $('ppReport').innerHTML = renderPrePostHtml(classPrePost(loadRoster(who.classCode || ''), ppUnitId()));
+    }
+  }
+  function ppStart(phase) {
+    if (!syncWho()) {
+      $('ppMsg').textContent = 'צריך שם או קוד תלמיד/ה, בשדה שבראש הדף.';
+      $('studentName').focus();
+      return;
+    }
+    const unitId = ppUnitId();
+    const items = itemsForPhase(unitId, phase);
+    if (!items || !items.length) { $('ppMsg').textContent = 'אין שאלות זמינות ליחידה זו.'; return; }
+    ppHalt('');
+    const sess = startSession(who.classCode, who.name, checkKind(unitId, phase));
+    if (!sess) { $('ppMsg').textContent = 'לא הצלחנו לפתוח בדיקה במכשיר הזה.'; return; }
+    saveWho({ classCode: who.classCode, name: who.name });
+    ppState = { unitId: unitId, phase: phase, items: items, i: 0, sess: sess, classCode: who.classCode, name: who.name };
+    $('ppRun').classList.remove('hidden');
+    ppRender();
+  }
+  function ppRender() {
+    const s = ppState;
+    if (!s) return;
+    const it = s.items[s.i];
+    $('ppProgress').textContent = 'שאלה ' + (s.i + 1) + ' מתוך ' + s.items.length;
+    $('ppWhich').textContent = phaseLabel(s.phase) + ' · ' + unitById(s.unitId).title;
+    setMath($('ppPrompt'), it.prompt);
+    $('ppLive').textContent = 'שאלה ' + (s.i + 1) + ' מתוך ' + s.items.length + ': ' + it.prompt;
+    $('ppBar').innerHTML = renderCheckBarHtml(it.eighths);
+    $('ppChoices').innerHTML = it.choices.map(function (c, idx) {
+      return '<button type="button" data-c="' + idx + '" aria-label="תשובה ' + (idx + 1) + ': ' + escapeHtml(String(c)) + '"><bdi dir="ltr">' + escapeHtml(String(c)) + '</bdi></button>';
+    }).join('');
+    $('ppChoices').querySelectorAll('button').forEach(function (b) {
+      b.onclick = function () { ppPick(it.choices[Number(b.dataset.c)]); };
+    });
+    const first = $('ppChoices').querySelector('button');
+    if (first) first.focus();
+  }
+  function ppPick(given) {
+    const s = ppState;
+    if (!s) return;
+    const it = s.items[s.i];
+    addItem(s.classCode, s.name, s.sess.id, { skill: it.skill, prompt: it.prompt, answer: it.answer, given: given, correct: checkItemCorrect(it, given) });
+    s.i += 1;
+    if (s.i < s.items.length) { ppRender(); return; }
+    ppHalt('הבדיקה הסתיימה ונשמרה. הדוח למטה מתעדכן.', $(s.phase === 'post' ? 'ppStartPost' : 'ppStartPre'));
+    ppRenderReport();
+  }
   function ppHalt(msg, returnFocusBtn) {
-    if (run && run.session && typeof endSession==='function') {
-      endSession(run.classCode, run.name, run.session.id);
+    if (ppState) {
+      endSession(ppState.classCode, ppState.name, ppState.sess.id);
+      ppState = null;
     }
     if ($('ppRun')) $('ppRun').classList.add('hidden');
     if ($('ppMsg')) $('ppMsg').textContent = msg || '';
@@ -350,6 +415,7 @@
   function renderRamaReport() {
     const box = $('ramaSheet');
     if (!box) return;
+    syncWho();
     if (!who.name) {
       box.innerHTML = '<p class="note">בחרו תלמיד/ה בסרגל קודם.</p>';
       box.classList.remove('hidden');
@@ -370,16 +436,13 @@
   if ($('ramaMake')) $('ramaMake').onclick = renderRamaReport;
   if ($('ramaPrint')) $('ramaPrint').onclick = function () { renderRamaReport(); window.print(); };
   ppFillUnits();
-  if ($('ppRefresh')) $('ppRefresh').onclick = function () {
-    if ($('ppReport') && typeof renderPrePostHtml==='function' && typeof classPrePost==='function') {
-      $('ppReport').innerHTML = renderPrePostHtml(classPrePost(loadRoster(who.classCode || ''), ppUnitId()));
-    }
-  };
-  if ($('ppUnit')) $('ppUnit').onchange = function () {
-    if ($('ppReport') && typeof renderPrePostHtml==='function' && typeof classPrePost==='function') {
-      $('ppReport').innerHTML = renderPrePostHtml(classPrePost(loadRoster(who.classCode || ''), ppUnitId()));
-    }
-  };
+  ppRenderReport();
+  if ($('ppRefresh')) $('ppRefresh').onclick = ppRenderReport;
+  if ($('ppStartPre')) $('ppStartPre').onclick = function () { ppStart('pre'); };
+  if ($('ppStartPost')) $('ppStartPost').onclick = function () { ppStart('post'); };
+  if ($('ppStop')) $('ppStop').onclick = function () { ppHalt('הבדיקה הופסקה. התשובות שנרשמו עד כאן נשמרו.', $('ppStartPre')); ppRenderReport(); };
+  if ($('ppCancel')) $('ppCancel').onclick = function () { ppHalt('הבדיקה בוטלה.', $('ppStartPre')); };
+  if ($('ppUnit')) $('ppUnit').onchange = function () { ppHalt(''); ppRenderReport(); };
 
   renderReport();
 })();

@@ -87,3 +87,11 @@ test('prePost complies with honesty guidelines (no medical or efficacy claims)',
   assert.doesNotMatch(card[0], /ריפוי דיסקלקוליה|הבטחה להצלחה|שיפור קליני מוכח|שולט|סוגר פערים/);
   assert.match(card[0], /זו ספירה מקומית בטאבלט הזה ולא ניסוי מבוקר/);
 });
+
+test('check.html wires every before/after button, and asks for a name before it starts', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'check.html'), 'utf8');
+  for (const id of ['ppStartPre', 'ppStartPost', 'ppRefresh', 'ppStop', 'ppCancel']) {
+    assert.match(page, new RegExp(`\\$\\('${id}'\\)\\.onclick = `), `${id} does something when pressed`);
+  }
+  assert.match(page, /if \(!syncWho\(\)\) \{\s*\$\('ppMsg'\)\.textContent = /);
+});
