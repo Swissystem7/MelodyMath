@@ -84,7 +84,7 @@ test('contact.js loads before offer.js, which reads the address from it', () => 
 
 // The owner decided on 28.9: the public contact channel for all his apps is his Google Form
 // "משוב על האפליקציות", with the app field pre-filled as MelodyMath (an exact option of the form).
-const OWNER_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdT8YduNx-VWKM3bWGUJdiSj4Sw9D-EA6R6c-oYVYCQmOVXxQ/viewform?usp=pp_url&entry.368039752=MelodyMath';
+const OWNER_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSelVq7RR2cvFw06kFtNe7pUvoGRJqYlQ6C0TjcxQQQxOmAgNg/viewform?usp=pp_url&hl=iw&entry.1082034994=MelodyMath';
 
 test('CONTACT.form is the owner\'s Google Form; the pages link to it instead of the public GitHub form', () => {
   assert.equal(contact.CONTACT.form, OWNER_FORM);
