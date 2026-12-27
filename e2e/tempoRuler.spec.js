@@ -18,7 +18,7 @@ async function answerTest(page, wrongIds) {
 test('pre-test, three steps, post-test after 4 weeks, effect size on unpractised items', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('/index.html');
+  await page.goto('/index.html#all');
   await page.evaluate(() => localStorage.removeItem('mm.tempoRuler.measure'));
   await page.reload();
   await page.waitForFunction(() => window.MM_TEMPO_RULER_SCREEN && window.MM_TEMPO_RULER_SCREEN.handle);

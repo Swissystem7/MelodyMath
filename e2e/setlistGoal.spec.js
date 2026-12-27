@@ -5,7 +5,7 @@ const { test, expect } = require('@playwright/test');
 test('a child picks a short song, solves 4 items and hears the full song', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('/index.html');
+  await page.goto('/index.html#all');
   await page.waitForFunction(() => typeof window.MM_SETLIST_GOAL === 'object');
   await expect(page.locator('#setlistBody [data-goal="short"]')).toContainText('מוצע');
   await page.locator('#setlistBody [data-goal="short"]').click();

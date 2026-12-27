@@ -64,7 +64,7 @@ test('index.html fits phones and tablets: no sideways scroll, 44px targets, audi
       const errors = [];
       page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
       page.on('pageerror', (e) => errors.push(String(e)));
-      await page.goto(base + 'index.html');
+      await page.goto(base + 'index.html#all');
       const tabs = await page.$$('.tabs [role="tab"]');
       for (let i = 0; i < tabs.length; i++) {
         await (await page.$$('.tabs [role="tab"]'))[i].click();
@@ -101,7 +101,7 @@ async function smokeChecks(page, base, check) {
   const text = (sel) => page.locator(sel).first().innerText({ timeout: 3000 }).catch(() => '');
   const tab = (id) => page.click(`#tab-${id}`);
 
-  await go('index.html');
+  await go('index.html#all');
   await check('1 nav «סרטון הדגמה»', 'nav a[href*="demo.html"]:has-text("סרטון הדגמה")', async (s) => (await count(s)) > 0);
   await go('demo.html');
   await check('1 demo.html 4 scene buttons', '.demo-scene-btn', async (s) => (await count(s)) === 4);
@@ -110,7 +110,7 @@ async function smokeChecks(page, base, check) {
   await check(`2 «כיתה א׳ ${GRADE1_COVERED} מכוסה»`, 'body',
     async (s) => new RegExp(`כיתה א׳[^\\n]*\\b${GRADE1_COVERED}\\b[^\\n]*מכוסה`).test(await text(s)));
 
-  await go('index.html');
+  await go('index.html#all');
   const tabs = await page.$$eval('.tabs [role="tab"]', (els) => els.map((el) => el.dataset.tab));
   await check('3 plan card «טווח טיפוסי»', '.mm-plan-slot', async (s) =>
     (await page.$$eval(s, (els) => els.map((el) => el.textContent))).some((t) => t.includes('טווח טיפוסי')));

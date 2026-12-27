@@ -12,7 +12,7 @@ test('a right answer plays the streak melody; every strip voice is there from th
       sessionStorage.setItem('seeded', '1');
     }
   });
-  await page.goto('/index.html');
+  await page.goto('/index.html#all');
   await page.waitForFunction(() => typeof window.playStreakMelody === 'function');
   await page.locator('#rmBegin').click();
   await expect(page.locator('#rmQuiz')).toBeVisible();

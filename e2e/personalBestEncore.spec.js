@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 
 async function finishTopic(page, quiet) {
-  await page.goto('/index.html');
+  await page.goto('/index.html#all');
   const pick = await page.evaluate(() => {
     const r = programForGrade('ג', itemsForGrade('ג')).rows.find((x) => x.skills && x.skills.length);
     return { topicId: r.topicId, skill: r.skills[0].skill };

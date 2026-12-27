@@ -21,7 +21,7 @@ async function takeTest(page, phase) {
 test('pre-test, three practice steps, then the parallel post-test four weeks later', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('/index.html');
+  await page.goto('/index.html#all');
   await page.waitForFunction(() => window.MM_DATA_BEATS_SCREEN && window.MM_DATA_BEATS_SCREEN.handle);
   const keysBefore = await page.evaluate(() => Object.keys(localStorage).sort());
   await page.locator('#tab-musicGames').click();

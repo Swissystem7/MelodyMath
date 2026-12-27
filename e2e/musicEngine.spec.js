@@ -19,7 +19,7 @@ function watchConsole(page) {
 
 async function openHome(page) {
   const errors = watchConsole(page);
-  await page.goto('/index.html');
+  await page.goto('/index.html#all');
   await expect(page.locator('#main')).toBeVisible();
   await page.waitForFunction(() => typeof window.getSharedAudioContext === 'function');
   return errors;

@@ -28,7 +28,7 @@ function state(page) {
 test('RhythmMaster: 12-item pre-test, 3 steps with a reason each, then the post-test', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('/index.html');
+  await page.goto('/index.html#all');
   await page.evaluate(() => { try { localStorage.removeItem('mm.rhythmMaster.measure'); localStorage.removeItem('mm.rhythmMaster.adapt'); } catch (e) { /* private */ } });
   await page.reload();
   await page.locator('#tab-musicGames').click();

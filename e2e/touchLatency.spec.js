@@ -17,7 +17,7 @@ const BUDGET_MS = 50;
 async function openPlayground(page) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('/index.html');
+  await page.goto('/index.html#all');
   await page.waitForFunction(() => typeof window.audioState === 'function' && typeof window.installTapFeedback === 'function');
   await page.locator('#tab-playground').click();
   await expect(page.locator('#xk_0')).toBeVisible();
@@ -62,7 +62,7 @@ test('pointerdown on a xylophone bar or a drum pad starts the sound in under 50 
 test('the exercise strip plays in under 50 ms before answering, with two fingers', async ({ page, browserName }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('/index.html');
+  await page.goto('/index.html#all');
   await page.waitForFunction(() => typeof window.mountFreePad === 'function');
   await page.locator('#rmBegin').click();
   await expect(page.locator('#rmQuiz')).toBeVisible();
