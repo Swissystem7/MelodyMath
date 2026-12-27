@@ -242,10 +242,10 @@
       return;
     }
     const unitId = $('unit').value;
-    const session = startSession(classCode, name, checkKind(unitId, form));
+    const session = startSession(classCode, name, window.MMUnitCheck.checkKind(unitId, form));
     if (!session) { $('setupStatus').textContent = 'לא הצלחנו לפתוח בדיקה במכשיר הזה.'; return; }
     saveWho({ classCode: classCode, name: name });
-    run = { classCode: classCode, name: name, session: session, items: formItems(unitId, form), at: 0, correct: 0 };
+    run = { classCode: classCode, name: name, session: session, items: window.MMUnitCheck.formItems(unitId, form), at: 0, correct: 0 };
     $('setupStatus').textContent = '';
     $('setup').classList.add('hidden');
     $('report').classList.add('hidden');

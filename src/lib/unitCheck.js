@@ -9,7 +9,10 @@
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
-  else Object.assign(root, api);
+  // prepost.js, loaded after this file on check.html, owns the global names
+  // formItems, checkKind, parseCheckKind and latestCheck too. The page's
+  // first check reads them from here so neither file breaks the other.
+  else Object.assign(root, api, { MMUnitCheck: api });
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const SKILL_HE = {
     // Grade א
