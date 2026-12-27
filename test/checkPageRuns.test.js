@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { pathToFileURL } = require('node:url');
 
 const root = path.join(__dirname, '..');
 const page = fs.readFileSync(path.join(root, 'check.html'), 'utf8');
@@ -14,7 +15,8 @@ const page = fs.readFileSync(path.join(root, 'check.html'), 'utf8');
 function loadLibs() {
   const ctx = vm.createContext({ console });
   for (const m of page.matchAll(/<script src="(src\/lib\/(?:unitCheck|bar44|prepost)\.js)[^"]*"/g)) {
-    vm.runInContext(fs.readFileSync(path.join(root, m[1]), 'utf8'), ctx, { filename: m[1] });
+    const file = path.join(root, m[1]);
+    vm.runInContext(fs.readFileSync(file, 'utf8'), ctx, { filename: pathToFileURL(file).href });
   }
   return ctx;
 }
