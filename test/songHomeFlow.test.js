@@ -1,0 +1,387 @@
+// The song home, clicked through from end to end on a small document made for
+// this test (no browser, no dependency): a round, the song, the options screen,
+// the settings, and the way to the practice page and back.
+// The same flow in a real browser is e2e/songHome.spec.js.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+// ---------- a document just big enough for this screen ----------
+const VOID = new Set(['link', 'br', 'img', 'input']);
+const plain = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+
+class El {
+  constructor(tag) { this.tagName = tag.toUpperCase(); this.attrs = {}; this.childNodes = []; this.style = {}; this.on = {}; this.parent = null; this.scrolled = 0; }
+  get children() { return this.childNodes.filter((n) => n instanceof El); }
+  get firstChild() { return this.childNodes[0] || null; }
+  get id() { return this.attrs.id || ''; }
+  set id(v) { this.attrs.id = v; }
+  get className() { return this.attrs.class || ''; }
+  set className(v) { this.attrs.class = v; }
+  get hidden() { return 'hidden' in this.attrs; }
+  set hidden(v) { if (v) this.attrs.hidden = ''; else delete this.attrs.hidden; }
+  get disabled() { return !!this._off; }
+  set disabled(v) { this._off = v; }
+  get dataset() { return Object.fromEntries(Object.entries(this.attrs).filter(([k]) => k.startsWith('data-')).map(([k, v]) => [k.slice(5), v])); }
+  get classList() {
+    const now = () => this.className.split(/\s+/).filter(Boolean);
+    const put = (list) => { this.className = list.join(' '); };
+    return {
+      contains: (c) => now().includes(c),
+      add: (c) => put([...new Set([...now(), c])]),
+      remove: (c) => put(now().filter((x) => x !== c)),
+      toggle(c, on) { if (on === undefined ? !now().includes(c) : on) this.add(c); else this.remove(c); },
+    };
+  }
+  getAttribute(k) { return this.attrs[k] ?? null; }
+  setAttribute(k, v) { this.attrs[k] = String(v); }
+  get textContent() { return this.childNodes.map((n) => (n instanceof El ? n.textContent : n)).join(''); }
+  set textContent(v) { this.childNodes = [String(v)]; }
+  set innerHTML(html) {
+    this.childNodes = [];
+    const stack = [this];
+    for (const m of html.matchAll(/<\/([\w-]+)>|<([\w-]+)((?:\s+[\w:-]+(?:="[^"]*")?)*)\s*(\/?)>|([^<]+)/g)) {
+      const top = stack[stack.length - 1];
+      if (m[1]) { assert.equal(stack.pop().tagName, m[1].toUpperCase(), 'tags close in order'); continue; }
+      if (m[5]) { top.childNodes.push(plain(m[5])); continue; }
+      const el = new El(m[2]);
+      el.parent = top;
+      for (const a of m[3].matchAll(/([\w:-]+)(?:="([^"]*)")?/g)) el.attrs[a[1]] = plain(a[2] || '');
+      top.childNodes.push(el);
+      if (!m[4] && !VOID.has(m[2])) stack.push(el);
+    }
+    assert.equal(stack.length, 1, 'every tag is closed');
+  }
+  insertBefore(el, ref) { el.parent = this; this.childNodes.splice(Math.max(0, this.childNodes.indexOf(ref)), 0, el); }
+  all() { return this.children.flatMap((c) => [c, ...c.all()]); }
+  fits(part) {
+    return [...part.matchAll(/#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]|^([a-z]\w*)/g)].every((m) => (m[1] ? this.id === m[1]
+      : m[2] ? this.classList.contains(m[2]) : m[3] ? m[3] in this.attrs && (m[4] === undefined || this.attrs[m[3]] === m[4]) : this.tagName === m[5].toUpperCase()));
+  }
+  querySelectorAll(sel) {
+    const parts = sel.trim().split(/\s+/);
+    return this.all().filter((el) => {
+      if (!el.fits(parts[parts.length - 1])) return false;
+      let up = el.parent;
+      for (let i = parts.length - 2; i >= 0; i--) {
+        while (up && !up.fits(parts[i])) up = up.parent;
+        if (!up) return false;
+        up = up.parent;
+      }
+      return true;
+    });
+  }
+  querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+  getElementById(id) { return this.all().find((e) => e.id === id) || null; }
+  attachShadow() { this.shadowRoot = new El('shadow'); return this.shadowRoot; }
+  addEventListener(type, fn) { (this.on[type] ||= []).push(fn); }
+  fire(type, e) { (this.on[type] || []).forEach((fn) => { fn(e || {}); }); }
+  click() { this.clicked = (this.clicked || 0) + 1; if (this.onclick) this.onclick(); }
+  focus() { El.focused = this; }
+  scrollIntoView() { this.scrolled++; }
+}
+
+const PARTS = ['rmStart', 'lessonsGrid', 'plCard', 'beatGate', 'start', 'setlistGoal', 'classGate', 'whoBar', 'qrShareBtn', 'metroBar', 'btn-toggle-mute', 'btn-toggle-font', 'playground', 'musicGames'];
+const TABS = ['remediation', 'lessons', 'musicGames', 'beatMode', 'practice', 'playground', 'classMode', 'teacherReport'];
+
+// A window with the practice page's landmarks, a history, and sound that is written down.
+function makeWindow({ hash = '', saved = {}, broken = false } = {}) {
+  const doc = new El('document');
+  doc.documentElement = new El('html');
+  doc.body = new El('body');
+  doc.childNodes = [doc.body];
+  doc.body.parent = doc;
+  doc.body.innerHTML = `<main id="main">${TABS.map((t) => `<button id="tab-${t}"></button>`).join('')}${PARTS.map((p) => `<div id="${p}"></div>`).join('')}<details id="mySong"></details></main><div id="mm-access">${['quiet', 'large', 'contrast', 'speak', 'wait'].map((k) => `<button data-acc="${k}"></button>`).join('')}</div>`;
+  doc.createElement = (t) => new El(t);
+  const data = { ...saved };
+  const win = new El('window');
+  Object.assign(win, {
+    document: doc, scrollTo() {}, location: { hash, search: '', pathname: '/' },
+    localStorage: { getItem: (k) => { if (broken) throw new Error('blocked'); return data[k] ?? null; }, setItem: (k, v) => { if (broken) throw new Error('blocked'); data[k] = v; } },
+  });
+  const entries = [{ state: null, hash }];
+  const go = (state, url) => { if (url !== undefined) win.location.hash = url.startsWith('#') ? url : ''; return { state, hash: win.location.hash }; };
+  win.history = {
+    get state() { return entries[entries.length - 1].state; },
+    pushState(state, _, url) { entries.push(go(state, url)); },
+    replaceState(state, _, url) { entries[entries.length - 1] = go(state, url); },
+    back() { entries.pop(); const now = entries[entries.length - 1]; win.location.hash = now.hash; win.fire('popstate', { state: now.state }); },
+  };
+  return { win, doc, data };
+}
+
+const log = [];
+function page(options = {}) {
+  log.length = 0;
+  const env = makeWindow(options);
+  const store = {};
+  Object.assign(globalThis, require('../src/lib/banks.js'), require('../src/lib/mastery.js'), require('../src/lib/adaptive.js'), require('../src/lib/mathBidi.js'));
+  const access = require('../src/lib/access.js');
+  const box = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+  const node = () => ({ gain: { value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {} }, frequency: { setValueAtTime(f) { log.push(['sound', f]); }, exponentialRampToValueAtTime() {} }, connect: (x) => x, disconnect() { log.push(['hush']); }, start() {}, stop() {} });
+  const ac = { state: 'suspended', currentTime: 0, destination: {}, resume() { this.state = 'running'; }, createGain: () => ({ ...node(), context: ac }), createOscillator: node };
+  let right = 0;
+  Object.assign(globalThis, {
+    selectedGrade: options.grade || 'ב', who: { name: options.name || '' }, KIND_HE: {},
+    saveGrade(g) { globalThis.selectedGrade = g; },
+    poolForSkill: (skill) => globalThis.rowsOf(skill, globalThis.selectedGrade),
+    loadAccess: () => access.loadAccess(box), toggleAccess: (k) => access.toggleAccess(k, box),
+    applyAccessToDocument: (p, d) => access.applyAccessToDocument(p, { body: Object.assign(d.body, { dataset: {} }) }),
+    getSharedAudioContext: () => (options.noAudio ? null : ac),
+    cancelSpeech() {}, speakHebrew: (t) => log.push(['speak', t]), stopItemMusic: () => log.push(['stop']),
+    endTeacherSession: () => log.push(['end']), logTeacherItem: (row) => log.push(['row', row]), recordCorrect: () => log.push(['correct']),
+    setlistNote() {}, paintMySong: (p) => log.push(['phrase', p.name]),
+    MM_MASTERY_STREAK: { instrumentFor: () => 'piano', recordAnswer: (_, ok) => { right = ok ? right + 1 : 0; return right === 5 ? { unlocked: true, phrase: { name: 'תרועת פתיחה' } } : { unlocked: false }; } },
+  });
+  Object.defineProperty(env.doc.body, 'dataset', { value: {}, writable: true, configurable: true });
+  env.win.MM_SONG_BOOT = require('../src/components/songHomeBoot.js');
+  env.win.MM_SONG_ART = require('../src/components/songHomeArt.js');
+  if (!options.hash) env.doc.documentElement.classList.add('sh-open');
+  const home = require('../src/components/SongHome.js');
+  env.mounted = home.mount(env.win);
+  env.root = env.doc.getElementById('songHome')?.shadowRoot;
+  env.$ = (s) => env.root.querySelector(s);
+  env.open = () => env.doc.documentElement.classList.contains('sh-open');
+  env.view = () => ['home', 'menu', 'play', 'end'].filter((id) => !env.$(`#${id}`).hidden).join();
+  env.key = (key, extra) => env.win.fire('keydown', { key, stopPropagation() { log.push(['held']); }, composedPath: () => [{ tagName: 'BODY' }], ...extra });
+  env.current = () => {
+    const flat = (s) => s.replace(/\(כתבו בלי פסיק\)/, '').replace(/[\s?=\u2066-\u2069]/g, '');
+    const q = flat(env.$('.q').textContent);
+    return globalThis.itemsForGrade(globalThis.selectedGrade).find((it) => flat(it.prompt) === q);
+  };
+  return env;
+}
+const rows = () => log.filter(([k]) => k === 'row').map(([, r]) => r);
+const type = (env, n) => { for (const d of String(n)) env.$(`.key[data-n="${d}"]`).click(); };
+
+test('a round: hint after a first miss, the answer after a second, a song at the end', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const env = page({ name: 'נועה' });
+  assert.equal(env.mounted, true);
+  assert.equal(globalThis.KIND_HE.song, 'שיר של שמונה');
+  assert.equal(env.view(), 'home');
+  env.$('link').fire('load');
+  assert.equal(env.$('.sh').style.visibility, '');
+  assert.match(env.$('#who').textContent, /נועה/);
+  env.$('.niche[data-s="multiplication"]').click();
+  assert.equal(env.view(), 'play');
+  const card = () => env.$('#hint').textContent;
+
+  // 1: wrong, then right. The report keeps the first answer.
+  let it = env.current();
+  type(env, it.answer === 98 ? 99 : 98);
+  env.$('#chk').click();
+  assert.equal(card(), it.hint);
+  assert.equal(env.$('#chk').disabled, true);
+  type(env, it.answer);
+  env.key('Enter');
+  assert.match(card(), /נכון/);
+  env.$('#del').click(); // locked while the note lands
+  env.$('.key[data-n="1"]').click();
+  env.$('#chk').click();
+  assert.equal(rows().length, 1);
+  assert.equal(rows()[0].correct, false);
+  assert.equal(rows()[0].kind, 'song');
+  t.mock.timers.tick(1200);
+
+  // 2: wrong twice. The answer is shown and the song gets a rest.
+  it = env.current();
+  for (let i = 0; i < 2; i++) { type(env, it.answer === 98 ? 99 : 98); env.$('#chk').click(); }
+  assert.match(card(), new RegExp(`${it.answer}`));
+  t.mock.timers.tick(2400);
+  assert.equal(env.root.querySelectorAll('.staff .rest').length, 1);
+
+  // 3 to 8: right at once, typed on the keyboard.
+  for (let i = 0; i < 6; i++) {
+    it = env.current();
+    env.key('7');
+    env.key('Backspace');
+    env.$('#del').click();
+    for (const d of String(it.answer)) env.key(d);
+    env.key('Enter');
+    t.mock.timers.tick(1200);
+  }
+  assert.equal(env.view(), 'end');
+  assert.equal(rows().length, 8);
+  assert.ok(rows().slice(2).every((r) => r.correct && r.skill === 'כפל'));
+  assert.match(env.$('#end').textContent, /7 צלילים מתוך 8/);
+  assert.match(env.$('.fresh').textContent, /תרועת פתיחה/);
+  assert.ok(log.some(([k]) => k === 'phrase'));
+  t.mock.timers.tick(5000);
+  env.$('#again').click();
+  t.mock.timers.tick(5000);
+  env.$('#round').click();
+  assert.equal(env.view(), 'play');
+  env.$('#x').click();
+  assert.equal(env.view(), 'home');
+  assert.equal(JSON.parse(env.data['mm-song-v1']).got['ב:multiplication'], 7);
+  assert.equal(env.root.querySelectorAll('.niche[data-s="multiplication"] .on').length, 7);
+  assert.match(env.$('#goS').textContent, /7 צלילים/);
+  env.$('#go').click();
+  assert.equal(env.view(), 'play');
+  env.key('Escape');
+  assert.equal(env.view(), 'home');
+});
+
+test('all wrong still ends kindly, and all right says eight of eight', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const env = page({ grade: 'א', noAudio: true });
+  for (const good of [false, true]) {
+    env.$('.niche[data-s="addition"]').click();
+    for (let i = 0; i < 8; i++) {
+      const it = env.current();
+      if (good) { type(env, it.answer); env.$('#chk').click(); t.mock.timers.tick(1200); }
+      else { for (let k = 0; k < 2; k++) { type(env, 98765); env.$('#chk').click(); } t.mock.timers.tick(2400); }
+    }
+    assert.match(env.$('#end').textContent, good ? /שמונה צלילים מתוך שמונה/ : /נגמר הסיבוב/);
+    t.mock.timers.tick(5000);
+    env.$('#out2').click();
+    assert.equal(env.view(), 'home');
+  }
+  assert.ok(!log.some(([k]) => k === 'sound'));
+});
+
+test('drums in a counting question light up one by one; reading aloud and the long wait are kept', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const env = page({ grade: 'א' });
+  globalThis.poolForSkill = () => globalThis.itemsForGrade('א').filter((it) => /🥁🥁/u.test(it.prompt));
+  env.$('#more').click();
+  for (const k of ['speak', 'wait']) env.$(`.sets [data-set="${k}"]`).click();
+  env.$('#mx').click();
+  env.$('.niche[data-s="counting"]').click();
+  assert.ok(log.some(([k, v]) => k === 'speak' && v.includes('🥁')));
+  env.$('.say').click();
+  t.mock.timers.tick(4000);
+  const drums = env.root.querySelectorAll('.rowi svg');
+  assert.ok(drums.length >= 2 && drums.every((d) => d.classList.contains('hit')));
+  env.$('.tip').click();
+  assert.notEqual(env.$('#hint').textContent, 'רמז');
+  type(env, 77); env.$('#chk').click();
+  type(env, 77); env.$('#chk').click();
+  const before = env.$('#staff').getAttribute('aria-label');
+  t.mock.timers.tick(2400);
+  assert.equal(env.$('#staff').getAttribute('aria-label'), before, 'the long wait doubles the pause');
+  t.mock.timers.tick(2400);
+  assert.notEqual(env.$('#staff').getAttribute('aria-label'), before);
+  globalThis.poolForSkill = () => [];
+  env.$('#x').click();
+  env.$('#go').click();
+  assert.equal(env.view(), 'home', 'nothing to ask, nothing opens');
+});
+
+test('the options screen opens every part of the practice page, and home is one tap back', () => {
+  const env = page();
+  const tiles = env.root.querySelectorAll('.tile');
+  tiles.forEach((tile, i) => {
+    env.$('#all').click();
+    assert.equal(env.view(), 'menu');
+    tile.click();
+    const [g, j] = tile.dataset.place.split('.');
+    const place = require('../src/components/SongHome.js').PLACES[g].items[j];
+    assert.equal(env.open(), false, place.name);
+    assert.equal(env.win.location.hash, `#tab-${place.tab}`);
+    assert.ok(env.doc.getElementById(`tab-${place.tab}`).clicked, place.name);
+    if (place.at) assert.ok(env.doc.getElementById(place.at).scrolled, place.name);
+    if (place.press) assert.ok(env.doc.getElementById(place.press).clicked, place.name);
+    if (i % 2) env.win.history.back();
+    else env.doc.getElementById('shBack').click();
+    assert.equal(env.open(), true);
+    assert.equal(env.view(), 'home');
+  });
+  assert.equal(env.doc.getElementById('mySong').open, true);
+  env.$('.btns [data-tab="teacherReport"]').click();
+  assert.equal(env.open(), false);
+  env.win.history.back();
+  env.$('#who button').click();
+  assert.ok(env.doc.getElementById('whoBar').scrolled);
+});
+
+test('back and forward between the two pages follow the address', () => {
+  const env = page({ hash: '#tab-lessons' });
+  assert.equal(env.open(), false);
+  assert.equal(env.doc.getElementById('tab-lessons').clicked, 1);
+  env.key('5'); // the practice page keeps its own keys
+  assert.ok(!log.some(([k]) => k === 'held'));
+  env.win.fire('popstate', { state: null });
+  assert.equal(env.open(), false);
+  env.doc.getElementById('shBack').click();
+  assert.equal(env.open(), true);
+  env.win.history.back();
+  assert.equal(env.open(), false);
+  assert.equal(env.doc.getElementById('tab-lessons').clicked, 2);
+  const report = page({ hash: '#tab-teacherReport' });
+  assert.equal(report.doc.getElementById('tab-teacherReport').clicked, undefined, 'the page opens it behind the adult gate');
+  report.doc.getElementById('shBack').click();
+  report.$('#more').click();
+  report.win.history.pushState({ sh: 'play' }, '');
+  report.win.history.back(); // back lands on the options screen when that is where the child was
+  assert.equal(report.view(), 'menu');
+  report.$('#mx').click();
+  assert.equal(report.view(), 'home');
+});
+
+test('settings: sound, large letters and contrast, shared with the practice page', () => {
+  const env = page();
+  const pressed = (k) => env.doc.querySelector(`#mm-access [data-acc="${k}"]`).getAttribute('aria-pressed');
+  env.$('#snd').click();
+  assert.equal(pressed('quiet'), 'true');
+  assert.equal(env.$('#snd').getAttribute('aria-label'), 'להפעיל צלילים');
+  env.$('#snd').click();
+  assert.ok(log.some(([k]) => k === 'sound'));
+  env.$('#big').click();
+  assert.equal(pressed('large'), 'true');
+  assert.ok(env.$('.sh').classList.contains('big'));
+  env.$('#big').click();
+  env.doc.body.classList.add('text-large'); // the practice page's own large-text button
+  env.$('#big').click();
+  assert.equal(env.doc.getElementById('btn-toggle-font').clicked, 1);
+  env.win.__mmAudioMuted = true; // and its own mute
+  env.$('#snd').click();
+  assert.equal(env.doc.getElementById('btn-toggle-mute').clicked, 1);
+  env.$('[data-set="contrast"]').click();
+  assert.ok(env.$('.sh').classList.contains('hc'));
+  env.key('5');
+  env.$('#grades').children[5].click();
+  assert.equal(globalThis.selectedGrade, 'ו');
+  assert.match(env.$('#shelfT').textContent, /ו׳/);
+  env.doc.hidden = true;
+  env.doc.fire('visibilitychange');
+});
+
+test('blocked storage still plays, and a missing piece leaves the practice page alone', () => {
+  const env = page({ broken: true });
+  env.$('#go').click();
+  assert.equal(env.view(), 'play');
+  env.key('5', { ctrlKey: true });
+  assert.equal(env.$('#out').textContent, '');
+  const { win } = makeWindow();
+  assert.equal(require('../src/components/SongHome.js').mount(win), false);
+});
+
+test('the answer box takes six digits, drops a leading zero, and a long question gets smaller letters', () => {
+  const saved = JSON.stringify({ got: { 'ב:addition': 1 }, last: { ב: 'addition' } });
+  const env = page({ saved: { 'mm-song-v1': saved } });
+  assert.match(env.$('#goS').textContent, /צליל אחד/);
+  const long = globalThis.itemsForGrade('ב').filter((it) => it.prompt.length > 70).slice(0, 1);
+  const item = long[0] || { ...globalThis.itemsForGrade('ב')[0], id: 'long', widget: undefined, answer: 7, prompt: `כמה פְעָמוֹת יש? ${'תוף ועוד תוף, '.repeat(6)}` };
+  globalThis.poolForSkill = () => [item];
+  env.$('#go').click();
+  assert.ok(env.$('.q').classList.contains('long'));
+  type(env, '0123456789');
+  assert.equal(env.$('#out').textContent, '123456');
+});
+
+test('the boot script opens the song home, and gives the practice page back if it did not start', () => {
+  const { start } = require('../src/components/songHomeBoot.js');
+  const run = (hash, home) => {
+    const { win, doc } = makeWindow({ hash });
+    win.MM_SONG_HOME = home;
+    start(win);
+    const first = doc.documentElement.classList.contains('sh-open');
+    win.fire('load');
+    return [first, doc.documentElement.classList.contains('sh-open')];
+  };
+  assert.deepEqual(run('', { mounted: true }), [true, true]);
+  assert.deepEqual(run('', { mounted: false }), [true, false]);
+  assert.deepEqual(run('', undefined), [true, false]);
+  assert.deepEqual(run('#tab-lessons', undefined), [false, false]);
+});

@@ -9,11 +9,8 @@
 // index.html. The "עוד" screen opens each part of it directly.
 ((root, factory) => {
   const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else {
-    root.MM_SONG_HOME = api;
-    if (root.document) api.mount(root);
-  }
+  if (typeof module === 'object' && module.exports) { module.exports = api; return; }
+  root.MM_SONG_HOME = api; api.mount(root);
 })(typeof globalThis !== 'undefined' ? globalThis : this, () => {
   const STORE_KEY = 'mm-song-v1';
   const ROUND = 8;
@@ -52,12 +49,12 @@
   function pickRound(pool, random) {
     if (!pool.length) return [];
     const rnd = random || Math.random;
-    const at = (level) => shuffled(pool.filter((it) => (it.level || 1) === level), rnd);
+    const at = (level) => shuffled(pool.filter((it) => it.level === level), rnd);
     const levels = [at(1), at(2), at(3)];
     const out = [...levels[0].splice(0, 4), ...levels[1].splice(0, 3), ...levels[2].splice(0, 1)];
     const rest = levels.flat();
     while (out.length < ROUND && rest.length) out.push(rest.shift());
-    out.sort((a, b) => (a.level || 1) - (b.level || 1));
+    out.sort((a, b) => a.level - b.level);
     while (out.length < ROUND) out.push(pool[Math.floor(rnd() * pool.length)]);
     return out;
   }
@@ -136,7 +133,7 @@
     if (/^[\d\s+−\-×:=?.,/()□☐_]+$/.test(text)) return { sum: true, html: esc(text.replace(/=\s*\?\s*$/, '=')) };
     if (/🥁|🔔|🎺/u.test(text)) {
       return { sum: false, html: esc(text)
-        .replace(/((?:🥁|🔔|🎺)\s*)+/gu, (m) => `<span class="rowi">${(m.match(/🥁|🔔|🎺/gu) || []).map((e) => svg(EMOJI[e])).join('')}</span>`)
+        .replace(/((?:🥁|🔔|🎺)\s*)+/gu, (m) => `<span class="rowi">${m.match(/🥁|🔔|🎺/gu).map((e) => svg(EMOJI[e])).join('')}</span>`)
         .replace(/<\/span>\s*— /g, '</span>') };
     }
     return { sum: false, html: typeof mathHtml === 'function' ? mathHtml(text) : esc(text) };
@@ -161,7 +158,7 @@
 
     const $ = (s, r) => (r || shadow).querySelector(s);
     const svg = (k) => `<svg viewBox="0 0 120 120" aria-hidden="true">${ART[k]}</svg>`;
-    const artOf = (skill) => (INSTR[skill] || INSTR.counting)[0];
+    const artOf = (skill) => INSTR[skill][0];
     const nameOf = (skill) => skillHe(skill).split(' — ')[0];
     const screens = ['home', 'menu', 'play', 'end'];
     const timers = new Set();
@@ -174,7 +171,7 @@
     const got = (skill) => Number(store.got[`${selectedGrade}:${skill}`]) || 0;
 
     // ---------- settings: the same ones the practice page uses ----------
-    const prefs = () => (typeof loadAccess === 'function' ? loadAccess() : {});
+    const prefs = () => loadAccess();
     const quiet = () => !!(prefs().quiet || win.__mmAudioMuted);
     function flip(key) {
       if (key === 'quiet' && win.__mmAudioMuted) doc.getElementById('btn-toggle-mute')?.click();
@@ -182,7 +179,7 @@
         const next = toggleAccess(key);
         applyAccessToDocument(next, doc);
         doc.querySelector(`#mm-access [data-acc="${key}"]`)?.setAttribute('aria-pressed', String(!!next[key]));
-        if (key === 'speak' && !next.speak && typeof cancelSpeech === 'function') cancelSpeech();
+        if (key === 'speak') cancelSpeech();
       }
       if (quiet()) hush();
       paintSettings();
@@ -200,7 +197,7 @@
     // ---------- sound, on the page's one AudioContext ----------
     let bus = null;
     function out() {
-      if (quiet() || typeof getSharedAudioContext !== 'function') return null;
+      if (quiet()) return null;
       const ac = getSharedAudioContext();
       if (!ac) return null;
       if (ac.state === 'suspended') ac.resume();
@@ -238,8 +235,8 @@
       timers.forEach(clearTimeout);
       timers.clear();
       hush();
-      if (typeof cancelSpeech === 'function') cancelSpeech();
-      if (R && typeof endTeacherSession === 'function') endTeacherSession();
+      cancelSpeech();
+      if (R) endTeacherSession();
       R = null;
     }
     const isOpen = () => doc.documentElement.classList.contains('sh-open');
@@ -274,9 +271,11 @@
       }
       if (place.press) doc.getElementById(place.press)?.click();
     }
-    function showTab(id) {
-      const tab = doc.getElementById(`tab-${id}`);
-      if (tab) tab.click();
+    const showTab = (id) => { doc.getElementById(`tab-${id}`)?.click(); };
+    // The tab named by the address. The report is opened by the page itself, behind its adult gate.
+    function showNamedTab() {
+      const m = /^#tab-(\w+)$/.exec(win.location.hash);
+      if (m && m[1] !== 'teacherReport') showTab(m[1]);
     }
     // Back and forward: the address decides between the two pages, the state between our screens.
     win.addEventListener('popstate', (e) => {
@@ -284,18 +283,15 @@
         if (isOpen()) {
           stop();
           doc.documentElement.classList.remove('sh-open');
-          const m = /^#tab-(\w+)$/.exec(win.location.hash);
-          if (m && m[1] !== 'teacherReport') showTab(m[1]);
+          showNamedTab();
         }
         return;
       }
-      if (e.state && e.state.sh === 'menu') openMenu();
+      if (e.state?.sh === 'menu') openMenu();
       else openHome(true);
     });
-    function leave() {
-      if (win.history.state && win.history.state.sh === 'play') win.history.back();
-      else openHome(true);
-    }
+    // Every screen but home was pushed by this file, so back leads home.
+    const leave = () => win.history.back();
 
     // ---------- home ----------
     function paintHome() {
@@ -316,7 +312,7 @@
         return `<li><button type="button" class="niche" data-s="${s}" style="--n:${a};--nd:${b}"><span class="box">${svg(artOf(s))}</span><b>${esc(nameOf(s))}</b><span class="dots" ${k ? `role="img" aria-label="${k} מתוך ${ROUND} צלילים"` : 'aria-hidden="true"'}>${Array.from({ length: ROUND }, (_, j) => `<i class="${j < k ? 'on' : ''}"></i>`).join('')}</span></button></li>`;
       }).join('');
       $('#niches').querySelectorAll('button').forEach((b) => { b.onclick = () => start(b.dataset.s); });
-      const name = typeof who !== 'undefined' && who && who.name;
+      const name = who.name;
       $('#who').innerHTML = name
         ? `התרגול נרשם בדוח של <b>${esc(name)}</b>. <button type="button">להחליף תלמיד</button>`
         : 'רוצים לראות את התרגול בדוח המורה? <button type="button">לבחור שם תלמיד</button>';
@@ -330,10 +326,10 @@
       const key = `${selectedGrade}:${skill}`;
       const hist = Array.isArray(store.hist[key]) ? store.hist[key] : [];
       const all = poolForSkill(skill).filter(fits);
-      const open = typeof gateItemsOrAll === 'function' ? gateItemsOrAll(all, hist, all) : all;
+      const open = gateItemsOrAll(all, hist, all);
       const q = pickRound(open);
       if (!q.length) return;
-      if (!win.history.state || win.history.state.sh !== 'play') win.history.pushState({ sh: 'play' }, '');
+      if (win.history.state?.sh !== 'play') win.history.pushState({ sh: 'play' }, '');
       store.last[selectedGrade] = skill;
       save();
       R = { s: skill, key, q, i: 0, notes: [], val: '', miss: 0, first: '', lock: false, phrase: null };
@@ -390,16 +386,14 @@
     function record(it, given, correct) {
       store.hist[R.key] = [...(Array.isArray(store.hist[R.key]) ? store.hist[R.key] : []), { id: it.id, correct }].slice(-HISTORY_MAX);
       save();
-      if (typeof logTeacherItem === 'function') logTeacherItem({ kind: 'song', skill: skillHe(it.skill), prompt: it.prompt, answer: it.answer, given, correct });
-      if (typeof MM_MASTERY_STREAK !== 'undefined') {
-        const r = MM_MASTERY_STREAK.recordAnswer(it.skill, correct, { instrument: MM_MASTERY_STREAK.instrumentFor(it.skill), audio: false });
-        if (r.unlocked) { R.phrase = r.phrase; paintMySong(r.phrase); }
-      }
-      if (typeof setlistNote === 'function') setlistNote(correct, it.skill, false, it);
-      if (correct && typeof recordCorrect === 'function') recordCorrect();
+      logTeacherItem({ kind: 'song', skill: skillHe(it.skill), prompt: it.prompt, answer: it.answer, given, correct });
+      const streak = MM_MASTERY_STREAK.recordAnswer(it.skill, correct, { instrument: MM_MASTERY_STREAK.instrumentFor(it.skill), audio: false });
+      if (streak.unlocked) { R.phrase = streak.phrase; paintMySong(streak.phrase); }
+      setlistNote(correct, it.skill, false, it);
+      if (correct) recordCorrect();
     }
     function check() {
-      if (!R || !R.val || R.lock) return;
+      if (!R?.val || R.lock) return;
       const it = R.q[R.i], card = $('#card'), right = isCorrect(R.val, it.answer), slow = prefs().wait ? 2 : 1;
       if (R.miss === 0) { R.first = R.val; record(it, R.val, right); }
       if (right) {
@@ -434,7 +428,6 @@
       later(advance, 2300 * slow);
     }
     function advance() {
-      if (!R) return;
       R.i++;
       if (R.i < ROUND) ask();
       else finish();
@@ -443,7 +436,7 @@
     // ---------- the finished song ----------
     function finish() {
       const n = R.notes.filter((x) => x !== null).length, skill = R.s;
-      if (typeof endTeacherSession === 'function') endTeacherSession();
+      endTeacherSession();
       store.got[R.key] = Math.max(n, got(skill));
       save();
       $('#end').innerHTML = `<svg class="endbird" viewBox="10 0 224 216" aria-hidden="true">${ART.bird}</svg><h1 tabindex="-1">${n ? 'השיר שלך מוכן!' : 'נגמר הסיבוב'}</h1><p>${n === ROUND ? 'שמונה צלילים מתוך שמונה.' : `${n} צלילים מתוך ${ROUND}.`}</p>${R.phrase ? `<p class="fresh">משפט חדש נכנס ל„השיר שלי”: ${esc(R.phrase.name)}</p>` : ''}<div class="song" aria-hidden="true">${R.notes.map((x) => (x === null ? '<i class="rest">·</i>' : `<i style="--h:${34 + KEY.indexOf(x) * 6.6}%;--c:${COL[x]};--t:${ink(x)}">${x}</i>`)).join('')}</div><div class="endb"><button type="button" class="a" id="again">לשמוע שוב</button><button type="button" class="b" id="round">עוד סיבוב</button><button type="button" class="b" id="out2">לכל הכלים</button></div>`;
@@ -455,7 +448,6 @@
       later(song, 500);
     }
     function song() {
-      if (!R) return;
       timers.forEach(clearTimeout);
       timers.clear();
       hush();
@@ -470,7 +462,7 @@
     }
 
     // ---------- wiring ----------
-    if (typeof KIND_HE !== 'undefined') KIND_HE.song = 'שיר של שמונה';
+    KIND_HE.song = 'שיר של שמונה';
     $('#heroArt').innerHTML = `<circle cx="268" cy="104" r="50" fill="#f6b92b"/><path d="M0 236 Q70 204 150 226 T360 214V300H0Z" fill="#0a6672"/><path d="M0 262 Q120 238 360 256V300H0Z" fill="#084f59"/><g transform="translate(74 54) scale(.98)">${ART.bird}</g>${[[34, 120, 0.72, -14, '#fffaf4'], [58, 60, 0.56, 10, '#f6b92b'], [300, 150, 0.6, 12, '#fffaf4'], [8, 176, 0.44, -6, '#f2a93b']].map(([x, y, s, r, c]) => `<g transform="translate(${x} ${y}) scale(${s}) rotate(${r})" fill="${c}">${ART.note}</g>`).join('')}`;
     $('#menu').innerHTML = `<header class="bar"><h1 tabindex="-1">כל האפשרויות</h1><button type="button" id="mx" class="ic" aria-label="חזרה לדף הבית">✕</button></header><div class="mwrap">${PLACES.map((g, i) => `<h2>${g.group}</h2><div class="tiles">${g.items.map((it, j) => `<button type="button" class="tile" data-place="${i}.${j}">${svg(it.art)}<span><b>${it.name}</b><small>${it.sub}</small></span></button>`).join('')}</div>`).join('')}<h2>הגדרות</h2><div class="sets">${SETTINGS.map(([k, name]) => `<button type="button" data-set="${k}">${name}</button>`).join('')}</div><h2>עוד דפים</h2><nav class="links" aria-label="עוד דפים">${PAGES.map(([href, name]) => `<a href="${href}">${name}</a>`).join('')}</nav></div>`;
     shadow.querySelectorAll('[data-place]').forEach((b) => { b.onclick = () => { const [i, j] = b.dataset.place.split('.'); openPlace(PLACES[i].items[j], true); }; });
@@ -479,7 +471,7 @@
     const toMenu = () => { win.history.pushState({ sh: 'menu' }, ''); openMenu(); };
     $('#more').onclick = toMenu;
     $('#all').onclick = toMenu;
-    $('#mx').onclick = () => { if (win.history.state && win.history.state.sh === 'menu') win.history.back(); else openHome(true); };
+    $('#mx').onclick = leave;
     $('#snd').onclick = () => { flip('quiet'); tone(5); };
     $('#big').onclick = () => { if (!prefs().large && doc.body.classList.contains('text-large')) doc.getElementById('btn-toggle-font')?.click(); else flip('large'); paintSettings(); };
     $('#x').onclick = leave;
@@ -505,16 +497,17 @@
     back.className = 'sh-back no-print';
     back.textContent = '♫ לדף הבית';
     back.onclick = () => {
-      if (typeof stopItemMusic === 'function') stopItemMusic();
+      stopItemMusic();
       win.history.pushState(null, '', win.location.pathname);
       openHome(true);
     };
     const main = doc.getElementById('main');
     main.insertBefore(back, main.firstChild);
 
+    // A reload in the middle of a round opens home, so its old state goes too.
+    if (isOpen()) win.history.replaceState(null, '');
     paintHome();
-    const m = /^#tab-(\w+)$/.exec(win.location.hash);
-    if (m && m[1] !== 'teacherReport') showTab(m[1]); // initWelcomeHero opens the report, behind its adult gate
+    showNamedTab();
     api.mounted = true;
     return true;
   }

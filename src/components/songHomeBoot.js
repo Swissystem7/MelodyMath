@@ -6,14 +6,7 @@
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
-  root.MM_SONG_BOOT = api;
-  const el = root.document && root.document.documentElement;
-  if (!el || !api.opensHome(root.location)) return;
-  el.classList.add('sh-open');
-  // If the song home cannot start, the practice page is still there.
-  root.addEventListener('load', function () {
-    if (!root.MM_SONG_HOME || !root.MM_SONG_HOME.mounted) el.classList.remove('sh-open');
-  });
+  root.MM_SONG_BOOT = api; api.start(root);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   // Campaign and cache parameters say where a visit came from, not where it goes.
   const NEUTRAL = /^(utm_\w+|ref|source|v|fbclid|gclid)$/;
@@ -29,5 +22,15 @@
     return ok;
   }
 
-  return { opensHome: opensHome };
+  function start(win) {
+    const page = win.document.documentElement;
+    if (!opensHome(win.location)) return;
+    page.classList.add('sh-open');
+    // If the song home cannot start, the practice page is still there.
+    win.addEventListener('load', function () {
+      if (!win.MM_SONG_HOME?.mounted) page.classList.remove('sh-open');
+    });
+  }
+
+  return { opensHome: opensHome, start: start };
 });
