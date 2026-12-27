@@ -156,3 +156,17 @@ test('qsTeacherLink opens #adultGate above #remediation, scrolls it into view, a
   vm.runInContext('initWelcomeHero();', ctx);
   assert.equal(teacherTabClicks, 1);
 });
+
+test('every instrument the opening screen offers is a real one, so the choice is kept', () => {
+  const { instrumentById } = require('../src/lib/instruments.js');
+  const list = indexHtml.match(/const insts=\[(.*?)\];/);
+  assert.ok(list, 'the instrument list of the opening screen');
+  const ids = [...list[1].matchAll(/id:'([^']+)'/g)].map((m) => m[1]);
+  assert.equal(ids.length, 5);
+  for (const id of ids) assert.ok(instrumentById(id), id + ' is not in instruments.js: the tap would be dropped');
+});
+
+test('the exercise plays the instrument the child chose, not the one the exercise came with', () => {
+  assert.match(indexHtml, /extractNumberPlan\(item,\{instrument:typeof MM_MY_INSTRUMENT!=='undefined'\?MM_MY_INSTRUMENT\.instrumentFor\(item\.instrument\)/);
+  assert.match(indexHtml, /mount\(el,it,\{[^}]*instrument:typeof MM_MY_INSTRUMENT!=='undefined'\?MM_MY_INSTRUMENT\.instrumentFor\(it&&it\.instrument\)/);
+});
