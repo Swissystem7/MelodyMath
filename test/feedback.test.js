@@ -17,7 +17,7 @@ test('getFeedbackUrl returns the exact feedback form URL without extra parameter
         : () => null;
 
   const expectedUrl =
-    'https://docs.google.com/forms/d/e/1FAIpQLSdT8YduNx-VWKM3bWGUJdiSj4Sw9D-EA6R6c-oYVYCQmOVXxQ/viewform?usp=pp_url&entry.368039752=MelodyMath';
+    'https://docs.google.com/forms/d/e/1FAIpQLSelVq7RR2cvFw06kFtNe7pUvoGRJqYlQ6C0TjcxQQQxOmAgNg/viewform?usp=pp_url&hl=iw&entry.1082034994=MelodyMath';
 
   assert.strictEqual(getFeedbackUrl(), expectedUrl);
 });
