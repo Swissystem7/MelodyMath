@@ -16,7 +16,7 @@
 #mm-site-nav .mm-prod-label{font-size:.72rem;font-weight:800;color:#ffe27a;margin-inline-end:4px}
 #mm-site-nav .mm-prod-split{opacity:.4;margin:0 6px}
 #mm-site-nav .mm-prod-meta{margin-inline-start:auto;font-size:.85rem}
-.mm-product-banner{background:#fff8ec;border:1px solid #f0e2c4;border-radius:14px;padding:10px 14px;margin:0 0 16px;font-size:.92rem}
+.mm-product-banner{color:#1f1e1d;background:#fff8ec;border:1px solid #f0e2c4;border-radius:14px;padding:10px 14px;margin:0 0 16px;font-size:.92rem}
 .mm-product-banner b{color:#8a5a12}
 .nline{margin:14px 0}
 .nline-rail{position:relative;height:56px;margin:18px 8px 8px;border-bottom:3px solid #6946e8}
@@ -106,6 +106,7 @@
 #mm-access button:focus-visible{outline:3px solid #6946e8;outline-offset:2px}
 
 body.mm-contrast{
+  --bg:#fff;--card:#fff;--ink:#000;--muted:#222;--line:#000;--surface-2:#fff;--purple:#000;--focus:#000;--confidence:#000;
   background:#fff!important;color:#000!important
 }
 body.mm-contrast .card,body.mm-contrast .who-bar,body.mm-contrast .metro-bar,
@@ -125,6 +126,8 @@ body.mm-contrast .feedback.bad{background:#000!important;color:#fff!important}
 body.mm-contrast .feedback.bad button{background:#fff!important;color:#000!important;border-color:#fff!important}
 body.mm-contrast #mm-access{background:#fff;border-bottom:3px solid #000}
 body.mm-contrast #mm-site-nav{background:#000;color:#fff}
+body.mm-contrast #mm-site-nav a,body.mm-contrast .mm-skip{color:#fff!important}
+body.mm-contrast button :is(span,small,b,strong){color:inherit!important}
 body.mm-contrast .first-run,body.mm-contrast .cert,body.mm-contrast .btn,
 body.mm-contrast .btn-primary,body.mm-contrast .btn-audio,body.mm-contrast .btn-ghost,
 body.mm-contrast .chip,body.mm-contrast header,body.mm-contrast .hero,
@@ -221,4 +224,13 @@ body.mm-large button,body.mm-large input,body.mm-large select{min-height:52px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
+}
+/* Dark: a plain link has no colour of its own, and the browser's blue is unreadable on dark. */
+@media (prefers-color-scheme: dark){
+  :where(a){color:#e08264}
+  .cov-table th{color:#d0cec6}
+  .cov-table th,.cov-table td{border-color:#3e3d39}
+  .st-covered{color:#5fbf97}
+  .st-partial{color:#dba04a}
+  .mm-product-banner a{color:#9a3412}
 }
