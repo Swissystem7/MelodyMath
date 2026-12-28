@@ -11,6 +11,7 @@
 //   4/4 bar — eight eighths: a full one is a drum, an empty one a soft tick.
 // Column arithmetic and a few word forms are the same exercise as items another
 // module already plays, so they are handed to that module (`borrow`).
+// A few questions that fit no family have a sound of their own (lastSounds.js).
 // The question is never answered here: all rows and bars play, and the child
 // counts, compares or adds.
 (function (root, factory) {
@@ -22,7 +23,7 @@
 
   const BEAT = 0.34, GAP = 0.75, MAX_EVENTS = 80;
   const VOICES = [['drumHigh', 330], ['woodBar', 392], ['pluck', 294], ['metalBell', 494], ['reed', 349]];
-  const FILES = { MM_JUMP_LINE: './jumpLine.js', MM_BIG_NUMBERS: './bigNumbers.js', MM_AREA_WORLDS: './areaWorlds.js', MM_TIMES_TABLE: './timesTable.js', MM_FRACTION_TIME: './fractionTime.js', MM_MEASURE_WORLDS: './measureWorlds.js', MM_DATA_WORLDS: './dataWorlds.js' };
+  const FILES = { MM_JUMP_LINE: './jumpLine.js', MM_BIG_NUMBERS: './bigNumbers.js', MM_AREA_WORLDS: './areaWorlds.js', MM_TIMES_TABLE: './timesTable.js', MM_FRACTION_TIME: './fractionTime.js', MM_MEASURE_WORLDS: './measureWorlds.js', MM_DATA_WORLDS: './dataWorlds.js', MM_LAST_SOUNDS: './lastSounds.js' };
   function world(name) {
     if (root && root[name]) return root[name];
     if (typeof module === 'object' && module.exports) { try { return require(FILES[name]); } catch (e) { return null; } }
@@ -149,7 +150,8 @@
   }
   function specForItem(item) {
     if (!item || typeof item !== 'object' || item.noMusic || owned(item)) return null;
-    const s = borrow(item) || picture(item) || twoBoxes(item);
+    const last = world('MM_LAST_SOUNDS');
+    const s = (last && last.soundFor(item)) || borrow(item) || picture(item) || twoBoxes(item);
     if (!s) return null;
     if (s.events && (!s.events.length || s.events.length > MAX_EVENTS)) return null;
     return s;
