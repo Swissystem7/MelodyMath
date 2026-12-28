@@ -33,11 +33,19 @@
     if (/fraction|decimal|percent/.test(String(it.skill || ''))) return true;
     return /\d+\s*\/\s*\d+/.test(p) || /%/.test(p) || /\d+\.\d+/.test(p) || /\d{1,2}:\d{2}/.test(p);
   }
+  // One operation only: the strip of «2 + 3 × 4» or «5×4×2» would play part of
+  // the numbers, so an expression with two different signs or two × has none.
+  function mixed(p) {
+    const signs = [];
+    p.replace(/([\d)☐])\s*([+×*:÷−-])\s*(?=[\d(☐])/g, function (m, left, sign) { signs.push(sign); return m; });
+    return signs.length > 1 && !signs.every(function (x) { return x === '+'; });
+  }
   function parseNumberGroups(it) {
     const item = itemOf(it);
     if (item.noMusic) return null;
     if (skip(item)) return null;
-    const p = String(item.prompt || '');
+    const p = String(item.prompt || '').replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
+    if (mixed(p) || /^אומרים את הכפולות של/.test(p)) return null; // the chant widget counts the multiples itself
     const skill = String(item.skill || '');
     const add = p.match(/(\d+)\s*\+\s*(\d+)(?:\s*\+\s*(\d+))?(?:\s*\+\s*(\d+))?/);
     if (add) {
@@ -66,8 +74,9 @@
       if (op === 'multiplication' && heard.length >= 2) return heard[0] * heard[1] <= 100 ? { op: op, groups: groupsOf(heard[0], heard[1]) } : null;
       return { op: op, groups: heard.slice(0, 4) };
     }
-    const nums = ints(p).filter(inRange);
-    if ((item.wordType === 'compare' || /גדול|קטן|השוו/.test(p)) && nums.length === 2 && !/[+×xX*\-−–]/.test(p)) return { op: 'compare', groups: nums };
+    const all = ints(p), nums = all.filter(inRange);
+    if (all.length > nums.length) return null; // a number the strip cannot hold: half of the numbers would mislead
+    if ((item.wordType === 'compare' || /גדול|קטן|השוו/.test(p)) && nums.length === 2 && !/ס״מ/.test(p) && !/[+×xX*\-−–]/.test(p)) return { op: 'compare', groups: nums };
     if (skill === 'multiplication' && nums.length === 2 && nums[0] * nums[1] <= 100 && !/☐/.test(p)) return { op: 'multiplication', groups: groupsOf(nums[0], nums[1]) };
     if (skill === 'counting' && nums.length === 1 && /^\s*\d+\s*$/.test(p)) return { op: 'counting', groups: nums };
     return null;

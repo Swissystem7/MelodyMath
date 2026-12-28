@@ -112,6 +112,9 @@
     // ---- a turning hand
     } else if ((m = /^האם זווית של (\d+) מעלות היא זווית ישרה\? \(כן\/לא\)$/.exec(p))) {
       s = { kind: 'corner', angles: [+m[1]], value: +m[1] === 90 ? 'כן' : 'לא', world: WORLDS.dial };
+    } else if ((m = /^זווית (רחבה יותר מפינת דף|ששווה בדיוק לפינת דף) — האם היא ישרה\? \(כן\/לא\)$/.exec(p))) {
+      // grade ב׳ compares with a page corner; degrees are not in its programme
+      s = { kind: 'corner', angles: [m[1][0] === 'ר' ? 120 : 90], value: m[1][0] === 'ר' ? 'לא' : 'כן', world: WORLDS.dial };
     } else if (/^פינת (?:דף|שולחן)\S* \S+ — האם הזווית שם ישרה\? \(כן\/לא\)$/.test(p)) {
       s = { kind: 'corner', angles: [90], value: 'כן', world: WORLDS.dial };
     } else if ((m = /^זווית של (\d+) מעלות — חדה, ישרה, קהה או שטוחה\?$/.exec(p))) {

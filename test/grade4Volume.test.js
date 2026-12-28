@@ -40,10 +40,10 @@ test('grade ד׳ box and litre items are appended after the locked cube counts',
   assert.equal(new Set(ids).size, ids.length);
   const g2 = new Set(banks.itemsForGrade('ב').map((it) => it.prompt));
   fresh.forEach((it) => assert.ok(!g2.has(it.prompt), it.prompt));
-  fresh.filter((it) => /תיבה|קובי/.test(it.prompt)).forEach((it) => {
+  fresh.filter((it) => /תיבה|תיבות|קובי/.test(it.prompt)).forEach((it) => {
     assert.equal(it.music, 'cubeLayerGroups', it.prompt);
   });
-  fresh.filter((it) => !/תיבה|קובי/.test(it.prompt)).forEach((it) => {
+  fresh.filter((it) => !/תיבה|תיבות|קובי/.test(it.prompt)).forEach((it) => {
     assert.equal(it.music, 'kiloGroupsTen', it.prompt);
     assert.match(it.musicNote, /ק״ג|ליטר/);
   });

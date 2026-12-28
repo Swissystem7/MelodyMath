@@ -55,7 +55,7 @@ test('every answer is worked out here, not copied', () => {
   assert.equal(ineq.answer, [1, 2, 3, 4, 5, 6].filter((x) => x * 7 < 30).length, 'an inequality has several solutions');
   assert.equal(by(/ישרים באלכסון/).answer, 'כן');
   assert.equal(by(/כמה רבעים יש ב־2 ו־3\/4/).answer, (2 * 4 + 3) + '/4', 'not 5/4: the whole is four quarters');
-  assert.equal(by(/הוסיפו 1 למונה ולמכנה/).answer, 1 / 2 > 2 / 3 ? '1/2' : '2/3');
+  assert.equal(by(/הוסיפו 1 למונה ו־1 למכנה/).answer, 1 / 2 > 2 / 3 ? '1/2' : '2/3');
   assert.equal(by(/צלע משופעת 5/).answer, 6 * 4, 'base times height; the slanted side stays out');
   assert.equal(by(/^2\/3 × 2\/3/).answer, (2 * 2) + '/' + (3 * 3));
 });
