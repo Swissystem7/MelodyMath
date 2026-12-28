@@ -88,6 +88,7 @@ const ASSETS = [
   './src/components/PlayLoopScreen.js',
   './src/lib/music/groove.js',
   './src/lib/music/streak.js',
+  './src/lib/music/fadeLadder.js',
   './src/components/TimesTableGroove.js',
   './src/components/FamilyJam.js',
   './src/lib/music/rhythmTrack.js',
