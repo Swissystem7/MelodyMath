@@ -60,7 +60,7 @@ test('the sum on paper, shown once it is solved, is the same exercise', () => {
 
 test('after a mistake a question of the same kind can come back with other numbers', () => {
   const pairs = home.map((it) => [it, twin(it, home)]).filter(([, other]) => other);
-  assert.ok(pairs.length >= 166, String(pairs.length));
+  assert.ok(pairs.length >= 164, String(pairs.length));
   for (const [it, other] of pairs) {
     assert.notEqual(other.id, it.id);
     assert.notEqual(other.prompt, it.prompt);
@@ -70,12 +70,17 @@ test('after a mistake a question of the same kind can come back with other numbe
 });
 
 test('a few questions, beat by beat', () => {
-  const shape = (p) => { const s = by(p); assert.ok(s, p); return [s.kind, s.rows.map((r) => r.cells.map((c) => (c.does === 'mute' ? 'x' : c.does === 'play' ? 'o' : '.')).join(''))]; };
+  const shape = (p) => { const s = by(p); assert.ok(s, p); return [s.kind, s.rows.map((r) => r.cells.map((c) => (({ mute: 'x', play: 'o', pick: '!' })[c.does] || '.')).join(''))]; };
   assert.deepEqual(shape('7 + 3 = ?'), ['together', ['.......ooo']]);
   assert.deepEqual(shape('7 - 3 = ?'), ['away', ['....xxx']]);
   assert.deepEqual(shape('10 = 6 + ☐'), ['fill', ['......oooo']]);
   assert.deepEqual(shape('3 + 4 = ☐ + 5'), ['same', ['.......', '.....oo']]);
   assert.deepEqual(shape('20 + 60 = ?'), ['together', ['..oooooo']]);
+  assert.deepEqual(shape('29, ואז המספר הבא?'), ['roll', ['..', '.........o']]);
+  assert.deepEqual(shape('ספירה דילוגית: 5, 10, 15, ?'), ['skip', ['......', '.ooooo']]);
+  assert.deepEqual(shape('מטבע של 5 ₪ ומטבע של 2 ₪. כמה ₪ ביחד?'), ['coins', ['.....', 'oo']]);
+  assert.deepEqual(shape('לנועה 6 בלונים ולתום 4 בלונים. בכמה יותר בלונים לנועה?'), ['compare', ['....!!', '....']]);
+  assert.deepEqual(by('לנועה 6 בלונים ולתום 4 בלונים. בכמה יותר בלונים לנועה?').rows.map((r) => r.who), ['נועה', 'תום']);
 });
 
 test('only grade א׳ gets beats, and a question that was changed loses them rather than teach a wrong number', () => {

@@ -409,12 +409,12 @@ test('grade א׳: beats open the round, fade, come back after a mistake, and a t
   t.after(() => { delete globalThis.MM_BEAT_STEPS; delete globalThis.MM_SONG_HOME; });
   const { plan } = require('../src/lib/music/beatSteps.js');
   env.$('.niche[data-s="addition"]').click();
-  const pad = () => env.$('.bs'), drum = () => env.$('.bs-drum');
+  const pad = () => env.$('.bs'), shut = () => pad().classList.contains('shut'), drum = () => env.$('.bs-drum');
   const solve = () => { const it = env.current(); type(env, it.answer); env.$('#chk').click(); pass(4000); return it; };
 
   // 1: open from the start. The known part sounds, then each tap adds one beat, and the sum appears at the end.
   const first = env.current(), spec = plan(first), taps = spec.rows.flatMap((r) => r.cells).filter((c) => c.does).length;
-  assert.equal(pad().hidden, false);
+  assert.equal(shut(), false);
   pass(9000);
   assert.ok(pad().classList.contains('wait'));
   for (let i = 0; i < taps; i++) drum().click();
@@ -428,10 +428,11 @@ test('grade א׳: beats open the round, fade, come back after a mistake, and a t
 
   // 3: closed. A mistake opens the beats, and the text hint is kept for the second press on «רמז».
   const third = env.current();
-  assert.equal(pad().hidden, true);
+  assert.equal(shut(), true);
   type(env, third.answer === 98 ? 99 : 98);
   env.$('#chk').click();
-  assert.equal(pad().hidden, false);
+  assert.equal(shut(), false);
+  assert.match(env.$('.bs-say').textContent, /עוֹד לֹא/);
   assert.notEqual(env.$('#hint').textContent, third.hint);
   env.$('.tip').click();
   assert.equal(env.$('#hint').textContent, third.hint);
@@ -442,7 +443,7 @@ test('grade א׳: beats open the round, fade, come back after a mistake, and a t
 
   // 5: the twin, with other numbers and without beats.
   const alone = env.current();
-  assert.equal(pad().hidden, true);
+  assert.equal(shut(), true);
   assert.equal(plan(alone).kind, plan(third).kind);
   assert.notEqual(alone.prompt, third.prompt);
 

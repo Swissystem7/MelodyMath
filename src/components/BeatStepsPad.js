@@ -57,7 +57,8 @@
     return spec.rows.map((r) => {
       const bars = [];
       for (let k = 0; k < r.cells.length; k += 10) bars.push(r.cells.slice(k, k + 10));
-      return `<span class="bs-row">${bars.map((bar) => `<span class="bs-bar">${bar.map((c) => `<i class="bs-c g-${c.g}${c.ten ? ' ten' : ''}${c.does ? ` ${c.does}` : ''}${c.label ? ' num' : ''}" data-i="${i++}">${c.label || (c.ten ? '10' : '')}</i>`).join('')}</span>`).join('')}</span>`;
+      const who = r.coin ? `<b class="bs-who coin">${r.coin} ₪</b>` : r.who ? `<b class="bs-who">${r.who}</b>` : '';
+      return `<span class="bs-row${who ? ' has-who' : ''}">${who}<span class="bs-bars">${bars.map((bar) => `<span class="bs-bar">${bar.map((c) => `<i class="bs-c g-${c.g}${c.ten ? ' ten' : ''}${c.does ? ` ${c.does}` : ''}${c.label ? ' num' : ''}" data-i="${i++}">${c.label || (c.ten ? '10' : !c.does && c.n ? c.n : '')}</i>`).join('')}</span>`).join('')}</span></span>`;
     }).join('');
   }
 
@@ -75,14 +76,14 @@
     }
     const box = doc.createElement('div');
     const many = spec.rows.some((r) => r.cells.length > 10 && !r.cells[0].ten);
-    box.className = `bs bs-${spec.kind}${many ? ' bs-many' : ''}`;
-    box.hidden = true;
+    box.className = `bs bs-${spec.kind}${many ? ' bs-many' : ''} shut`;
+    card.querySelector('.q')?.classList.add('bs-q');
     const drum = root.MM_SONG_ART ? `<svg viewBox="0 0 120 120" aria-hidden="true">${root.MM_SONG_ART.ART.drum}</svg>` : '🥁';
     box.innerHTML = `<div class="bs-top"><button type="button" class="bs-read" aria-label="להקריא את השאלה">🔊</button><p class="bs-say">${spec.say}</p><button type="button" class="bs-again" aria-label="לשמוע הכול מההתחלה">↻</button></div><div class="bs-play"><button type="button" class="bs-drum" aria-label="לתופף פַּעֲמָה אחת">${drum}</button><div class="bs-strip" dir="ltr" role="img" aria-label="רצועת פְעָמוֹת. בכל נקישה בתוף מצטרפת עוד אחת.">${spec.kind === 'shape' ? shapeHtml(spec) : stripHtml(spec)}</div></div>`;
     card.insertBefore(box, card.querySelector('.ans'));
     const cells = spec.rows.flatMap((r) => r.cells).map((c, i) => ({ ...c, el: box.querySelector(`[data-i="${i}"]`), done: false }));
     const todo = cells.filter((c) => c.does);
-    const pad = { item, spec, box, cells, misses: 0, used: false, gone: false, timer: 0 };
+    const pad = { item, spec, box, cells, misses: 0, tens: 0, used: false, gone: false, timer: 0, shut: () => box.classList.contains('shut') };
     now = pad;
     const alive = () => !pad.gone && box.isConnected !== false;
     const pace = cells.length > 10 ? 250 : cells.some((c) => c.ten) ? 420 : 330;
@@ -92,7 +93,10 @@
       cell.el.classList.add('hit');
       setTimeout(() => cell.el.classList.remove('hit'), 220);
       if (!silent) sound(cell);
+      if (countsTens && cell.ten && !cell.said) { cell.said = true; cell.el.textContent = String((pad.tens += 10)); }
     }
+    // Big drums are counted as they sound: 10, 20, 30.
+    const countsTens = spec.count === 'all';
     // One beat after another. Leaving the question stops it: the next beat is only set once this one played.
     function run(list, each, then) {
       clearTimeout(pad.timer);
@@ -109,7 +113,8 @@
     const ready = () => { box.classList.toggle('wait', todo.some((c) => !c.done)); };
     // What sounds before the child joins in: all beats that are already there. A beat that will be silenced sounds first.
     function start() {
-      cells.forEach((c) => { c.done = false; c.el.classList.remove('done', 'off'); });
+      cells.forEach((c) => { c.done = false; c.el.classList.remove('done', 'off', 'counted'); if (c.n && c.does) c.el.textContent = ''; if (c.ten) { c.said = false; c.el.textContent = '10'; } });
+      pad.tens = 0;
       box.classList.remove('wait', 'full');
       box.querySelectorAll('.bs-n').forEach((n) => n.remove());
       run(cells.filter((c) => c.does !== 'play'), (c) => hit(c), ready);
@@ -117,6 +122,7 @@
     function mark(c) {
       c.done = true;
       c.el.classList.add(c.does === 'mute' ? 'off' : 'done');
+      if (c.n) c.el.textContent = String(c.n);
       hit(c, c.does === 'mute');
     }
     // The drum: the next beat that is missing. Beats are silenced from the end, like taking away.
@@ -134,7 +140,7 @@
     // The way to the answer, counted out loud on the beats.
     function show() {
       open(true);
-      todo.forEach((c) => { if (!c.done) { c.done = true; c.el.classList.add(c.does === 'mute' ? 'off' : 'done'); } });
+      todo.forEach((c) => { if (c.n) c.el.textContent = String(c.n); if (!c.done) { c.done = true; c.el.classList.add(c.does === 'mute' ? 'off' : 'done'); } });
       box.classList.remove('wait');
       const counted = spec.count === 'tapped' ? todo : spec.count === 'left' ? cells.filter((c) => c.does !== 'mute') : spec.count === 'hole' ? todo : cells;
       let n = 0;
@@ -146,7 +152,7 @@
       });
     }
     function open(still) {
-      box.hidden = false;
+      box.classList.remove('shut');
       pad.used = true;
       if (!still) start();
     }
@@ -169,9 +175,9 @@
     box.querySelector('.bs-again').onclick = start;
     const read = box.querySelector('.bs-read');
     read.hidden = quiet() || typeof speakHebrew !== 'function';
-    read.onclick = () => speakHebrew(spoken(item.prompt));
+    read.onclick = () => speakHebrew(`${spoken(item.prompt)}?${pad.shut() ? '' : ` ${spec.say}`}`);
     const tip = card.querySelector('.tip');
-    if (tip) { const text = tip.onclick; tip.onclick = (e) => { if (box.hidden) open(); else text.call(tip, e); }; }
+    if (tip) { const text = tip.onclick; tip.onclick = (e) => { if (pad.shut()) open(); else text.call(tip, e); }; }
     if (at < OPEN_AT_START && !twins.has(item)) open();
     return pad;
   }
@@ -179,6 +185,7 @@
   // The first help after a mistake is the beats. False: there are none here, so the text hint comes.
   function help() {
     if (!now) return false;
+    now.box.querySelector('.bs-say').innerHTML = `<b class="bs-not">עוֹד לֹא.</b> ${now.spec.say}`;
     now.open();
     now.later();
     return true;
@@ -196,7 +203,7 @@
     clearTimeout(pad.timer);
     pad.box.classList.remove('wait');
     if (!pad.spec.equation || (!pad.used && pad.spec.equation.replace(/\s/g, '') === String(pad.item.prompt).replace('?', pad.item.answer).replace(/\s/g, ''))) return pad.used ? HOLD_AFTER_BEATS : 1;
-    pad.box.hidden = false;
+    pad.box.classList.remove('shut');
     pad.box.querySelector('.bs-say').innerHTML = `<b class="bs-eq" dir="ltr">${pad.spec.equation}</b>`;
     return HOLD_AFTER_BEATS;
   }
