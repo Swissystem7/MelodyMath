@@ -17,7 +17,7 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 // nearest earlier grade (rule 4). An activity of a weak or unsupported
 // mechanism keeps its tag as musicStory and takes a way (rules 1-3).
 const primaryOf = (grade, std) => banks.primaryWays(banks.waysCarried(grade, std));
-const cubeItem = (it) => /תיבה|קובי/.test(it.prompt);
+const cubeItem = (it) => /תיבה|תיבות|קובי/.test(it.prompt);
 const wayOf = (file, it) => {
   const listed = banks.waysCarried(it.grade, it.standard);
   // Grade ד׳ only: a cube item is solved with the volume way, not the kg one.

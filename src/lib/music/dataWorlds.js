@@ -121,7 +121,7 @@
     } else if ((m = /^מציגים (\d+) בעד ו־(\d+) נגד בדיאגרמת עוגה של (\d+) חלקים שווים\. כמה חלקים יהיו «בעד»\?$/.exec(p))) {
       const a = +m[1], b = +m[2], parts = +m[3], unit = (a + b) / parts;
       if (Number.isInteger(unit) && a % unit === 0) s = { kind: 'pie', parts: parts, yes: a / unit, value: a / unit, world: WORLDS.hora };
-    } else if ((m = /^בפיקטוגרם כל סמל הוא (\d+) תלמידים\. כמה סמלים יציגו (\d+) תלמידים\?$/.exec(p)) || (m = /^בדיאגרמת עמודות כל משבצת בציר הוא (\d+) תלמידים\. כמה משבצות גובה תהיה לעמודה של (\d+) תלמידים\?$/.exec(p))) {
+    } else if ((m = /^בפיקטוגרם כל סמל הוא (\d+) תלמידים\. כמה סמלים יציגו (\d+) תלמידים\?$/.exec(p)) || (m = /^בדיאגרמת עמודות כל משבצת בציר (?:הוא|היא) (\d+) תלמידים\. כמה משבצות גובה תהיה לעמודה של (\d+) תלמידים\?$/.exec(p))) {
       const per = +m[1], total = +m[2];
       if (total % per === 0 && per <= 10) s = { kind: 'symbols', per: per, count: total / per, value: total / per, world: WORLDS.dabke };
     } else if ((m = /^בסקר (\d+)% בחרו בכחול\. כמה מעלות תהיה הגזרה של כחול בדיאגרמת עוגה\?$/.exec(p))) {

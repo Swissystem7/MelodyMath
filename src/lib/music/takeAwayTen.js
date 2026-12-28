@@ -69,6 +69,9 @@
         return u && String(u.added) === String(item.answer).trim() ? u : null;
       }
     }
+    // «היו 8 פְעָמוֹת, 2 שתקו»: the beats that went silent are the ones taken away
+    const hushed = item.skill === 'subtraction' && /^היו (\d+) \S+, (\d+) שתק(?:ו|ה)\. כמה נשמעו\?$/.exec(prompt);
+    if (hushed) return takeAwayCircles(+hushed[1], +hushed[2]);
     if (item.music === 'takeAwayBeats' && nums.length >= 2) return takeAwayCircles(nums[0], nums[1]);
     if ((item.music === 'tenExchange' || tenWidget(item)) && nums.length === 1) {
       const x = tenExchange(nums[0]);
