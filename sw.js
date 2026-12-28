@@ -32,6 +32,7 @@ const ASSETS = [
   './src/lib/teacherStore.js',
   './src/lib/qrSync.js',
   './src/lib/curriculum/grade6.js',
+  './src/lib/curriculum/programYear.js',
   './src/lib/curriculum/grade1.js',
   './src/lib/curriculum/grade4.js',
   './src/lib/curriculum/grade5.js',
