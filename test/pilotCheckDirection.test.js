@@ -10,13 +10,14 @@ const app = fs.readFileSync(path.join(__dirname, '..', 'pilot', 'js', 'app.js'),
 const code = app.slice(app.indexOf('  const EXERCISE = '), app.indexOf('\n', app.indexOf('function checkHtml(')));
 const checkHtml = new Function('esc', `${code}; return checkHtml;`)((s) => s);
 
+const OPEN = '<span class="ltr">';
 test('every exercise in a unit check is wrapped as left to right, and no word is', () => {
   let seen = 0;
   for (const q of Object.values(CHECKS).flatMap((c) => [...c.pre, ...c.post]).map((i) => i.q)) {
-    const html = checkHtml(q), runs = [...html.matchAll(/<span class="ltr">([^<]*)<\/span>/g)].map((m) => m[1]);
-    assert.equal(html.replace(/<[^>]*>/g, ''), q, 'the words stay as they were');
+    const html = checkHtml(q), runs = html.split(OPEN).slice(1).map((part) => part.split('</span>')[0]);
+    assert.equal(html.split(OPEN).join('').split('</span>').join(''), q, 'the words stay as they were');
     runs.forEach((r) => assert.doesNotMatch(r, /[\u0590-\u05ff]/, q));
-    assert.doesNotMatch(html.replace(/<span.*?<\/span>/g, ''), /\d\s*[−×=]\s*[\d?]/, q);
+    assert.doesNotMatch(html.split(OPEN).map((part, i) => (i ? part.split('</span>')[1] : part)).join(''), /\d\s*[−×=]\s*[\d?]/, q);
     seen += runs.length;
   }
   assert.ok(seen > 40);

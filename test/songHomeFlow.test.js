@@ -452,3 +452,31 @@ test('grade א׳: beats open the round, fade, come back after a mistake, and a t
   pass(5000);
   assert.ok(env.root.querySelectorAll('.bs-c.counted').length > 0);
 });
+
+test('grade א׳: as many beats sound as are played, a shape is walked around, and quiet mode only shows them', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const env = page({ grade: 'א' }), pads = require('../src/components/BeatStepsPad.js'), played = [];
+  globalThis.playVoice = (_, voice, hz) => played.push([voice, hz]);
+  t.after(() => { delete globalThis.playVoice; delete globalThis.__mmAudioMuted; });
+  const show = (prompt) => {
+    const card = env.doc.createElement('div');
+    card.innerHTML = '<p class="q"></p><div class="ans"></div>';
+    const pad = pads.mount(card, globalThis.itemsForGrade('א').find((it) => it.prompt === prompt), { at: 0, round: [] });
+    for (let i = 0; i < 8000; i += 50) t.mock.timers.tick(50);
+    return { card, pad };
+  };
+  show('2 + 3 = ?');
+  assert.equal(played.length, 2);
+  played.length = 0;
+  const { card } = show('למחומש יש כמה צלעות?');
+  assert.equal(card.querySelectorAll('line').length, 5);
+  assert.equal(played.length, 0);
+  for (let i = 0; i < 5; i++) card.querySelector('.bs-drum').click();
+  assert.equal(played.length, 5);
+  played.length = 0;
+  globalThis.__mmAudioMuted = true;
+  const still = show('2 + 3 = ?');
+  still.card.querySelector('.bs-drum').click();
+  assert.equal(still.card.querySelectorAll('.done').length, 1);
+  assert.equal(played.length, 0);
+});

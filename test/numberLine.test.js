@@ -372,3 +372,14 @@ test('set(null) or set(NaN) clears the selection on a bound line', () => {
   api.set(NaN);
   assert.equal(api.value(), null);
 });
+
+test('a sliding line opens at the starting number and stays where the child left it', () => {
+  const root = fakeRoot('replace'), view = { clientWidth: 300, scrollWidth: 840, scrollLeft: 0 };
+  root.querySelector = (sel) => (sel === '.nline-view' ? view : null);
+  const bound = line.bindNumberLine(root, { min: 0, max: 20, start: 10 });
+  assert.match(root.html, /nline-wide/);
+  view.scrollLeft = 333;
+  bound.set(12);
+  assert.equal(view.scrollLeft, 333);
+  assert.doesNotMatch(line.renderNumberLineHtml({ min: 0, max: 100 }, 5), /nline-wide/);
+});
