@@ -363,6 +363,7 @@
         if (!quiet()) speakHebrew(it.prompt);
       }
       $('#chk').disabled = true;
+      win.MM_BEAT_STEPS?.mount($('#card'), it, { round: R.q, at: R.i });
       $('#card').querySelectorAll('.rowi svg').forEach((e, i) => { later(() => { e.classList.add('hit'); beat(); }, 450 + i * 330); });
     }
     function hint() { $('#hint').textContent = R.q[R.i].hint; }
@@ -394,7 +395,7 @@
     }
     function check() {
       if (!R?.val || R.lock) return;
-      const it = R.q[R.i], card = $('#card'), right = isCorrect(R.val, it.answer), slow = prefs().wait ? 2 : 1;
+      const it = R.q[R.i], card = $('#card'), right = isCorrect(R.val, it.answer), slow = (prefs().wait ? 2 : 1) * (win.MM_BEAT_STEPS?.answered(right) ?? 1);
       if (R.miss === 0) { R.first = R.val; record(it, R.val, right); }
       if (right) {
         const n = Number(R.val.slice(-1));
@@ -418,7 +419,7 @@
         R.val = '';
         $('#out').textContent = '';
         $('#chk').disabled = true;
-        hint();
+        if (!win.MM_BEAT_STEPS?.help()) hint();
         return;
       }
       R.lock = true;

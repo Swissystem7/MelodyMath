@@ -78,6 +78,10 @@ class El {
   click() { this.clicked = (this.clicked || 0) + 1; if (this.onclick) this.onclick(); }
   focus() { El.focused = this; }
   scrollIntoView() { this.scrolled++; }
+  appendChild(el) { el.parent = this; this.childNodes.push(el); return el; }
+  remove() { this.parent.childNodes = this.parent.childNodes.filter((n) => n !== this); }
+  getRootNode() { return this.parent ? this.parent.getRootNode() : this; }
+  get ownerDocument() { return { createElement: (t) => new El(t) }; }
 }
 
 const PARTS = ['rmStart', 'lessonsGrid', 'plCard', 'beatGate', 'start', 'setlistGoal', 'classGate', 'whoBar', 'qrShareBtn', 'metroBar', 'btn-toggle-mute', 'btn-toggle-font', 'playground', 'musicGames'];
@@ -394,4 +398,56 @@ test('the boot script opens the song home, and gives the practice page back if i
   assert.deepEqual(run('', { mounted: false }), [true, false]);
   assert.deepEqual(run('', undefined), [true, false]);
   assert.deepEqual(run('#tab-lessons', undefined), [false, false]);
+});
+
+test('grade א׳: beats open the round, fade, come back after a mistake, and a twin follows without them', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const pass = (ms) => { for (let i = 0; i < ms; i += 50) t.mock.timers.tick(50); }; // beat after beat
+  const env = page({ grade: 'א' });
+  globalThis.MM_SONG_HOME = require('../src/components/SongHome.js');
+  globalThis.MM_BEAT_STEPS = env.win.MM_BEAT_STEPS = require('../src/components/BeatStepsPad.js');
+  t.after(() => { delete globalThis.MM_BEAT_STEPS; delete globalThis.MM_SONG_HOME; });
+  const { plan } = require('../src/lib/music/beatSteps.js');
+  env.$('.niche[data-s="addition"]').click();
+  const pad = () => env.$('.bs'), drum = () => env.$('.bs-drum');
+  const solve = () => { const it = env.current(); type(env, it.answer); env.$('#chk').click(); pass(4000); return it; };
+
+  // 1: open from the start. The known part sounds, then each tap adds one beat, and the sum appears at the end.
+  const first = env.current(), spec = plan(first), taps = spec.rows.flatMap((r) => r.cells).filter((c) => c.does).length;
+  assert.equal(pad().hidden, false);
+  pass(9000);
+  assert.ok(pad().classList.contains('wait'));
+  for (let i = 0; i < taps; i++) drum().click();
+  assert.equal(env.root.querySelectorAll('.bs-c.done').length + env.root.querySelectorAll('.bs-c.off').length, taps);
+  assert.ok(pad().classList.contains('full'));
+  type(env, first.answer);
+  env.$('#chk').click();
+  assert.match(env.$('.bs-say').textContent, new RegExp(`${first.answer}`));
+  pass(4000);
+  solve();
+
+  // 3: closed. A mistake opens the beats, and the text hint is kept for the second press on «רמז».
+  const third = env.current();
+  assert.equal(pad().hidden, true);
+  type(env, third.answer === 98 ? 99 : 98);
+  env.$('#chk').click();
+  assert.equal(pad().hidden, false);
+  assert.notEqual(env.$('#hint').textContent, third.hint);
+  env.$('.tip').click();
+  assert.equal(env.$('#hint').textContent, third.hint);
+  type(env, third.answer);
+  env.$('#chk').click();
+  pass(4000);
+  solve();
+
+  // 5: the twin, with other numbers and without beats.
+  const alone = env.current();
+  assert.equal(pad().hidden, true);
+  assert.equal(plan(alone).kind, plan(third).kind);
+  assert.notEqual(alone.prompt, third.prompt);
+
+  // Twice wrong: the way is counted on the beats before the round goes on.
+  for (let i = 0; i < 2; i++) { type(env, alone.answer === 98 ? 99 : 98); env.$('#chk').click(); }
+  pass(5000);
+  assert.ok(env.root.querySelectorAll('.bs-c.counted').length > 0);
 });
