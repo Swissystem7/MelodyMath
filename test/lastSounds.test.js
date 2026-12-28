@@ -85,3 +85,15 @@ test('index.html loads it before pictureBeats, and sw.js caches it', () => {
   assert.ok(html.indexOf('music/lastSounds.js') > 0 && html.indexOf('music/lastSounds.js') < html.indexOf('music/pictureBeats.js'));
   assert.match(read('sw.js'), /\.\/src\/lib\/music\/lastSounds\.js/);
 });
+
+test('in the browser, as plain scripts, pictureBeats finds the modules it borrows from', () => {
+  const vm = require('node:vm');
+  const root = vm.createContext({ console });
+  const run = (f) => vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src/lib/music', f + '.js'), 'utf8'), root, { filename: path.join(__dirname, '..', 'src/lib/music', f + '.js') });
+  // none of the others loaded yet: an exercise that borrows is silent, not broken
+  run('pictureBeats');
+  assert.equal(root.MM_PICTURE_BEATS.specForItem(by('ב-addition-277')), null);
+  ['jumpLine', 'lastSounds'].forEach(run);
+  assert.equal(root.MM_PICTURE_BEATS.specForItem(by('ב-addition-277')).via, 'MM_JUMP_LINE');
+  assert.equal(root.MM_PICTURE_BEATS.specForItem(by('ד-measurement-429')).kind, 'last');
+});
