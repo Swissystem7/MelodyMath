@@ -58,3 +58,11 @@ test('program.html shows the line and sw.js caches the file', () => {
   assert.match(read('program.html'), /MM_PROGRAM_YEAR\.lineFor/);
   assert.match(read('sw.js'), /curriculum\/programYear\.js/);
 });
+
+test('in the browser, as a plain script, it gives the same statuses', () => {
+  const vm = require('node:vm');
+  const file = path.join(__dirname, '..', 'src/lib/curriculum/programYear.js');
+  const root = vm.createContext({});
+  vm.runInContext(fs.readFileSync(file, 'utf8'), root, { filename: file });
+  all.forEach((it) => assert.equal(root.MM_PROGRAM_YEAR.yearOf(it).status, Y.yearOf(it).status, it.id));
+});
