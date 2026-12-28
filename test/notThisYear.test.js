@@ -22,6 +22,9 @@ test('61 exercises, each a real one, and none is gone from the bank', () => {
   assert.equal(N.whyOf('ו-place_value-1073'), 'newOnly');
   assert.equal(N.whyOf('א-counting-0'), null);
   assert.equal(N.isHidden(null), false);
+  // ids are positions: these questions show that the list still points at the right ones
+  const ask = { 'א-word_problems-1355': /כמה לתום/, 'ב-measurement-740': /50 אגורות/, 'ד-data-945': /דיאגרמת העוגה/, 'ה-data-1331': /שכיחים/, 'ו-place_value-1375': /הרומית/ };
+  Object.keys(ask).forEach((id) => assert.match(all.find((it) => it.id === id).prompt, ask[id]));
 });
 
 test('no list that practice draws from brings them up', () => {
@@ -80,4 +83,15 @@ test('index.html loads the list before the bank and draws practice without them;
   assert.match(html, /pack==='grade'\) pool=practiceForGrade\(selectedGrade\)/);
   assert.match(html, /itemsForTopic\(id,extra\.concat\(itemsForGrade\(row\.grade\)\)\)/, 'a topic opened on purpose shows all of it');
   assert.match(read('sw.js'), /curriculum\/notThisYear\.js/);
+});
+
+test('in the browser, as plain scripts, the bank finds the list', () => {
+  const vm = require('node:vm');
+  const root = vm.createContext({ console });
+  const run = (f) => vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), root, { filename: path.join(__dirname, '..', f) });
+  ['notThisYear', 'grade6', 'grade1', 'grade4', 'grade5', 'grade3', 'grade2'].forEach((f) => run('src/lib/curriculum/' + f + '.js'));
+  run('src/lib/exercises/explorerBank.js');
+  run('src/lib/banks.js');
+  assert.equal(root.MM_NOT_THIS_YEAR.ids().length, 61);
+  assert.equal(root.itemsForGrade('ו').length - root.practiceForGrade('ו').length, 21);
 });
