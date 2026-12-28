@@ -1,0 +1,83 @@
+// Exercises a class does not learn this year stay in the bank and out of daily
+// practice (src/lib/curriculum/notThisYear.js).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const N = require('../src/lib/curriculum/notThisYear');
+const B = require('../src/lib/banks');
+const W = require('../src/lib/worksheets');
+const FJ = require('../src/components/FamilyJam');
+const PL = require('../src/components/PlayLoopScreen');
+
+const all = B.allItems();
+const hidden = (list) => list.filter((it) => N.isHidden(it)).map((it) => it.id);
+
+test('61 exercises, each a real one, and none is gone from the bank', () => {
+  assert.equal(N.ids().length, 61);
+  assert.equal(new Set(N.ids()).size, 61);
+  N.ids().forEach((id) => assert.ok(all.some((it) => it.id === id), id));
+  assert.equal(all.length, 1379);
+  assert.equal(hidden(B.GRADES.flatMap((g) => B.itemsForGrade(g))).length, 61);
+  assert.equal(N.whyOf('ו-place_value-1073'), 'newOnly');
+  assert.equal(N.whyOf('א-counting-0'), null);
+  assert.equal(N.isHidden(null), false);
+});
+
+test('no list that practice draws from brings them up', () => {
+  B.GRADES.forEach((g) => {
+    const lists = {
+      grade: B.practiceForGrade(g), class: B.classItems(g), diagnostic: B.diagnosticItems(g),
+      practice: B.practiceItems(null, g), data: B.dataAndTimeItems(g), gaps: B.gapItems(g), targeted: B.gapTargetedItems({ grade: g }),
+      game: PL.itemsFor ? PL.itemsFor(g) : [],
+    };
+    B.skillsForGrade(g).forEach((s) => { lists['rows ' + s] = B.rowsOf(s, g); [1, 2, 3].forEach((l) => { lists[s + l] = B.itemsAtLevel(s, l, g); }); });
+    Object.keys(lists).forEach((k) => assert.deepEqual(hidden(lists[k]), [], g + ' ' + k));
+    assert.equal(B.practiceForGrade(g).length, B.itemsForGrade(g).length - N.ids().filter((id) => id[0] === g).length);
+  });
+  assert.deepEqual(hidden(B.practiceItems()), []);
+  assert.deepEqual(hidden(B.regroupItems()), []);
+});
+
+test('a past mistake on a hidden exercise does not bring it back', () => {
+  const it = all.find((x) => x.id === 'ו-data-1190');
+  assert.deepEqual(hidden(B.gapTargetedItems({ grade: 'ו', errors: [{ id: it.id, prompt: it.prompt, skill: 'data', count: 3 }] })), []);
+});
+
+test('worksheets and the family game leave them out', () => {
+  const prompts = new Set(all.filter((it) => N.isHidden(it)).map((it) => it.prompt));
+  B.GRADES.forEach((g) => ['grade', 'practice', 'diag'].forEach((pack) => [1, 2, 3].forEach((seed) => {
+    const text = JSON.stringify(W.buildWorksheet({ pack, grade: g, count: 40, seed }));
+    prompts.forEach((p) => assert.ok(!text.includes(JSON.stringify(p).slice(1, -1)), g + ' ' + pack + ' ' + p));
+  })));
+  ['geometry', 'data', null].forEach((t) => assert.deepEqual(hidden(FJ.pickFamilyJamItems(t, 200, B)), []));
+});
+
+test('every skill of every grade still has practice at each level it had', () => {
+  B.GRADES.forEach((g) => B.skillsForGrade(g).forEach((s) => [1, 2, 3].forEach((l) => {
+    if (B.rowsOf(s, g, true).some((it) => it.level === l)) assert.ok(B.itemsAtLevel(s, l, g).length >= 2, g + ' ' + s + ' ' + l);
+  })));
+});
+
+test('coverage still counts the whole bank', () => {
+  assert.equal(B.coverageByGrade()['ו'].geometry.total, 37);
+  assert.equal(B.rowsOf('geometry', 'ו').length, 27);
+});
+
+test('when the programme-year marking is here, both say the same', () => {
+  let Y = null;
+  try { Y = require('../src/lib/curriculum/programYear'); } catch (e) { return; }
+  const want = all.filter((it) => ['later', 'newOnly', 'other'].includes(Y.yearOf(it).status)).map((it) => it.id).sort();
+  assert.deepEqual(N.ids().slice().sort(), want);
+  all.filter((it) => N.whyOf(it.id)).forEach((it) => assert.equal(N.whyOf(it.id), Y.yearOf(it).status, it.id));
+});
+
+test('index.html loads the list before the bank and draws practice without them; sw.js caches it', () => {
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  const html = read('index.html');
+  assert.ok(html.indexOf('curriculum/notThisYear.js') > 0 && html.indexOf('curriculum/notThisYear.js') < html.indexOf('src/lib/banks.js"'));
+  assert.match(html, /base=practiceForGrade\(selectedGrade\)/);
+  assert.match(html, /pack==='grade'\) pool=practiceForGrade\(selectedGrade\)/);
+  assert.match(html, /itemsForTopic\(id,extra\.concat\(itemsForGrade\(row\.grade\)\)\)/, 'a topic opened on purpose shows all of it');
+  assert.match(read('sw.js'), /curriculum\/notThisYear\.js/);
+});

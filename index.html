@@ -1048,6 +1048,7 @@ body.text-large, body.text-large button, body.text-large input, body.text-large 
 <script src="src/lib/teacherStore.js"></script>
 <script src="src/lib/qrSync.js"></script>
 <script src="src/lib/curriculum/grade6.js"></script>
+<script src="src/lib/curriculum/notThisYear.js"></script>
 <script src="src/lib/curriculum/grade1.js"></script>
 <script src="src/lib/curriculum/grade4.js"></script>
 <script src="src/lib/curriculum/grade5.js"></script>
@@ -1741,7 +1742,7 @@ $('rmPlanCheck').onclick=rpCheck;$('rmPlanAnswer').onkeydown=e=>{if(e.key==='Ent
 let mixtapeSession=null,mixtapeBusy=false;
 function mixtapeMasteredIds(){try{const t=window.mmMasteryTracker;return t&&typeof t.getAllReports==='function'?t.getAllReports().filter(r=>r&&r.mastered).map(r=>r.topicId).filter(Boolean):[]}catch(e){return[]}}
 function mixtapePrimary(item){if(!item||!item.music)return false;try{if(typeof waysCarried==='function'&&typeof primaryWays==='function'&&typeof mechanismOf==='function'&&typeof MUSIC_DOSAGE!=='undefined'){return primaryWays(waysCarried(item.grade,item.standard)).map(w=>Array.isArray(w)?w[0]:w).indexOf(item.music)>=0&&MUSIC_DOSAGE.primary.indexOf(mechanismOf(item.music))>=0}}catch(e){}return true}
-function mixtapePool(){if(typeof itemsForGrade!=='function'||typeof itemsForTopic!=='function'||typeof rowsForGrade!=='function')return[];const base=itemsForGrade(selectedGrade),out=[];rowsForGrade(selectedGrade).forEach(row=>{itemsForTopic(row.topicId,base).forEach(it=>{out.push(Object.assign({},it,{topicId:row.topicId}))})});return out}
+function mixtapePool(){if(typeof itemsForGrade!=='function'||typeof itemsForTopic!=='function'||typeof rowsForGrade!=='function')return[];const base=practiceForGrade(selectedGrade),out=[];rowsForGrade(selectedGrade).forEach(row=>{itemsForTopic(row.topicId,base).forEach(it=>{out.push(Object.assign({},it,{topicId:row.topicId}))})});return out}
 function refreshMixtapeGate(){if(typeof MM_MIXTAPE==='undefined'||!$('mixtapeStart'))return;const open=MM_MIXTAPE.canUnlock(mixtapeMasteredIds());$('mixtapeStart').disabled=!open;show('mixtapeLock',!open)}
 function renderMixtape(){const s=mixtapeSession,it=s&&s.current;if(!it)return;const intro=MM_MIXTAPE.sessionIntro(s),row=typeof topicById==='function'?topicById(intro.topicId):null;$('mixtapeTag').textContent=(row?row.topic:intro.topicId||'')+(intro.wayTag?' · '+intro.wayTag:'');$('mixtapeCounter').textContent=`תרגיל ${s.index+1} מתוך ${s.items.length}`;setMath($('mixtapePrompt'),it.prompt);$('mixtapeAnswer').value='';$('mixtapeAnswer').disabled=false;$('mixtapeCheck').disabled=false;show('mixtapeFeedback',false);if(!prefsNow().quiet&&typeof maybeHear==='function')maybeHear(it);setTimeout(()=>$('mixtapeAnswer').focus(),0)}
 function startMixtape(){if(mixtapeBusy||typeof MM_MIXTAPE==='undefined')return;const quiet=!!prefsNow().quiet,mix=MM_MIXTAPE.buildMixtape({items:mixtapePool(),masteredTopicIds:mixtapeMasteredIds(),grade:selectedGrade,seed:Date.now()&0x7fffffff,silent:quiet,primaryWaysFor:mixtapePrimary});if(!mix.ok){$('mixtapeLock').textContent=mix.reason==='locked'?'המיקסטייפ נפתח אחרי ששולטים בשני נושאים':'אין עדיין מספיק תרגילים במיקסטייפ';show('mixtapeLock',true);return}mixtapeSession=MM_MIXTAPE.createSession(mix);mixtapeBusy=true;show('mixtapeCard',false);show('mixtapePlay',true);renderMixtape()}
@@ -2306,7 +2307,7 @@ if($('certPrint'))$('certPrint').onclick=function(){
 function beatPool(){
   const pack=$('beatPack')?$('beatPack').value:'class';
   let pool;
-  if(pack==='grade') pool=itemsForGrade(selectedGrade);
+  if(pack==='grade') pool=practiceForGrade(selectedGrade);
   else if(pack==='multiplication' || pack==='division' || pack==='basic_fractions') pool=rowsOf(pack);
   else if(pack==='regroup') pool=regroupItems();
   else pool=classItems();

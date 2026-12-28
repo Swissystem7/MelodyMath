@@ -295,7 +295,7 @@
 
     // ---------- home ----------
     function paintHome() {
-      const items = itemsForGrade(selectedGrade);
+      const items = practiceForGrade(selectedGrade);
       const skills = skillsOf(items);
       $('#grades').innerHTML = GRADE_LETTERS.map((g) => `<button type="button" aria-pressed="${g === selectedGrade}" aria-label="כיתה ${g}׳">${g}</button>`).join('');
       $('#grades').querySelectorAll('button').forEach((b, i) => {
