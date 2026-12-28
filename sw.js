@@ -134,6 +134,7 @@ const ASSETS = [
   './src/lib/music/tensPercent.js',
   './src/lib/music/fractionTime.js',
   './src/lib/music/shofarCalls.js',
+  './src/lib/music/pictureBeats.js',
   './src/lib/music/takeAwayTen.js',
   './src/lib/music/dragPlace.js',
   './src/lib/music/beatCounter.js',
