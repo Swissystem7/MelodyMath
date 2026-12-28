@@ -167,3 +167,10 @@
 .fh-grade[aria-pressed="true"]{background:#FFC93C}
 .fh-clock,.fh-best,.fh-result{font-weight:800;color:#1B1446;margin:6px 0}
 .fh-tile:focus-visible,.fh-grade:focus-visible{outline:3px solid #5EC8FF;outline-offset:2px}
+
+/* ListenMode: a dark screen with two big buttons and nothing to read */
+.lm-run{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;padding:24px;box-sizing:border-box;background:#1B1446}
+.lm-run[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+.lm-run>button.lm-btn{width:100%;max-width:480px;min-height:min(180px,34vh);border:3px solid #FFFFFF;border-radius:28px;background:#1B1446;color:#FFFFFF;box-shadow:none;font-size:2rem;font-weight:900;cursor:pointer}
+.lm-run>button.lm-end{min-height:min(120px,24vh);border-color:#B9A5FF;color:#B9A5FF}
+.lm-run>button.lm-btn:focus-visible{outline:4px solid #FFC93C;outline-offset:4px}
