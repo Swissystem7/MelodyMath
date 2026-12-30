@@ -104,3 +104,9 @@ test('the offline cache lists mathBidi.js', () => {
 test('index.html names its icon so Chrome does not log a favicon.ico 404', () => {
   assert.match(indexHtml, /<link rel="icon" href="icons\/icon\.svg"/);
 });
+
+test('a mixed number keeps its own fraction: «1 ו־3/4 + 1/2» is read right to left, piece by piece', () => {
+  assert.equal(mathHtml('1 ו־3/4 + 1/2 = ?'), '1 ו־' + LTR + '3/4</span> + ' + LTR + '1/2</span> = ?');
+  assert.equal(mathHtml('3 ו־3/4 : 3 = ?'), '3 ו־' + LTR + '3/4</span> : ' + LTR + '3</span> = ?');
+  assert.equal(mathHtml('ועוד 3/4 + 1/2'), 'ועוד ' + LTR + '3/4 + 1/2</span>');
+});

@@ -56,8 +56,12 @@
     let last = 0;
     s.replace(MATH_RUN, function (run, at) {
       const span = mathRunSpan(s, run, at);
+      const ltr = function (t) { return '<span class="math-ltr" dir="ltr">' + escapeHtml(t) + '</span>'; };
+      // «1 ו־3/4 + 1/2»: the mixed number is read with the Hebrew around it, right to
+      // left. As one left-to-right run the 1 would land beside the wrong fraction.
+      const mixed = /\d ו־$/.test(s.slice(0, at)) || (/\d$/.test(run) && /^ ו־\d/.test(s.slice(at + run.length)));
       out += escapeHtml(s.slice(last, at))
-        + '<span class="math-ltr" dir="ltr">' + escapeHtml(span) + '</span>';
+        + (mixed ? span.split(/(\d+(?:[.,/]\d+)*)/).map(function (t, i) { return i % 2 ? ltr(t) : escapeHtml(t); }).join('') : ltr(span));
       last = at + span.length;
       return run;
     });
