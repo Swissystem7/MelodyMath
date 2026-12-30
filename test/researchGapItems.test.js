@@ -12,13 +12,13 @@ test('seventeen gap items, each in its grade and standard, appended after everyt
   assert.equal(gap.length, 17);
   const ids = gap.map((it) => +it.id.split('-').pop());
   const laterVolume = (it) => it.grade === 'ד' && it.standard === banks.ST.MASS_VOL && /סמ״ק|חסרים ל־750|ליטר ו־250|3,000 מ״ל/.test(it.prompt);
-  const laterLoops = (it) => it.grade === 'ב' && it.skill === 'patterns';
+  const laterLoops = (it) => it.skill === 'patterns'; // the loops sets (#1195, grades ב׳ and א׳)
   const others = banks.allItems().filter((it) => !it.research && !laterVolume(it) && !laterLoops(it)).map((it) => +it.id.split('-').pop());
   const vol = banks.allItems().filter(laterVolume).map((it) => +it.id.split('-').pop());
   const loops = banks.allItems().filter(laterLoops).map((it) => +it.id.split('-').pop());
   assert.ok(Math.min(...ids) > Math.max(...others), 'the gap items stayed after everything that was already in the bank');
   assert.ok(vol.length && Math.min(...vol) > Math.max(...ids), 'grade-ד׳ volume was appended after the gap items');
-  assert.ok(loops.length && Math.min(...loops) > Math.max(...vol), 'the grade-2 loops set (#1195) was appended after everything, the gap items included');
+  assert.ok(loops.length && Math.min(...loops) > Math.max(...vol), 'the loops sets (#1195) were appended after everything, the gap items included');
   assert.deepEqual([...new Set(gap.map((it) => it.grade))].sort(), ['א', 'ב', 'ג', 'ד', 'ה', 'ו']);
   gap.forEach((it) => assert.ok(it.hint && it.standard, it.prompt));
 });

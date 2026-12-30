@@ -67,7 +67,7 @@
     patterns: 'patterns', 'לופים ודגמים חוזרים': 'patterns',
   };
   const FRAG = {
-    'א': { counting: 'ספירה עד 100', addition: 'בתחום 10', subtraction: 'בתחום 10', number_line: 'ישר המספרים', words: 'מצבי חיבור', geo: 'מצולעים', measure: 'מדידת אורך', data: 'דיאגרמת' },
+    'א': { counting: 'ספירה עד 100', addition: 'בתחום 10', subtraction: 'בתחום 10', number_line: 'ישר המספרים', words: 'מצבי חיבור', geo: 'מצולעים', measure: 'מדידת אורך', data: 'דיאגרמת', patterns: 'סדרות דגמים' },
     'ב': { place: '1,000', addition: 'דו־ספרתי', subtraction: 'דו־ספרתי', multiplication: 'כפולות 2', division: 'חילוק לחלקים', geo: 'מצולעים', measure: 'ס״מ', data: 'טבלה', words: 'דו־ספרתי', patterns: 'דגמים ולופים' },
     'ג': { addition: 'עד רבבה', subtraction: 'עד רבבה', multiplication: 'לוח כפל', division: 'שארית', place: '10,000', words: 'השוואה כפליות', geo: 'זווית', measure: 'שטח מלבן', data: 'איסוף, ארגון' },
     // ד׳–ו׳ diagnose geometry, measurement and data too (banks.GRADE_SKILLS).
