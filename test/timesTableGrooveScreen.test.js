@@ -113,3 +113,70 @@ test('index.html mounts the groove card in the music-games panel, scripts in ord
   assert.ok(at('src/lib/instruments.js') < at('src/components/TimesTableGroove.js'));
   assert.ok(sw.includes("'./src/components/TimesTableGroove.js'"));
 });
+
+// ---------- From groove to memory (src/lib/music/fadeLadder.js) ----------
+const LADDER = require('../src/lib/music/fadeLadder.js');
+const withStage = (key, stage) => ({ [key]: { stage, okAtStage: 0, recent: [], inARow: 0 } });
+
+test('a fact moves from the whole groove to the steps from an anchor, and then to nothing', () => {
+  let s = TTG.createState({ factor: 7 });
+  assert.equal(s.stage, 1);
+  let first = s.q.k;
+  let seen = 0;
+  for (let i = 0; i < 40 && seen < 2; i++) {
+    if (s.q.k === first && !s.q.division) seen += 1;
+    s = TTG.answer(s, s.q.answer);
+    if (seen === 2) assert.match(s.message, /עולים שלב/);
+    else s = TTG.next(s);
+  }
+  assert.equal(LADDER.stageOf(s.ladder, '7x' + first), 2);
+
+  const two = TTG.createState({ factor: 8, ladder: withStage('8x7', 2) });
+  assert.equal(two.q.k, 7);
+  assert.equal(two.stage, 2);
+  const html2 = TTG.renderHtml(two);
+  assert.match(html2, /מתחילים מ-40 ומוסיפים 8 בכל צעד/);
+  assert.deepEqual([...html2.matchAll(/data-beat="(\d+)"/g)].map((m) => Number(m[1])), [40, 48, 56]);
+  const notes = TTG.anchorNotes(two.q, 'drumHigh', false);
+  assert.equal(notes.filter((n) => n.accent).length, 2, 'the anchor and one step, then it stops before the answer');
+  assert.equal(TTG.anchorNotes(two.q, 'drumHigh', true).filter((n) => n.accent).length, 3);
+
+  const three = TTG.renderHtml(TTG.createState({ factor: 8, ladder: withStage('8x7', 3) }));
+  assert.doesNotMatch(three, /data-beat|data-act="play"/);
+  assert.match(three, /הפעם בלי מוזיקה/);
+});
+
+test('a wrong answer brings the help back for the same question, and only the first try counts', () => {
+  let s = TTG.createState({ factor: 8, ladder: withStage('8x7', 3) });
+  s = TTG.answer(s, 1);
+  assert.equal(s.status, 'retry');
+  assert.match(s.message, /^עוד לא\./);
+  assert.equal(s.stage, 2);
+  assert.equal(LADDER.stageOf(s.ladder, '8x7'), 2);
+  s = TTG.answer(s, 1);
+  assert.equal(s.stage, 1, 'then the whole groove');
+  assert.equal(LADDER.stageOf(s.ladder, '8x7'), 2, 'the second try moves nothing');
+  s = TTG.answer(s, 56);
+  assert.equal(s.status, 'right');
+  assert.equal(LADDER.stageOf(s.ladder, '8x7'), 2);
+});
+
+test('three right answers with no sound: the fact is remembered, counted, and gives its place to another', () => {
+  let s = TTG.createState({ factor: 8, ladder: { '8x7': { stage: 3, okAtStage: 2, recent: [true, true], inARow: 2 } } });
+  s = TTG.answer(s, 56);
+  assert.match(s.message, /זוכר\/ת את 8 × 7 בלי שיר/);
+  assert.match(TTG.renderHtml(s), /1 מתוך 10 עובדות בטור של 8/);
+  const later = new Set();
+  for (let i = 0; i < 12; i++) { s = TTG.next(s); later.add(s.q.k); }
+  assert.ok(!later.has(7));
+  const all = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((k) => ['8x' + k, { stage: 3, okAtStage: 2, recent: [], inARow: 3 }]));
+  assert.ok(TTG.nextK(all, 8, 0) > 0, 'a finished column still has questions');
+});
+
+test('the chosen tables and the division switch narrow the card', () => {
+  const s = TTG.createState({ limits: { tables: [3, 6], division: false } });
+  assert.equal(s.factor, 3);
+  assert.deepEqual([...TTG.renderHtml(s).matchAll(/data-factor="(\d+)"/g)].map((m) => m[1]), ['3', '6']);
+  let t = s;
+  for (let i = 0; i < 9; i++) { assert.equal(t.q.division, false); t = TTG.next(t); }
+});
