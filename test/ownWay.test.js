@@ -90,6 +90,16 @@ test('the nine order-of-operations questions no longer share one way on 2, 3 and
   assert.match(textOf('2 + 3 × 4 = ?'), /^קודם הכפל/);
 });
 
+test('adding zero gets a whole way, not a counting tail that stops mid-sentence', () => {
+  // The bank has no such question today, so the prompts are written here.
+  ['5 + 0 = ?', '0 + 5 = ?', '0 + 9 = ?'].forEach((prompt) => {
+    const { text } = ownWay({ prompt, answer: String(Math.max(...numbers(prompt).map(Number))) });
+    assert.match(text, /אפס/, prompt);
+    assert.match(text, /[.?]$/, prompt);
+    assert.doesNotMatch(text, /עוד 0/, prompt);
+  });
+});
+
 test('the bank stays as it was: the general example is kept, only the screen puts it second', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const line = html.match(/^function musicWayHtml.*$/m)[0];
