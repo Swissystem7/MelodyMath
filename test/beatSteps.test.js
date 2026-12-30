@@ -106,3 +106,9 @@ test('the question is said the way a person says it', () => {
   assert.equal(spoken('10 = 6 + ☐'), '10 שווה 6 ועוד כמה');
   assert.equal(spoken('9 − 4 = ?'), '9 פחות 4 שווה כמה');
 });
+
+test('one ten told in words, «עשרת אחת», has the same beats as «1 עשרת»', () => {
+  const told = plan({ grade: 'א', prompt: 'בלוח המאה: עשרת אחת ו־8 יחידות — איזה מספר זה?', answer: 18 });
+  assert.ok(told, 'no beats for עשרת אחת');
+  assert.deepEqual(told.rows, plan({ grade: 'א', prompt: 'בלוח המאה: 1 עשרת ו־8 יחידות — איזה מספר זה?', answer: 18 }).rows);
+});

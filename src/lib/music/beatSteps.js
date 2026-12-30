@@ -155,7 +155,7 @@
     if ((m = /^מ־(\d+), כמה חסר לעשר הבאה\?$/.exec(p))) return fill(10, +m[1] % 10, 1);
     if ((m = /^במספר (\d)(\d), כמה מראה הספרה (\d)\?$/.exec(p)) && m[3] === m[1]) return tens(+m[1], 0, 'digit');
     if ((m = /^במספר (\d)(\d) בלוח המאה: כמה (עשרות|נקישות)/.exec(p))) return tens(+m[1], +m[2], m[3] === 'עשרות' ? 'tens' : 'ones');
-    if ((m = /^בלוח המאה: (\d+) עשר(?:ות|ת) ו־(\d+) יחידות/.exec(p))) return tens(+m[1], +m[2]);
+    if ((m = /^בלוח המאה: (?:(\d+) עשר(?:ות|ת)|עשרת אחת) ו־(\d+) יחידות/.exec(p))) return tens(+(m[1] || 1), +m[2]);
     if ((m = /^מה ההפרש בין (\d+) ל־(\d+)\?$/.exec(p))) return compare(Math.max(+m[1], +m[2]), Math.min(+m[1], +m[2]));
     if ((m = /^כמה חסר מ־(\d+) עד (\d+)\?$/.exec(p))) return fill(+m[2], +m[1], 1);
     if (item.skill === 'counting' && /[🥁♪👏•✋]/u.test(p)) return things((p.match(/[🥁♪👏•✋]/gu) || []).length);
