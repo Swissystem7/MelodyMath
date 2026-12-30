@@ -571,6 +571,22 @@ test('the boot script opens the song home, and gives the practice page back if i
 test('grade א׳: beats open the round, fade, come back after a mistake, and a twin follows without them', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const pass = (ms) => { for (let i = 0; i < ms; i += 50) t.mock.timers.tick(50); }; // beat after beat
+  // The round is shuffled (pickRound draws on Math.random), and this
+  // narrative needs one fixed draw: an opener with a beat plan, a third
+  // item whose pad opens on a mistake, and a fifth that twins the third.
+  // The bank's worked example א-addition-1210 ('ראו: 3 תופים ועוד 2
+  // פעמונים הם 5 צלילים') states its sum in the prompt, so it has no
+  // beat plan by design — unseeded, this test failed whenever the
+  // shuffle opened the round with it. Pin the draw; restore after.
+  const realRandom = Math.random;
+  let seedState = 4;
+  Math.random = () => {
+    seedState |= 0; seedState = (seedState + 0x6D2B79F5) | 0;
+    let x = Math.imul(seedState ^ (seedState >>> 15), 1 | seedState);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+  t.after(() => { Math.random = realRandom; });
   const env = page({ grade: 'א' });
   globalThis.MM_SONG_HOME = require('../src/components/SongHome.js');
   globalThis.MM_BEAT_STEPS = env.win.MM_BEAT_STEPS = require('../src/components/BeatStepsPad.js');

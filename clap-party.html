@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MelodyMath · מסיבת המחיאות — כיתה א׳</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#6946e8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MelodyMath">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="חיבור וחיסור עד 20 דרך מקצב: שומעים שתי תיבות של נקישות ומקישים את הסכום בלי לעצור את הטמפו. כיתה א׳.">
+<style>
+  :root{--ink:#1f1e1d;--muted:#6b6a65;--purple:#6946e8;--accent:#d97757;--bg:#faf9f5;--card:#ffffff;--line:#e8e6dc;--ok:#1b6b3a;--okbg:#e5f4ea;--bad:#a3243b;--badbg:#fbe9ec;--font:"Assistant","Heebo","Rubik","Segoe UI",system-ui,sans-serif}
+  @media (prefers-color-scheme: dark){:root{--ink:#faf9f5;--muted:#a8a69f;--bg:#1f1e1d;--card:#2b2a27;--line:#3e3d39;--ok:#7fd79b;--okbg:#1d3325;--bad:#ff9db0;--badbg:#3d1f26}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6}
+  .wrap{max-width:760px;margin:auto;padding:16px 12px 40px}
+  h1{font-size:clamp(1.5rem,5vw,2.2rem);margin:8px 0 2px}
+  .lead{color:var(--muted);margin:0 0 6px}
+  .tag{display:inline-block;background:color-mix(in srgb, var(--purple) 12%, var(--card));color:var(--purple);border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:700}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 14px;margin:14px 0}
+  .hud{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:700;margin:4px 0 2px}
+  .hud .score{color:var(--purple)}
+  .prompt{font-size:1.1rem;font-weight:700;margin:8px 0;min-height:1.7em}
+  .bars{display:grid;gap:10px;margin:10px 0}
+  .bar-row{display:flex;align-items:center;gap:10px}
+  .bar-name{font-weight:800;min-width:4.6em}
+  .dots{display:flex;flex-wrap:wrap;gap:5px;direction:ltr}
+  .dot{width:20px;height:20px;border-radius:50%;background:color-mix(in srgb, var(--purple) 18%, var(--card));border:2px solid color-mix(in srgb, var(--purple) 45%, var(--card));transition:background .1s,transform .1s}
+  .dot.on{background:var(--purple);transform:scale(1.12)}
+  .dot.b{background:color-mix(in srgb, var(--accent) 25%, var(--card));border-color:color-mix(in srgb, var(--accent) 55%, var(--card))}
+  .dot.b.on{background:var(--accent)}
+  .dot.away{background:transparent;border-style:dashed;opacity:.45;position:relative}
+  .dot.away::after{content:"×";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--bad)}
+  .dot.mine{background:#2f9e44;border-color:#2f9e44}
+  .stage-ok{border:3px solid var(--ok)!important;background:var(--okbg)}
+  .stage-bad{border:3px solid var(--bad)!important;background:var(--badbg)}
+  #stage{border:3px solid transparent}
+  .beatline{display:flex;align-items:center;gap:10px;margin:12px 0}
+  .beatdot{width:22px;height:22px;border-radius:50%;background:var(--line);transition:transform .08s,background .08s}
+  .beatdot.pulse{background:var(--purple);transform:scale(1.3)}
+  .pips{display:flex;gap:4px;direction:ltr}
+  .pip{width:14px;height:14px;border-radius:4px;background:color-mix(in srgb, var(--purple) 20%, var(--card))}
+  .pip.spent{background:var(--purple)}
+  button{font:inherit;min-height:48px;min-width:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+  button.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+  button:disabled{opacity:.45;cursor:default}
+  #tapBtn{display:block;width:100%;min-height:96px;border-radius:20px;font-size:1.6rem;font-weight:900;background:var(--purple);border-color:var(--purple);color:#fff;margin:10px 0}
+  #tapBtn:active{transform:scale(.98)}
+  .feedback{font-weight:800;font-size:1.1rem;min-height:1.7em;margin:10px 0 0}
+  .feedback.ok{color:var(--ok)} .feedback.bad{color:var(--bad)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .results{list-style:none;padding:0;margin:8px 0}
+  .results li{padding:4px 0;border-bottom:1px solid var(--line)}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tag">כיתה א׳ · חיבור וחיסור עד 20</span>
+  <h1>מסיבת המחיאות</h1>
+  <p class="lead">שתי תיבות קצרות של נקישות יישמעו — אחת ועוד אחת, או אחת שמורידים ממנה. הקישו את הסכום על הכפתור הגדול, בלי לעצור את הטמפו: כשהחלון נסגר, בודקים.</p>
+
+  <div class="card" id="stage">
+    <div class="hud"><span id="roundNo">תרגיל 1 מתוך 10</span><span class="score" id="score">ניקוד: 0</span></div>
+    <p class="prompt" id="prompt">מוכנים? לחצו «התחל» ושמעו את שתי התיבות.</p>
+    <div class="bars">
+      <div class="bar-row"><span class="bar-name">תיבה א׳</span><div class="dots" id="dotsA" aria-label="נקישות התיבה הראשונה"></div></div>
+      <div class="bar-row"><span class="bar-name" id="barBName">תיבה ב׳</span><div class="dots" id="dotsB" aria-label="נקישות התיבה השנייה"></div></div>
+      <div class="bar-row"><span class="bar-name">שלכם</span><div class="dots" id="dotsMine" aria-label="הנקישות שלכם"></div></div>
+    </div>
+    <div class="beatline"><span class="beatdot" id="beatDot" aria-hidden="true"></span><div class="pips" id="pips" aria-label="זמן שנשאר להקיש"></div></div>
+    <button type="button" id="tapBtn" disabled>הקישו כאן!</button>
+    <div class="row">
+      <button type="button" class="primary" id="startBtn">התחל</button>
+      <button type="button" id="replayBtn" class="hidden">שמעו שוב</button>
+      <button type="button" class="primary hidden" id="nextBtn">לתרגיל הבא</button>
+    </div>
+    <p class="feedback" id="feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="card hidden" id="summary">
+    <h2>נגמרה המסיבה!</h2>
+    <p class="prompt" id="finalScore"></p>
+    <ul class="results" id="results"></ul>
+    <div class="row"><button type="button" class="primary" id="againBtn">שחקו שוב</button></div>
+  </div>
+</div>
+
+<script src="src/lib/clapParty.js"></script>
+<script>
+(function () {
+  var CP = window;
+  var BEAT = 460;        // ms per beat — the tempo never stops
+  var TAP_GAP = 300;     // ms between taps inside a played bar
+  var state = { round: 0, score: 0, tapped: 0, phase: 'idle', solved: [], timers: [] };
+  var round = function () { return CP.ROUNDS[state.round]; };
+  var expected = function () { return CP.answerOf(round()); };
+
+  function $(id) { return document.getElementById(id); }
+  function later(fn, ms) { state.timers.push(setTimeout(fn, ms)); }
+  function clearTimers() { state.timers.forEach(clearTimeout); state.timers = []; }
+
+  var actx = null;
+  function audio() {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+  function tone(hz, at, dur, type, gain) {
+    var t = audio().currentTime + at;
+    var osc = actx.createOscillator();
+    var g = actx.createGain();
+    osc.type = type; osc.frequency.value = hz;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g); g.connect(actx.destination);
+    osc.start(t); osc.stop(t + dur + 0.05);
+  }
+  function tapSound(at, accent) { tone(accent ? 740 : 620, at || 0, 0.09, 'square', accent ? 0.2 : 0.14); }
+  function tickSound() { tone(1180, 0, 0.05, 'sine', 0.06); }
+  function happySound() { [523, 659, 784].forEach(function (hz, i) { tone(hz, i * 0.11, 0.16, 'triangle', 0.2); }); }
+  function sadSound() { tone(196, 0, 0.25, 'sawtooth', 0.1); tone(185, 0, 0.25, 'sawtooth', 0.1); }
+
+  function dots(el, count, cls) {
+    el.textContent = '';
+    for (var i = 0; i < count; i++) {
+      var d = document.createElement('span');
+      d.className = 'dot ' + (cls || '');
+      d.setAttribute('data-i', i);
+      el.appendChild(d);
+    }
+    return el.children;
+  }
+  function light(children, i) { if (children[i]) children[i].classList.add('on'); }
+
+  function resetStage() {
+    clearTimers();
+    state.tapped = 0;
+    state.phase = 'idle';
+    var r = round();
+    $('roundNo').textContent = 'תרגיל ' + (state.round + 1) + ' מתוך ' + CP.ROUNDS.length;
+    $('score').textContent = 'ניקוד: ' + state.score;
+    $('barBName').textContent = r.op === '-' ? 'מורידים' : 'תיבה ב׳';
+    dots($('dotsA'), r.a, '');
+    dots($('dotsB'), r.b, 'b');
+    dots($('dotsMine'), 0, 'mine');
+    $('pips').textContent = '';
+    $('stage').className = 'card';
+    $('feedback').textContent = '';
+    $('feedback').className = 'feedback';
+    $('tapBtn').disabled = true;
+    $('startBtn').classList.remove('hidden');
+    $('startBtn').textContent = 'התחל';
+    $('replayBtn').classList.add('hidden');
+    $('nextBtn').classList.add('hidden');
+    $('prompt').textContent = 'מוכנים? לחצו «התחל» ושמעו את שתי התיבות.';
+  }
+
+  function playBars(done) {
+    state.phase = 'playing';
+    $('startBtn').classList.add('hidden');
+    $('replayBtn').classList.add('hidden');
+    $('prompt').textContent = 'שומעים…';
+    var r = round();
+    var aDots = dots($('dotsA'), r.a, '');
+    var bDots = dots($('dotsB'), r.b, 'b');
+    var t = 2 * BEAT; // two count-in beats of tempo
+    for (var i = 0; i < 2; i++) later(pulse, i * BEAT);
+    var k;
+    for (k = 0; k < r.a; k++) {
+      (function (i, at) { later(function () { light(aDots, i); tapSound(0, i === 0); }, at); })(k, t + k * TAP_GAP);
+    }
+    t += r.a * TAP_GAP + BEAT;
+    if (r.op === '-') {
+      // the taken-away taps are crossed out, one by one, on the first bar
+      for (k = 0; k < r.b; k++) {
+        (function (i, at) {
+          later(function () {
+            aDots[r.a - 1 - i].classList.add('away');
+            tone(300 - i * 18, 0, 0.1, 'sine', 0.1);
+          }, at);
+        })(k, t + k * TAP_GAP);
+      }
+      // bar B strip shows how many are taken away
+      for (k = 0; k < r.b; k++) (function (i, at) { later(function () { light(bDots, i); }, at); })(k, t + k * TAP_GAP);
+      t += r.b * TAP_GAP;
+    } else {
+      for (k = 0; k < r.b; k++) {
+        (function (i, at) { later(function () { light(bDots, i); tapSound(0, i === 0); }, at); })(k, t + k * TAP_GAP);
+      }
+      t += r.b * TAP_GAP;
+    }
+    later(done, t + BEAT * 0.5);
+  }
+
+  function pulse() {
+    var d = $('beatDot');
+    d.classList.add('pulse');
+    tickSound();
+    setTimeout(function () { d.classList.remove('pulse'); }, 130);
+  }
+
+  function openWindow() {
+    state.phase = 'answering';
+    state.tapped = 0;
+    dots($('dotsMine'), 0, 'mine');
+    var beats = CP.responseBeats(expected());
+    var pips = dots($('pips'), beats, '');
+    // pips are squares, not dots — restyle via class reuse
+    for (var i = 0; i < pips.length; i++) { pips[i].className = 'pip'; }
+    $('prompt').textContent = round().op === '-'
+      ? 'כמה נקישות נשארו? הקישו אותן — הטמפו ממשיך!'
+      : 'כמה נקישות בשתי התיבות יחד? הקישו את הסכום — הטמפו ממשיך!';
+    $('tapBtn').disabled = false;
+    $('replayBtn').classList.remove('hidden');
+    for (var b = 0; b < beats; b++) {
+      (function (i) {
+        later(function () {
+          pulse();
+          if (pips[i]) pips[i].classList.add('spent');
+          if (i === beats - 1) later(closeWindow, BEAT);
+        }, i * BEAT);
+      })(b);
+    }
+  }
+
+  function closeWindow() {
+    if (state.phase !== 'answering') return;
+    state.phase = 'checked';
+    $('tapBtn').disabled = true;
+    $('replayBtn').classList.add('hidden');
+    var exp = expected();
+    var pts = CP.scoreFor(exp, state.tapped);
+    state.score += pts;
+    state.solved.push({ round: state.round + 1, text: round().a + ' ' + (round().op === '-' ? '−' : '+') + ' ' + round().b + ' = ' + exp, tapped: state.tapped, points: pts });
+    $('score').textContent = 'ניקוד: ' + state.score;
+    var fb = $('feedback');
+    if (pts === 100) {
+      $('stage').className = 'card stage-ok';
+      fb.className = 'feedback ok';
+      fb.textContent = 'בדיוק ' + exp + '! הפזמון הושלם. +100 נקודות';
+      happySound();
+    } else {
+      $('stage').className = 'card stage-bad';
+      fb.className = 'feedback bad';
+      fb.textContent = (pts === 40 ? 'כמעט! ' : '') + 'הקשתם ' + state.tapped + ', והסכום הוא ' + exp + '.' + (pts ? ' +' + pts + ' נקודות' : '');
+      sadSound();
+      // play the right count so the ear learns it
+      var mine = $('dotsMine');
+      dots(mine, exp, 'mine');
+      for (var i = 0; i < exp; i++) (function (k) { later(function () { light(mine.children, k); tapSound(0, k === 0); }, 350 + k * TAP_GAP); })(i);
+    }
+    var next = $('nextBtn');
+    next.textContent = state.round === CP.ROUNDS.length - 1 ? 'לסיכום' : 'לתרגיל הבא';
+    next.classList.remove('hidden');
+  }
+
+  $('tapBtn').addEventListener('click', function () {
+    if (state.phase !== 'answering') return;
+    state.tapped++;
+    tapSound(0, false);
+    var mine = $('dotsMine');
+    var d = document.createElement('span');
+    d.className = 'dot mine on';
+    mine.appendChild(d);
+  });
+  $('startBtn').addEventListener('click', function () { audio(); playBars(openWindow); });
+  $('replayBtn').addEventListener('click', function () {
+    if (state.phase !== 'answering' || state.tapped > 0) return;
+    clearTimers();
+    playBars(openWindow);
+  });
+  $('nextBtn').addEventListener('click', function () {
+    if (state.round === CP.ROUNDS.length - 1) return showSummary();
+    state.round++;
+    resetStage();
+    $('prompt').textContent = 'תרגיל חדש — לחצו «התחל».';
+  });
+  function showSummary() {
+    $('stage').classList.add('hidden');
+    $('summary').classList.remove('hidden');
+    $('finalScore').textContent = 'הניקוד שלכם: ' + state.score + ' מתוך ' + CP.ROUNDS.length * 100;
+    var ul = $('results');
+    ul.textContent = '';
+    state.solved.forEach(function (s) {
+      var li = document.createElement('li');
+      li.textContent = 'תרגיל ' + s.round + ': ' + s.text + ' — הקשתם ' + s.tapped + ', ' + s.points + ' נקודות';
+      ul.appendChild(li);
+    });
+    $('againBtn').focus();
+  }
+  $('againBtn').addEventListener('click', function () {
+    state = { round: 0, score: 0, tapped: 0, phase: 'idle', solved: [], timers: [] };
+    $('summary').classList.add('hidden');
+    $('stage').classList.remove('hidden');
+    resetStage();
+  });
+
+  resetStage();
+})();
+</script>
+</body>
+</html>
