@@ -21,14 +21,16 @@ class El {
   set hidden(v) { if (v) this.attrs.hidden = ''; else delete this.attrs.hidden; }
   get disabled() { return !!this._off; }
   set disabled(v) { this._off = v; }
+  get value() { return this._value || ''; }
+  set value(v) { this._value = String(v); }
   get dataset() { return Object.fromEntries(Object.entries(this.attrs).filter(([k]) => k.startsWith('data-')).map(([k, v]) => [k.slice(5), v])); }
   get classList() {
     const now = () => this.className.split(/\s+/).filter(Boolean);
     const put = (list) => { this.className = list.join(' '); };
     return {
       contains: (c) => now().includes(c),
-      add: (c) => put([...new Set([...now(), c])]),
-      remove: (c) => put(now().filter((x) => x !== c)),
+      add: (...c) => put([...new Set([...now(), ...c])]),
+      remove: (...c) => put(now().filter((x) => !c.includes(x))),
       toggle(c, on) { if (on === undefined ? !now().includes(c) : on) this.add(c); else this.remove(c); },
     };
   }
@@ -51,7 +53,8 @@ class El {
     }
     assert.equal(stack.length, 1, 'every tag is closed');
   }
-  insertBefore(el, ref) { el.parent = this; this.childNodes.splice(Math.max(0, this.childNodes.indexOf(ref)), 0, el); }
+  get nextSibling() { const all = this.parent.childNodes; return all[all.indexOf(this) + 1] || null; }
+  insertBefore(el, ref) { this.childNodes = this.childNodes.filter((n) => n !== el); el.parent = this; this.childNodes.splice(Math.max(0, this.childNodes.indexOf(ref)), 0, el); }
   all() { return this.children.flatMap((c) => [c, ...c.all()]); }
   fits(part) {
     return [...part.matchAll(/#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]|^([a-z]\w*)/g)].every((m) => (m[1] ? this.id === m[1]
@@ -84,7 +87,7 @@ class El {
   get ownerDocument() { return { createElement: (t) => new El(t) }; }
 }
 
-const PARTS = ['rmStart', 'lessonsGrid', 'plCard', 'beatGate', 'start', 'setlistGoal', 'classGate', 'whoBar', 'qrShareBtn', 'metroBar', 'btn-toggle-mute', 'btn-toggle-font', 'playground', 'musicGames'];
+const PARTS = ['ensCard', 'fhCard', 'rmStart', 'lessonsGrid', 'plCard', 'beatGate', 'start', 'setlistGoal', 'classGate', 'whoBar', 'qrShareBtn', 'metroBar', 'btn-toggle-mute', 'btn-toggle-font', 'playground', 'musicGames'];
 const TABS = ['remediation', 'lessons', 'musicGames', 'beatMode', 'practice', 'playground', 'classMode', 'teacherReport'];
 
 // A window with the practice page's landmarks, a history, and sound that is written down.
@@ -94,7 +97,7 @@ function makeWindow({ hash = '', state = null, saved = {}, broken = false } = {}
   doc.body = new El('body');
   doc.childNodes = [doc.body];
   doc.body.parent = doc;
-  doc.body.innerHTML = `<main id="main">${TABS.map((t) => `<button id="tab-${t}"></button>`).join('')}${PARTS.map((p) => `<div id="${p}"></div>`).join('')}<details id="mySong"></details></main><div id="mm-access">${['quiet', 'large', 'contrast', 'speak', 'wait'].map((k) => `<button data-acc="${k}"></button>`).join('')}</div>`;
+  doc.body.innerHTML = `<main id="main">${TABS.map((t) => `<button id="tab-${t}">${t === 'lessons' ? '🎓 שיעורים מודרכים' : t}</button>`).join('')}${PARTS.map((p) => `<div id="${p}" aria-label="${p}"></div>`).join('')}<details id="mySong"></details></main><div id="mm-access">${['quiet', 'large', 'contrast', 'speak', 'wait'].map((k) => `<button data-acc="${k}"></button>`).join('')}</div>`;
   doc.createElement = (t) => new El(t);
   const data = { ...saved };
   const win = new El('window');
@@ -174,24 +177,28 @@ test('a round: hint after a first miss, the answer after a second, a song at the
   let it = env.current();
   type(env, it.answer === 98 ? 99 : 98);
   env.$('#chk').click();
-  assert.equal(card(), it.hint);
+  assert.equal(card(), `כמעט! 🎵 ${it.hint}`);
+  assert.equal(env.$('#dock').classList.contains('done'), false);
   assert.equal(env.$('#chk').disabled, true);
   type(env, it.answer);
   env.key('Enter');
   assert.match(card(), /נכון/);
-  env.$('#del').click(); // locked while the note lands
-  env.$('.key[data-n="1"]').click();
-  env.$('#chk').click();
+  env.$('.key[data-n="1"]').click(); // locked: the answer stays
+  assert.equal(env.$('#out').textContent, String(it.answer));
   assert.equal(rows().length, 1);
   assert.equal(rows()[0].correct, false);
   assert.equal(rows()[0].kind, 'song');
-  t.mock.timers.tick(1200);
+  assert.ok(card().includes(it.hint) && card().includes(`התשובה: ${it.answer}`));
+  assert.equal(env.$('#chk').textContent, 'הבא');
+  t.mock.timers.tick(60000);
+  assert.equal(env.$('#chk').textContent, 'הבא', 'the explanation waits for the child');
+  env.$('#chk').click();
 
-  // 2: wrong twice. The answer is shown and the song gets a rest.
+  // 2: wrong twice. The answer is shown with its explanation, and the song gets a rest.
   it = env.current();
   for (let i = 0; i < 2; i++) { type(env, it.answer === 98 ? 99 : 98); env.$('#chk').click(); }
-  assert.match(card(), new RegExp(`${it.answer}`));
-  t.mock.timers.tick(2400);
+  assert.ok(card().startsWith('לא נורא.') && card().includes(it.hint) && card().includes(String(it.answer)));
+  env.$('#chk').click();
   assert.equal(env.root.querySelectorAll('.staff .rest').length, 1);
 
   // 3 to 8: right at once, typed on the keyboard.
@@ -202,7 +209,8 @@ test('a round: hint after a first miss, the answer after a second, a song at the
     env.$('#del').click();
     for (const d of String(it.answer)) env.key(d);
     env.key('Enter');
-    t.mock.timers.tick(1200);
+    assert.equal(env.$('#chk').textContent, i < 5 ? 'הבא' : 'סיום');
+    env.key('Enter');
   }
   assert.equal(env.view(), 'end');
   assert.equal(rows().length, 8);
@@ -233,8 +241,8 @@ test('all wrong still ends kindly, and all right says eight of eight', (t) => {
     env.$('.niche[data-s="addition"]').click();
     for (let i = 0; i < 8; i++) {
       const it = env.current();
-      if (good) { type(env, it.answer); env.$('#chk').click(); t.mock.timers.tick(1200); }
-      else { for (let k = 0; k < 2; k++) { type(env, 98765); env.$('#chk').click(); } t.mock.timers.tick(2400); }
+      for (let k = 0; k < (good ? 1 : 2); k++) { type(env, good ? it.answer : 98765); env.$('#chk').click(); }
+      env.$('#chk').click();
     }
     assert.match(env.$('#end').textContent, good ? /שמונה צלילים מתוך שמונה/ : /נגמר הסיבוב/);
     t.mock.timers.tick(5000);
@@ -244,12 +252,12 @@ test('all wrong still ends kindly, and all right says eight of eight', (t) => {
   assert.ok(!log.some(([k]) => k === 'sound'));
 });
 
-test('drums in a counting question light up one by one; reading aloud and the long wait are kept', (t) => {
+test('drums in a counting question light up one by one, and reading aloud is kept', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const env = page({ grade: 'א' });
   globalThis.poolForSkill = () => globalThis.itemsForGrade('א').filter((it) => /🥁🥁/u.test(it.prompt));
   env.$('#more').click();
-  for (const k of ['speak', 'wait']) env.$(`.sets [data-set="${k}"]`).click();
+  for (const k of ['speak']) env.$(`.sets [data-set="${k}"]`).click();
   env.$('#mx').click();
   env.$('.niche[data-s="counting"]').click();
   assert.ok(log.some(([k, v]) => k === 'speak' && v.includes('🥁')));
@@ -258,14 +266,7 @@ test('drums in a counting question light up one by one; reading aloud and the lo
   const drums = env.root.querySelectorAll('.rowi svg');
   assert.ok(drums.length >= 2 && drums.every((d) => d.classList.contains('hit')));
   env.$('.tip').click();
-  assert.notEqual(env.$('#hint').textContent, 'רמז');
-  type(env, 77); env.$('#chk').click();
-  type(env, 77); env.$('#chk').click();
-  const before = env.$('#staff').getAttribute('aria-label');
-  t.mock.timers.tick(2400);
-  assert.equal(env.$('#staff').getAttribute('aria-label'), before, 'the long wait doubles the pause');
-  t.mock.timers.tick(2400);
-  assert.notEqual(env.$('#staff').getAttribute('aria-label'), before);
+  assert.ok(env.$('#hint').textContent.length > 2);
   globalThis.poolForSkill = () => [];
   env.$('#x').click();
   env.$('#go').click();
@@ -274,7 +275,7 @@ test('drums in a counting question light up one by one; reading aloud and the lo
 
 test('the options screen opens every part of the practice page, and home is one tap back', () => {
   const env = page();
-  const tiles = env.root.querySelectorAll('.tile');
+  const tiles = env.root.querySelectorAll('[data-place]');
   tiles.forEach((tile, i) => {
     env.$('#all').click();
     assert.equal(env.view(), 'menu');
@@ -282,6 +283,7 @@ test('the options screen opens every part of the practice page, and home is one 
     const [g, j] = tile.dataset.place.split('.');
     const place = require('../src/components/SongHome.js').PLACES[g].items[j];
     assert.equal(env.open(), false, place.name);
+    assert.equal(env.doc.documentElement.classList.contains('sh-solo'), false, place.name);
     assert.equal(env.win.location.hash, `#tab-${place.tab}`);
     assert.ok(env.doc.getElementById(`tab-${place.tab}`).clicked, place.name);
     if (place.at) assert.ok(env.doc.getElementById(place.at).scrolled, place.name);
@@ -292,11 +294,176 @@ test('the options screen opens every part of the practice page, and home is one 
     assert.equal(env.view(), 'home');
   });
   assert.equal(env.doc.getElementById('mySong').open, true);
-  env.$('.btns [data-tab="teacherReport"]').click();
-  assert.equal(env.open(), false);
-  env.win.history.back();
+});
+
+test('home has the practice page under it: tabs and games open in place, and changes made there show on the shelf', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const env = page({ name: 'נועה' });
+  const solo = () => env.doc.documentElement.classList.contains('sh-solo');
+  const at = (id) => env.doc.getElementById(id);
+  assert.equal(solo(), false);
+  const areas = env.root.querySelectorAll('[data-area]');
+  assert.equal(areas.length, 8);
+  assert.match(areas[1].textContent, /^שיעורים מודרכים/);
+  areas[4].click();
+  t.mock.timers.tick(1);
+  assert.equal(at('tab-musicGames').clicked, 1);
+  assert.equal(at('musicGames').scrolled, 1);
+  env.$('[data-game="fhCard"]').click();
+  t.mock.timers.tick(1);
+  assert.equal(at('fhCard').scrolled, 1);
+  at('tab-musicGames').fire('click', { isTrusted: true }); // pressed by hand, in the bar at the bottom
+  t.mock.timers.tick(1);
+  assert.equal(at('musicGames').scrolled, 2);
+  at('musicGames').hidden = true; // the adult gate asks first, and scrolls to itself
+  areas[4].click();
+  t.mock.timers.tick(1);
+  assert.equal(at('musicGames').scrolled, 2);
+  env.$('.btns [data-tab="classMode"]').click();
+  t.mock.timers.tick(1);
+  assert.equal(at('classGate').scrolled, 1);
   env.$('#who button').click();
-  assert.ok(env.doc.getElementById('whoBar').scrolled);
+  t.mock.timers.tick(1);
+  assert.equal(at('whoBar').scrolled, 1);
+  assert.equal(env.open(), true);
+  env.key('5'); // the instruments of the practice page keep their keys
+  assert.ok(!log.some(([k]) => k === 'held'));
+
+  globalThis.selectedGrade = 'ד';
+  globalThis.who.name = 'דנה';
+  env.doc.fire('click');
+  assert.match(env.$('#shelfT').textContent, /ד׳/);
+  assert.match(env.$('#who').textContent, /דנה/);
+  env.doc.body.classList.add('text-large');
+  env.doc.fire('click');
+  assert.ok(env.$('.sh').classList.contains('big'));
+
+  env.win.location.hash = '#main'; // «דלגו לתוכן»
+  env.win.fire('popstate', { state: null });
+  assert.equal(env.open(), true);
+  env.win.location.hash = '';
+  env.$('#more').click();
+  assert.equal(solo(), true);
+  env.doc.fire('click');
+  env.$('#mx').click();
+  assert.equal(solo(), false);
+  env.doc.fire('DOMContentLoaded');
+  const order = env.doc.body.children.map((c) => c.id);
+  assert.ok(order.indexOf('songHome') < order.indexOf('mm-access') && order.indexOf('songHome') < order.indexOf('main'));
+});
+
+test('a question brings its picture, its number strip and its musical way, open from the start', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const env = page();
+  const item = { id: 'x', skill: 'addition', prompt: '300 + 6 = ? (כתבו בלי פסיק)', answer: 306, hint: 'מאות ויחידות', level: 1, musicNote: 'שלוש מאות ועוד שש' };
+  let missing = true;
+  const stubs = {
+    poolForSkill: () => [item],
+    setNumberPlay: (id, it) => { log.push(['strip', id, it.id]); env.doc.getElementById(id)._np = { stop() { log.push(['stripStop']); }, showMissing: (given) => { log.push(['missing', given]); return missing; } }; },
+    setMusicWay: (id, it) => { log.push(['way', id]); const el = env.doc.getElementById(id); el.textContent = it.musicNote; el.classList.remove('hidden'); },
+    renderWidget: (id, it, input) => log.push(['widget', id, input]),
+    revealWidget: (id) => log.push(['reveal', id]),
+    maybeHear: (it) => log.push(['hear', it.id]),
+    answerOk: (it, given) => Number(given) === it.answer,
+    answerHint: (it, given, ok) => (ok ? it.hint : `במקום ${given}`),
+    musicSourceHtml: () => '<div class="music-src">מקור</div>',
+  };
+  Object.assign(globalThis, stubs);
+  const did = (...want) => log.some((row) => want.every((v, i) => row[i] === v));
+  try {
+    env.$('#go').click();
+    assert.ok(did('strip', 'shNumberPlay', 'x') && did('way', 'shWay') && did('widget', 'shWidget', 'shAnswer') && did('hear', 'x'));
+    assert.equal(env.$('#music').hidden, false, 'nothing to press before the musical way shows');
+    assert.match(env.doc.getElementById('shMusic').textContent, /שלוש מאות ועוד שש/);
+    assert.equal(env.$('.q').textContent, '300 + 6 = ?');
+    assert.equal(env.$('.card .note').textContent, '(כתבו בלי פסיק)');
+    env.$('.tip').click();
+    assert.equal(env.$('#hint').textContent, item.hint);
+
+    // A picture fills the page's own field, and the answer box follows.
+    env.doc.getElementById('shAnswer').value = '36';
+    env.doc.fire('click');
+    t.mock.timers.tick(1);
+    assert.equal(env.$('#out').textContent, '36');
+    env.$('#chk').click();
+    assert.equal(env.$('#hint').textContent, 'כמעט! 🎵 במקום 36', 'the explanation of this mistake');
+    assert.ok(did('missing', '36'), 'the missing notes are played');
+    assert.equal(log.filter(([k]) => k === 'hear').length, 1);
+    type(env, 360);
+    env.$('#chk').click();
+    assert.equal(env.$('#hint').textContent, 'לא נורא. במקום 360. התשובה: 306מקור');
+    assert.ok(did('reveal', 'shWidget'));
+    assert.equal(env.$('.q').textContent, '300 + 6 = 306', 'the same exercise in plain notation');
+    env.$('#chk').click();
+    missing = false; // a question without a strip is played once more
+    type(env, 5);
+    env.$('#chk').click();
+    assert.equal(log.filter(([k]) => k === 'hear').length, 3);
+    env.$('#x').click();
+    assert.ok(did('stripStop'));
+  } finally {
+    for (const k of Object.keys(stubs)) delete globalThis[k];
+  }
+});
+
+test('fractions, remainders, words and options each get their own way to answer', () => {
+  const env = page();
+  const ask = (extra) => { globalThis.poolForSkill = () => [{ id: 'x', skill: 'fractions', hint: 'רמז', level: 1, ...extra }]; env.$('#go').click(); };
+  const marks = () => env.root.querySelectorAll('#marks button');
+  ask({ prompt: 'כתבו כמספר מעורב: 7/4', answer: '1 ו־3/4' });
+  type(env, 1);
+  marks()[3].click();
+  type(env, 3);
+  env.key('/');
+  type(env, 4);
+  assert.equal(env.$('#out').textContent, '1 ו־3/4');
+  env.$('#del').click();
+  assert.equal(env.$('#out').textContent, '1 ו־3/');
+  type(env, 4);
+  env.$('#chk').click();
+  assert.match(env.$('#hint').textContent, /^נכון!/);
+  env.$('#x').click();
+
+  ask({ skill: 'division', prompt: '9 בתיבות של 4? (כתבו כמו 3 שארית 2)', answer: '2 שארית 1' });
+  assert.equal(marks().length, 1);
+  type(env, 2);
+  marks()[0].click();
+  env.$('#del').click();
+  assert.equal(env.$('#out').textContent, '2');
+  marks()[0].click();
+  type(env, 1);
+  env.key('Enter');
+  assert.match(env.$('#hint').textContent, /^נכון!/);
+  env.$('#x').click();
+
+  ask({ skill: 'geometry', prompt: 'זווית של 30 — חדה, ישרה או קהה?', answer: 'חדה' });
+  const options = env.root.querySelectorAll('#options button');
+  assert.deepEqual(options.map((b) => b.textContent), ['חדה', 'ישרה', 'קהה']);
+  assert.equal(env.$('#keys').hidden, true);
+  env.key('5'); // no keys here
+  options[1].click();
+  assert.match(env.$('#hint').textContent, /^כמעט!/);
+  options[0].click();
+  assert.match(env.$('#hint').textContent, /^נכון!/);
+  options[1].click();
+  assert.equal(env.$('#out').textContent, 'חדה', 'answered once');
+  env.$('#x').click();
+
+  ask({ skill: 'geometry', prompt: 'האם זו זווית ישרה? (כן/לא)', answer: 'לא' });
+  env.root.querySelectorAll('#options button')[0].click();
+  assert.match(env.$('#hint').textContent, /^לא נורא/, 'with two options a second try would be no question');
+  env.$('#x').click();
+
+  ask({ skill: 'geometry', prompt: 'צורה עם 6 צלעות, איך קוראים לה?', answer: 'משושה' });
+  const field = env.doc.getElementById('shAnswer');
+  assert.equal(field.hidden, false);
+  field.value = 'משושה';
+  env.key('7', { composedPath: () => [field] }); // typed into the box, not played
+  assert.equal(field.value, 'משושה');
+  return new Promise((ok) => { env.doc.fire('input'); setTimeout(ok, 5); }).then(() => {
+    env.key('Enter', { composedPath: () => [field] });
+    assert.match(env.$('#hint').textContent, /^נכון!/);
+  });
 });
 
 test('back and forward between the two pages follow the address', () => {
@@ -371,7 +538,7 @@ test('blocked storage still plays, and a missing piece leaves the practice page 
   assert.equal(require('../src/components/SongHome.js').mount(win), false);
 });
 
-test('the answer box takes six digits, drops a leading zero, and a long question gets smaller letters', () => {
+test('the answer box takes twelve signs, drops a leading zero, and a long question gets smaller letters', () => {
   const saved = JSON.stringify({ got: { 'ב:addition': 1 }, last: { ב: 'addition' } });
   const env = page({ saved: { 'mm-song-v1': saved } });
   assert.match(env.$('#goS').textContent, /צליל אחד/);
@@ -380,8 +547,8 @@ test('the answer box takes six digits, drops a leading zero, and a long question
   globalThis.poolForSkill = () => [item];
   env.$('#go').click();
   assert.ok(env.$('.q').classList.contains('long'));
-  type(env, '0123456789');
-  assert.equal(env.$('#out').textContent, '123456');
+  type(env, '01234567890123');
+  assert.equal(env.$('#out').textContent, '123456789012');
 });
 
 test('the boot script opens the song home, and gives the practice page back if it did not start', () => {
@@ -391,6 +558,7 @@ test('the boot script opens the song home, and gives the practice page back if i
     win.MM_SONG_HOME = home;
     start(win);
     const first = doc.documentElement.classList.contains('sh-open');
+    assert.equal(doc.documentElement.classList.contains('sh-solo'), first, 'nothing flashes before the song home is there');
     win.fire('load');
     return [first, doc.documentElement.classList.contains('sh-open')];
   };
@@ -410,7 +578,7 @@ test('grade א׳: beats open the round, fade, come back after a mistake, and a t
   const { plan } = require('../src/lib/music/beatSteps.js');
   env.$('.niche[data-s="addition"]').click();
   const pad = () => env.$('.bs'), shut = () => pad().classList.contains('shut'), drum = () => env.$('.bs-drum');
-  const solve = () => { const it = env.current(); type(env, it.answer); env.$('#chk').click(); pass(4000); return it; };
+  const solve = () => { const it = env.current(); type(env, it.answer); env.$('#chk').click(); pass(4000); env.$('#chk').click(); return it; };
 
   // 1: open from the start. The known part sounds, then each tap adds one beat, and the sum appears at the end.
   const first = env.current(), spec = plan(first), taps = spec.rows.flatMap((r) => r.cells).filter((c) => c.does).length;
@@ -422,8 +590,9 @@ test('grade א׳: beats open the round, fade, come back after a mistake, and a t
   assert.ok(pad().classList.contains('full'));
   type(env, first.answer);
   env.$('#chk').click();
-  assert.match(env.$('.bs-say').textContent, new RegExp(`${first.answer}`));
+  assert.match(env.$('.q').textContent + env.$('.bs-say').textContent, new RegExp(`${first.answer}`));
   pass(4000);
+  env.$('#chk').click(); // «הבא»
   solve();
 
   // 3: closed. A mistake opens the beats, and the text hint is kept for the second press on «רמז».
@@ -439,6 +608,7 @@ test('grade א׳: beats open the round, fade, come back after a mistake, and a t
   type(env, third.answer);
   env.$('#chk').click();
   pass(4000);
+  env.$('#chk').click(); // «הבא»
   solve();
 
   // 5: the twin, with other numbers and without beats.

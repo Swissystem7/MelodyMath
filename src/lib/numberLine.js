@@ -121,11 +121,12 @@
     const startNote = L.start != null
       ? `<p class="nline-start">מתחילים ב־<b>${L.start}</b></p>`
       : '';
-    // Every number has its own place to tap: a line of up to 25 numbers is wider than a phone and slides.
-    return '<div class="nline' + (dense ? '' : ' nline-wide') + '" dir="ltr" style="--ticks:' + ticks.length + '" data-min="' + L.min + '" data-max="' + L.max + '">'
+    return '<div class="nline" dir="ltr" data-min="' + L.min + '" data-max="' + L.max + '">'
       + startNote
-      + '<div class="nline-view"><div class="nline-rail" role="group" aria-label="ישר מספרים מ־'
-      + L.min + ' עד ' + L.max + '">' + marks + '</div></div>'
+      // Each tick is as wide as its own step: 44px ticks on a 0–20 line lay over each
+      // other on a phone, and a tap on 3 chose 4. Numbers that would touch take turns in two rows.
+      + '<div class="nline-rail' + (ticks.length > 12 && !dense ? ' two-rows' : '') + '" style="--steps:' + Math.max(1, ticks.length - 1) + '" role="group" aria-label="ישר מספרים מ־'
+      + L.min + ' עד ' + L.max + '">' + marks + '</div>'
       + '<p class="nline-read" aria-live="polite">'
       + (sel == null ? 'בחרו מספר על הישר' : `נבחר: ${sel}`)
       + '</p></div>';
@@ -135,14 +136,7 @@
     if (!root) return null;
     const L = normalizeLine(line);
     let current = L.start;
-    const view = () => (typeof root.querySelector === 'function' ? root.querySelector('.nline-view') : null);
-    // The sliding line stays where the child left it; at first it shows the starting number.
-    function slideTo(was) {
-      const v = view();
-      if (v && v.scrollWidth > v.clientWidth) v.scrollLeft = was == null ? percentOnLine(L.start, L) / 100 * v.scrollWidth - 40 : was;
-    }
     function paint() {
-      const was = view()?.scrollLeft;
       const html = renderNumberLineHtml(L, current);
       if (typeof root.replaceChildren === 'function' && typeof root.insertAdjacentHTML === 'function') {
         root.replaceChildren();
@@ -162,7 +156,6 @@
           });
         });
       }
-      slideTo(was);
     }
     paint();
     return {

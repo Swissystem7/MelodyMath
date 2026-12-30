@@ -21,7 +21,6 @@
   'use strict';
   const PLANS = typeof module === 'object' && module.exports ? require('../lib/music/beatSteps') : root.MM_BEAT_PLAN;
   const OPEN_AT_START = 2;
-  const HOLD_AFTER_BEATS = 2, HOLD_AFTER_SHOWING = 3; // how much longer the card stays before the next question
   const CSS = 'src/components/beatSteps.css';
   const twins = new WeakSet();
   let now = null;
@@ -80,7 +79,7 @@
     card.querySelector('.q')?.classList.add('bs-q');
     const drum = root.MM_SONG_ART ? `<svg viewBox="0 0 120 120" aria-hidden="true">${root.MM_SONG_ART.ART.drum}</svg>` : '🥁';
     box.innerHTML = `<div class="bs-top"><button type="button" class="bs-read" aria-label="להקריא את השאלה">🔊</button><p class="bs-say">${spec.say}</p><button type="button" class="bs-again" aria-label="לשמוע הכול מההתחלה">↻</button></div><div class="bs-play"><button type="button" class="bs-drum" aria-label="לתופף פַּעֲמָה אחת">${drum}</button><div class="bs-strip" dir="ltr" role="img" aria-label="רצועת פְעָמוֹת. בכל נקישה בתוף מצטרפת עוד אחת.">${spec.kind === 'shape' ? shapeHtml(spec) : stripHtml(spec)}</div></div>`;
-    card.insertBefore(box, card.querySelector('.ans'));
+    card.insertBefore(box, card.querySelector('.tips') || card.querySelector('.ans'));
     const cells = spec.rows.flatMap((r) => r.cells).map((c, i) => ({ ...c, el: box.querySelector(`[data-i="${i}"]`), done: false }));
     const todo = cells.filter((c) => c.does);
     const pad = { item, spec, box, cells, misses: 0, tens: 0, used: false, gone: false, timer: 0, shut: () => box.classList.contains('shut') };
@@ -162,8 +161,7 @@
     pad.later = () => {
       const spot = Math.min(at + 2, round.length - 1);
       if (spot <= at || typeof itemsForGrade !== 'function') return;
-      const fits = root.MM_SONG_HOME ? root.MM_SONG_HOME.fits : () => true;
-      const pool = itemsForGrade('א').filter((it) => it.skill === item.skill && fits(it) && !round.some((q) => q.id === it.id));
+      const pool = itemsForGrade('א').filter((it) => it.skill === item.skill && !round.some((q) => q.id === it.id));
       const other = PLANS.twin(item, pool);
       if (!other) return;
       const alone = { ...other };
@@ -190,22 +188,25 @@
     now.later();
     return true;
   }
-  // Called once for every answer. Says how much longer the card should stay before the next question.
+  // Called once for every answer. The card waits for «הבא», so there is time to look at the beats.
   function answered(right) {
     const pad = now;
-    if (!pad) return 1;
+    if (!pad) return;
     if (!right) {
       pad.misses++;
-      if (pad.misses < 2) return 1;
-      pad.show();
-      return HOLD_AFTER_SHOWING;
+      if (pad.misses > 1) pad.show();
+    } else {
+      clearTimeout(pad.timer);
+      pad.box.classList.remove('wait');
     }
-    clearTimeout(pad.timer);
-    pad.box.classList.remove('wait');
-    if (!pad.spec.equation || (!pad.used && pad.spec.equation.replace(/\s/g, '') === String(pad.item.prompt).replace('?', pad.item.answer).replace(/\s/g, ''))) return pad.used ? HOLD_AFTER_BEATS : 1;
+    if (!right && pad.misses < 2) return;
+    const not = pad.box.querySelector('.bs-not');
+    if (not) not.remove();
+    // The question itself shows a solved sum; a story or a counting question gets its sum here.
+    const eq = pad.spec.equation;
+    if (!right || !eq || eq.replace(/\s/g, '') === String(pad.item.prompt).replace(/[?☐]/, pad.item.answer).replace(/\s/g, '')) return;
     pad.box.classList.remove('shut');
-    pad.box.querySelector('.bs-say').innerHTML = `<b class="bs-eq" dir="ltr">${pad.spec.equation}</b>`;
-    return HOLD_AFTER_BEATS;
+    pad.box.querySelector('.bs-say').innerHTML = `<b class="bs-eq" dir="ltr">${eq}</b>`;
   }
 
   return { OPEN_AT_START, mount, help, answered, spoken };

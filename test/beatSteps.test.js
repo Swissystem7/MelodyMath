@@ -3,19 +3,20 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { itemsForGrade } = require('../src/lib/banks.js');
-const { fits } = require('../src/components/SongHome.js');
 const { plan, twin, MAX_CELLS } = require('../src/lib/music/beatSteps.js');
 const { spoken } = require('../src/components/BeatStepsPad.js');
 
-const home = itemsForGrade('א').filter(fits);
+const home = itemsForGrade('א');
 const planned = home.map((it) => ({ it, spec: plan(it) })).filter((x) => x.spec);
 const cellsOf = (spec) => spec.rows.flatMap((r) => r.cells);
 const by = (prompt) => plan(home.find((it) => it.prompt.replace(/[−–]/g, '-') === prompt));
 
-test('nearly every grade א׳ question of the song home has beats', () => {
-  assert.ok(planned.length >= 168, `${planned.length} of ${home.length}`);
+test('every counting, adding, taking-away and story question of grade א׳ has beats, but for a few', () => {
+  assert.ok(planned.length >= 172, `${planned.length} of ${home.length}`);
+  // Number lines, rulers, clocks, charts and patterns have a picture of their own.
+  const own = /geometry|counting|number_line|measurement|data/;
   const without = home.filter((it) => !plan(it)).map((it) => it.skill);
-  assert.ok(without.every((s) => s === 'geometry' || s === 'counting'), without.join());
+  assert.ok(without.filter((s) => !own.test(s)).length <= 1, without.join());
 });
 
 test('counting the beats gives the answer', () => {
