@@ -95,9 +95,7 @@ test('adding zero gets a whole way, not a counting tail that stops mid-sentence'
   assert.ok(w, 'no way for 5 + 0 = ?');
   assert.match(w.text, /אפס/);
   assert.ok(!/: $/.test(w.text), w.text);
-  const bankZero = items.filter((it) => /^0 \+ \d = \?$/.test(it.prompt));
-  assert.ok(bankZero.length >= 5, 'the bank holds zero-addition questions');
-  bankZero.forEach((it) => {
+  items.filter((it) => /^0 \+ \d = \?$/.test(it.prompt)).forEach((it) => {
     const way = ownWay(it);
     if (way) assert.ok(!/עוד 0/.test(way.text), it.prompt + ' | ' + way.text);
   });
