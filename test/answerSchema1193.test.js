@@ -64,3 +64,56 @@ test('circle items derive from numbers.pi, not Math.PI', () => {
     assert.match(byId(id).prompt, /π ≈ 3\.14/);
   }
 });
+
+test('decimalToFraction covers the bar values and its edges', () => {
+  assert.deepEqual(A.decimalToFraction(0.125), { n: 1, d: 8 });
+  assert.deepEqual(A.decimalToFraction(0.5), { n: 1, d: 2 });
+  assert.deepEqual(A.decimalToFraction(0.25), { n: 1, d: 4 });
+  assert.deepEqual(A.decimalToFraction(1), { n: 1, d: 1 });
+  assert.deepEqual(A.decimalToFraction(0), { n: 0, d: 1 });
+  assert.deepEqual(A.decimalToFraction(-0.5), { n: -1, d: 2 });
+  assert.deepEqual(A.decimalToFraction(2.5), { n: 5, d: 2 });
+  assert.deepEqual(A.decimalToFraction('0.125'), { n: 1, d: 8 });
+  assert.equal(A.decimalToFraction(null), null);
+  assert.equal(A.decimalToFraction(1e-7), null);
+  assert.equal(A.decimalToFraction('1.5.2'), null);
+});
+
+test('array answers: scalar given, missing given, non-fraction elements', () => {
+  assert.equal(A.isCorrect(0.125, [0.125]), true);
+  assert.equal(A.isCorrect(null, [0.125]), false);
+  assert.equal(A.isCorrect(undefined, [0.125]), false);
+  assert.equal(A.isCorrect(['כן'], [true]), true);
+  assert.equal(A.isCorrect(['רדיוס'], ['רדיוס']), true);
+  assert.equal(A.isCorrect(['קוטר'], ['רדיוס']), false);
+});
+
+test('an unknown answer type is simply wrong, never a crash', () => {
+  assert.equal(A.isCorrect('5', { value: 5 }), false);
+  assert.equal(A.isCorrect('5', null), false);
+  assert.equal(A.isCorrect('', true), false);
+  assert.equal(A.isCorrect('אולי', true), false);
+});
+
+test('numbers.pi fallback: plain-script load, and banks/grade6 without MM_NUMBERS', () => {
+  const vm = require('node:vm');
+  const fs = require('node:fs');
+  const load = (file, sandbox) => {
+    vm.createContext(sandbox);
+    vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
+    return sandbox;
+  };
+  // numbers.js loaded as a plain browser script publishes MM_NUMBERS
+  const plain = load(require('node:path').join(__dirname, '..', 'src/lib/numbers.js'), {});
+  assert.equal(plain.MM_NUMBERS.pi, 3.14);
+  // banks.js with no MM_NUMBERS anywhere: the fallback keeps pi at 3.14
+  const bareBanks = load(require('node:path').join(__dirname, '..', 'src/lib/banks.js'), {});
+  assert.equal(bareBanks.NUMBERS.pi, 3.14);
+  assert.equal(bareBanks.allItems().find((it) => it.id === 'ו-geometry-606').answer, 31.4);
+  // grade6.js reads the shared value when it is there, and falls back too
+  const g6 = load(require('node:path').join(__dirname, '..', 'src/lib/curriculum/grade6.js'), {});
+  const circ = g6.MM_GRADE6.items.find((x) => x[1].includes('קוטר המעגל 20'));
+  assert.equal(circ[2], 62.8);
+  const g6Custom = load(require('node:path').join(__dirname, '..', 'src/lib/curriculum/grade6.js'), { MM_NUMBERS: { pi: 3 } });
+  assert.equal(g6Custom.MM_GRADE6.items.find((x) => x[1].includes('קוטר המעגל 20'))[2], 60);
+});
