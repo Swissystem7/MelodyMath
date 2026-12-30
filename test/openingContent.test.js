@@ -15,7 +15,8 @@ function stringsOf(html) {
   const body = html.slice(html.indexOf('<body'), html.indexOf('<script src="src/lib/musicEngine.js"'));
   const out = [];
   const add = (s) => { const t = s.replace(/\s+/g, ' ').trim(); if (/[\p{L}\d]/u.test(t)) out.push(t); };
-  for (const m of body.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<[^>]*>|[^<]+/g)) {
+  for (const m of body.matchAll(/<!--[\s\S]*?-->|<[^>]*>|[^<]+/g)) {
+    if (m[0].startsWith('<!--')) continue;
     if (m[0][0] !== '<') add(m[0]);
     else for (const a of m[0].matchAll(/\b(?:placeholder|aria-label|alt)="([^"]*)"/g)) add(a[1]);
   }
