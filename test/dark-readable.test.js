@@ -31,6 +31,12 @@ test('the pale game cards keep dark ink in the dark theme', () => {
   assert.match(read('src/sefirot.css'), /\.mm-game, \.first-run \{\s*--bg: #faf9f5; --card: #ffffff; --ink: #1f1e1d;/);
 });
 
+test('every status colour is lightened in the dark theme, not only two of them', () => {
+  const css = read('src/lib/print.css');
+  assert.match(css, /\.st-gap\{color:#e57373\}/);
+  assert.match(css, /\.unverified\{color:#e58aa5\}/);
+});
+
 test('high contrast sets its own palette, so it is black on white in the dark theme too', () => {
   const css = read('src/lib/print.css');
   assert.match(css, /body\.mm-contrast\{\s*--bg:#fff;--card:#fff;--ink:#000;/);
