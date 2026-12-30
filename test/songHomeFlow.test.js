@@ -81,6 +81,10 @@ class El {
   click() { this.clicked = (this.clicked || 0) + 1; if (this.onclick) this.onclick(); }
   focus() { El.focused = this; }
   scrollIntoView() { this.scrolled++; }
+  appendChild(el) { el.parent = this; this.childNodes.push(el); return el; }
+  remove() { this.parent.childNodes = this.parent.childNodes.filter((n) => n !== this); }
+  getRootNode() { return this.parent ? this.parent.getRootNode() : this; }
+  get ownerDocument() { return { createElement: (t) => new El(t) }; }
 }
 
 const PARTS = ['ensCard', 'fhCard', 'rmStart', 'lessonsGrid', 'plCard', 'beatGate', 'start', 'setlistGoal', 'classGate', 'whoBar', 'qrShareBtn', 'metroBar', 'btn-toggle-mute', 'btn-toggle-font', 'playground', 'musicGames'];
@@ -562,4 +566,106 @@ test('the boot script opens the song home, and gives the practice page back if i
   assert.deepEqual(run('', { mounted: false }), [true, false]);
   assert.deepEqual(run('', undefined), [true, false]);
   assert.deepEqual(run('#tab-lessons', undefined), [false, false]);
+});
+
+test('grade א׳: beats open the round, fade, come back after a mistake, and a twin follows without them', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const pass = (ms) => { for (let i = 0; i < ms; i += 50) t.mock.timers.tick(50); }; // beat after beat
+  // The round is shuffled (pickRound draws on Math.random), and this
+  // narrative needs one fixed draw: an opener with a beat plan, a third
+  // item whose pad opens on a mistake, and a fifth that twins the third.
+  // The bank's worked example א-addition-1210 ('ראו: 3 תופים ועוד 2
+  // פעמונים הם 5 צלילים') states its sum in the prompt, so it has no
+  // beat plan by design — unseeded, this test failed whenever the
+  // shuffle opened the round with it. Pin the draw; restore after.
+  const realRandom = Math.random;
+  let seedState = 4;
+  Math.random = () => {
+    seedState |= 0; seedState = (seedState + 0x6D2B79F5) | 0;
+    let x = Math.imul(seedState ^ (seedState >>> 15), 1 | seedState);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+  t.after(() => { Math.random = realRandom; });
+  const env = page({ grade: 'א' });
+  globalThis.MM_SONG_HOME = require('../src/components/SongHome.js');
+  globalThis.MM_BEAT_STEPS = env.win.MM_BEAT_STEPS = require('../src/components/BeatStepsPad.js');
+  t.after(() => { delete globalThis.MM_BEAT_STEPS; delete globalThis.MM_SONG_HOME; });
+  const { plan } = require('../src/lib/music/beatSteps.js');
+  // The round is drawn at random. A worked example shows its answer and has no beats to play, so it stays out of this one.
+  const pool = globalThis.poolForSkill;
+  globalThis.poolForSkill = (skill) => pool(skill).filter((it) => it.kind !== 'worked_example');
+  env.$('.niche[data-s="addition"]').click();
+  const pad = () => env.$('.bs'), shut = () => pad().classList.contains('shut'), drum = () => env.$('.bs-drum');
+  const solve = () => { const it = env.current(); type(env, it.answer); env.$('#chk').click(); pass(4000); env.$('#chk').click(); return it; };
+
+  // 1: open from the start. The known part sounds, then each tap adds one beat, and the sum appears at the end.
+  const first = env.current(), spec = plan(first), taps = spec.rows.flatMap((r) => r.cells).filter((c) => c.does).length;
+  assert.equal(shut(), false);
+  pass(9000);
+  assert.ok(pad().classList.contains('wait'));
+  for (let i = 0; i < taps; i++) drum().click();
+  assert.equal(env.root.querySelectorAll('.bs-c.done').length + env.root.querySelectorAll('.bs-c.off').length, taps);
+  assert.ok(pad().classList.contains('full'));
+  type(env, first.answer);
+  env.$('#chk').click();
+  assert.match(env.$('.q').textContent + env.$('.bs-say').textContent, new RegExp(`${first.answer}`));
+  pass(4000);
+  env.$('#chk').click(); // «הבא»
+  solve();
+
+  // 3: closed. A mistake opens the beats, and the text hint is kept for the second press on «רמז».
+  const third = env.current();
+  assert.equal(shut(), true);
+  type(env, third.answer === 98 ? 99 : 98);
+  env.$('#chk').click();
+  assert.equal(shut(), false);
+  assert.match(env.$('.bs-say').textContent, /עוֹד לֹא/);
+  assert.notEqual(env.$('#hint').textContent, third.hint);
+  env.$('.tip').click();
+  assert.equal(env.$('#hint').textContent, third.hint);
+  type(env, third.answer);
+  env.$('#chk').click();
+  pass(4000);
+  env.$('#chk').click(); // «הבא»
+  solve();
+
+  // 5: the twin, with other numbers and without beats.
+  const alone = env.current();
+  assert.equal(shut(), true);
+  assert.equal(plan(alone).kind, plan(third).kind);
+  assert.notEqual(alone.prompt, third.prompt);
+
+  // Twice wrong: the way is counted on the beats before the round goes on.
+  for (let i = 0; i < 2; i++) { type(env, alone.answer === 98 ? 99 : 98); env.$('#chk').click(); }
+  pass(5000);
+  assert.ok(env.root.querySelectorAll('.bs-c.counted').length > 0);
+});
+
+test('grade א׳: as many beats sound as are played, a shape is walked around, and quiet mode only shows them', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const env = page({ grade: 'א' }), pads = require('../src/components/BeatStepsPad.js'), played = [];
+  globalThis.playVoice = (_, voice, hz) => played.push([voice, hz]);
+  t.after(() => { delete globalThis.playVoice; delete globalThis.__mmAudioMuted; });
+  const show = (prompt) => {
+    const card = env.doc.createElement('div');
+    card.innerHTML = '<p class="q"></p><div class="ans"></div>';
+    const pad = pads.mount(card, globalThis.itemsForGrade('א').find((it) => it.prompt === prompt), { at: 0, round: [] });
+    for (let i = 0; i < 8000; i += 50) t.mock.timers.tick(50);
+    return { card, pad };
+  };
+  show('2 + 3 = ?');
+  assert.equal(played.length, 2);
+  played.length = 0;
+  const { card } = show('למחומש יש כמה צלעות?');
+  assert.equal(card.querySelectorAll('line').length, 5);
+  assert.equal(played.length, 0);
+  for (let i = 0; i < 5; i++) card.querySelector('.bs-drum').click();
+  assert.equal(played.length, 5);
+  played.length = 0;
+  globalThis.__mmAudioMuted = true;
+  const still = show('2 + 3 = ?');
+  still.card.querySelector('.bs-drum').click();
+  assert.equal(still.card.querySelectorAll('.done').length, 1);
+  assert.equal(played.length, 0);
 });

@@ -26,7 +26,7 @@
     return f(given, expected);
   }
   function itemsFor(grade) {
-    const f = typeof root.itemsForGrade === 'function' ? root.itemsForGrade : require('../lib/banks.js').itemsForGrade;
+    const f = typeof root.practiceForGrade === 'function' ? root.practiceForGrade : require('../lib/banks.js').practiceForGrade;
     return f(grade).filter(PL.playable);
   }
 

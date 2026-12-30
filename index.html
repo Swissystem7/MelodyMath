@@ -615,9 +615,9 @@ body.text-large, body.text-large button, body.text-large input, body.text-large 
     <h3 id="qrTitle">שיתוף מהיר לכיתה ולהורים</h3>
     <p class="note">סרקו ישירות מהטלפון או הטאבלט כדי לפתוח את התרגול ללא התקנה וללא רישום:</p>
     <div class="tabs" style="display:flex;gap:6px;margin:10px 0;justify-content:center">
-      <button type="button" id="qrModeApp" class="tab active" style="padding:6px 10px;font-size:.85rem">📱 קישור לאתר</button>
-      <button type="button" id="qrModeExport" class="tab" style="padding:6px 10px;font-size:.85rem">📤 ייצוא ב-QR</button>
-      <button type="button" id="qrModeImport" class="tab" style="padding:6px 10px;font-size:.85rem">📥 ייבוא מ-QR</button>
+      <button type="button" id="qrModeApp" aria-pressed="true" class="tab active" style="padding:6px 10px;font-size:.85rem">📱 קישור לאתר</button>
+      <button type="button" id="qrModeExport" aria-pressed="false" class="tab" style="padding:6px 10px;font-size:.85rem">📤 ייצוא ב-QR</button>
+      <button type="button" id="qrModeImport" aria-pressed="false" class="tab" style="padding:6px 10px;font-size:.85rem">📥 ייבוא מ-QR</button>
     </div>
     <div id="qrPaneApp">
       <div class="qr-box">
@@ -642,7 +642,7 @@ body.text-large, body.text-large button, body.text-large input, body.text-large 
       <span id="qrExportMsg" class="who-status" role="status" aria-live="polite"></span>
     </div>
     <div id="qrPaneImport" class="hidden">
-      <p class="note">הדביקו כאן מחרוזת שיתוף שסרקתם או קיבלתם מטאבלט אחר:</p>
+      <label class="note" for="qrImportInput">הדביקו כאן מחרוזת שיתוף שסרקתם או קיבלתם מטאבלט אחר:</label>
       <textarea id="qrImportInput" rows="3" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:8px;font-family:monospace;font-size:.85rem" placeholder="הדביקו כאן קוד QR או מחרוזת #import=..."></textarea>
       <div class="share-actions" style="margin-top:10px">
         <button type="button" id="qrImportSubmitBtn" class="primary">📥 ייבוא נתונים עכשיו</button>
@@ -689,6 +689,7 @@ body.text-large, body.text-large button, body.text-large input, body.text-large 
 <nav class="more-nav" aria-label="דפים במוצר היסודי">
   <a class="navcard" href="program.html"><strong>תוכנית הלימודים א׳–ו׳</strong><span>כל נושא בסדר של תוכנית משרד החינוך: קישור לסעיף הרשמי ולתרגולים באפליקציה.</span></a>
   <a class="navcard" href="curriculum.html"><strong>כיסוי תוכנית ומוקדי כשל</strong><span>מיפוי ראמ״ה ומיצ״ב לכיתות א׳–ו׳: מוקדי כשל ומענה מוזיקלי מותאם.</span></a>
+  <a class="navcard" href="music-map.html"><strong>מפת הקשר: מתמטיקה ומוזיקה</strong><span>לכל נושא בכיתות א׳–ו׳: הרכיב המוזיקלי שמלמד אותו ותרגיל לדוגמה.</span></a>
   <a class="navcard" href="check.html"><strong>בדיקה לפני ואחרי יחידה</strong><span>8 שאלות קצרות לפני ואחרי יחידה, נשמרות במכשיר. ללא מוזיקה.</span></a>
   <a class="navcard" href="offer.html"><strong>ניסוי כיתתי · 4 שבועות · חינם</strong><span>מכתב מוכן למנהל/ת ודף אחד להדפסה. בלי חשבונית ובלי טענת יעילות.</span></a>
   <a class="navcard" href="frequency.html"><strong>מעבדת תדרים · העשרה ה׳–ו׳</strong><span>אוקטבה פי 2, קווינטה 3:2, טור הרמוני ומונוכורד. שומעים את היחס ומחשבים אותו.</span></a>
@@ -942,7 +943,7 @@ body.text-large, body.text-large button, body.text-large input, body.text-large 
     <button type="button" id="noteSave" class="secondary">שמירת ההערה</button>
     <button type="button" id="parentMake" class="secondary">הצגת המכתב</button>
     <button type="button" id="parentPrint">הדפסת המכתב</button>
-    <span id="noteMsg" class="who-status"></span>
+    <span id="noteMsg" class="who-status" role="status"></span>
   </div>
   <div id="parentLetter" class="hidden" aria-live="polite"></div>
 </div>
@@ -1050,6 +1051,7 @@ body.text-large, body.text-large button, body.text-large input, body.text-large 
 <script src="src/lib/teacherStore.js"></script>
 <script src="src/lib/qrSync.js"></script>
 <script src="src/lib/curriculum/grade6.js"></script>
+<script src="src/lib/curriculum/notThisYear.js"></script>
 <script src="src/lib/curriculum/grade1.js"></script>
 <script src="src/lib/curriculum/grade4.js"></script>
 <script src="src/lib/curriculum/grade5.js"></script>
@@ -1745,7 +1747,7 @@ $('rmPlanCheck').onclick=rpCheck;$('rmPlanAnswer').onkeydown=e=>{if(e.key==='Ent
 let mixtapeSession=null,mixtapeBusy=false;
 function mixtapeMasteredIds(){try{const t=window.mmMasteryTracker;return t&&typeof t.getAllReports==='function'?t.getAllReports().filter(r=>r&&r.mastered).map(r=>r.topicId).filter(Boolean):[]}catch(e){return[]}}
 function mixtapePrimary(item){if(!item||!item.music)return false;try{if(typeof waysCarried==='function'&&typeof primaryWays==='function'&&typeof mechanismOf==='function'&&typeof MUSIC_DOSAGE!=='undefined'){return primaryWays(waysCarried(item.grade,item.standard)).map(w=>Array.isArray(w)?w[0]:w).indexOf(item.music)>=0&&MUSIC_DOSAGE.primary.indexOf(mechanismOf(item.music))>=0}}catch(e){}return true}
-function mixtapePool(){if(typeof itemsForGrade!=='function'||typeof itemsForTopic!=='function'||typeof rowsForGrade!=='function')return[];const base=itemsForGrade(selectedGrade),out=[];rowsForGrade(selectedGrade).forEach(row=>{itemsForTopic(row.topicId,base).forEach(it=>{out.push(Object.assign({},it,{topicId:row.topicId}))})});return out}
+function mixtapePool(){if(typeof itemsForGrade!=='function'||typeof itemsForTopic!=='function'||typeof rowsForGrade!=='function')return[];const base=practiceForGrade(selectedGrade),out=[];rowsForGrade(selectedGrade).forEach(row=>{itemsForTopic(row.topicId,base).forEach(it=>{out.push(Object.assign({},it,{topicId:row.topicId}))})});return out}
 function refreshMixtapeGate(){if(typeof MM_MIXTAPE==='undefined'||!$('mixtapeStart'))return;const open=MM_MIXTAPE.canUnlock(mixtapeMasteredIds());$('mixtapeStart').disabled=!open;show('mixtapeLock',!open)}
 function renderMixtape(){const s=mixtapeSession,it=s&&s.current;if(!it)return;const intro=MM_MIXTAPE.sessionIntro(s),row=typeof topicById==='function'?topicById(intro.topicId):null;$('mixtapeTag').textContent=(row?row.topic:intro.topicId||'')+(intro.wayTag?' · '+intro.wayTag:'');$('mixtapeCounter').textContent=`תרגיל ${s.index+1} מתוך ${s.items.length}`;setMath($('mixtapePrompt'),it.prompt);$('mixtapeAnswer').value='';$('mixtapeAnswer').disabled=false;$('mixtapeCheck').disabled=false;show('mixtapeFeedback',false);if(!prefsNow().quiet&&typeof maybeHear==='function')maybeHear(it);setTimeout(()=>$('mixtapeAnswer').focus(),0)}
 function startMixtape(){if(mixtapeBusy||typeof MM_MIXTAPE==='undefined')return;const quiet=!!prefsNow().quiet,mix=MM_MIXTAPE.buildMixtape({items:mixtapePool(),masteredTopicIds:mixtapeMasteredIds(),grade:selectedGrade,seed:Date.now()&0x7fffffff,silent:quiet,primaryWaysFor:mixtapePrimary});if(!mix.ok){$('mixtapeLock').textContent=mix.reason==='locked'?'המיקסטייפ נפתח אחרי ששולטים בשני נושאים':'אין עדיין מספיק תרגילים במיקסטייפ';show('mixtapeLock',true);return}mixtapeSession=MM_MIXTAPE.createSession(mix);mixtapeBusy=true;show('mixtapeCard',false);show('mixtapePlay',true);renderMixtape()}
@@ -2085,7 +2087,10 @@ function switchQrMode(mode){
   const tabs = { app: $('qrModeApp'), export: $('qrModeExport'), import: $('qrModeImport') };
   Object.keys(panes).forEach(k => {
     if(panes[k]) panes[k].classList.toggle('hidden', k !== mode);
-    if(tabs[k]) tabs[k].classList.toggle('active', k === mode);
+    if(tabs[k]){
+      tabs[k].classList.toggle('active', k === mode);
+      tabs[k].setAttribute('aria-pressed', String(k === mode));
+    }
   });
 }
 if($('qrModeApp')) $('qrModeApp').onclick = () => switchQrMode('app');
@@ -2161,7 +2166,8 @@ if($('qrModal')){
   $('qrModal').onclick=(e)=>{if(e.target===$('qrModal'))closeQrModal()};
   $('qrModal').addEventListener('keydown',(e)=>{
     if(e.key==='Tab'){
-      const focusable=$('qrModal').querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      const controls=$('qrModal').querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      const focusable=Array.from(controls).filter(el=>!el.disabled && el.getClientRects().length);
       if(!focusable.length) return;
       const first=focusable[0], last=focusable[focusable.length-1];
       if(e.shiftKey && document.activeElement===first){
@@ -2310,7 +2316,7 @@ if($('certPrint'))$('certPrint').onclick=function(){
 function beatPool(){
   const pack=$('beatPack')?$('beatPack').value:'class';
   let pool;
-  if(pack==='grade') pool=itemsForGrade(selectedGrade);
+  if(pack==='grade') pool=practiceForGrade(selectedGrade);
   else if(pack==='multiplication' || pack==='division' || pack==='basic_fractions') pool=rowsOf(pack);
   else if(pack==='regroup') pool=regroupItems();
   else pool=classItems();
@@ -3984,5 +3990,5 @@ try{const q=new URLSearchParams(location.search),card=q.get('screen')&&MM_BALANC
   else boot();
 })();
 </script>
-<script src="src/components/songHomeArt.js"></script><script src="src/components/SongHome.js"></script>
+<script src="src/components/songHomeArt.js"></script><script src="src/lib/music/beatSteps.js"></script><script src="src/components/BeatStepsPad.js"></script><script src="src/components/SongHome.js"></script>
 </body></html>

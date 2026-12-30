@@ -38,6 +38,43 @@ test('the service worker precaches files that exist on disk', () => {
   });
 });
 
+// Drop every closed <!-- ... --> span by scanning, as in gradeRangeNav.test.js;
+// an unclosed <!-- is kept, so nothing after it is silently skipped.
+function stripComments(html) {
+  let out = '';
+  let i = 0;
+  for (;;) {
+    const start = html.indexOf('<!--', i);
+    const end = start === -1 ? -1 : html.indexOf('-->', start + 4);
+    if (end === -1) return out + html.slice(i);
+    out += html.slice(i, start);
+    i = end + 3;
+  }
+}
+
+test('ASSETS matches local page scripts and their browser imports in both directions', () => {
+  const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+  const assets = read('sw.js').match(/const ASSETS = \[([\s\S]*?)\];/)[1];
+  const cached = [...assets.matchAll(/'\.\/([^']+\.js(?:\?[^']*)?)'/g)].map(m => m[1]);
+  const loaded = new Set();
+  function visit(file) {
+    const source = stripComments(read(file.split('?')[0]));
+    // CommonJS require() branches are for Node. Browsers use globals or ES imports.
+    const references = /(?:<script\b[^>]*?\bsrc\s*=\s*|\bimport\s*\(?\s*|\bfrom\s+)['"]([^'"]+\.js(?:\?[^'"]*)?)['"]/gi;
+    for (const [, ref] of source.matchAll(references)) {
+      const url = new URL(ref, 'https://local/' + file);
+      if (url.origin !== 'https://local') continue;
+      const key = url.pathname.slice(1) + url.search;
+      if (loaded.has(key)) continue;
+      loaded.add(key);
+      visit(key);
+    }
+  }
+  for (const page of fs.readdirSync(root).filter(name => name.endsWith('.html'))) visit(page);
+  visit('pilot/index.html');
+  assert.deepEqual(cached.sort(), [...loaded].sort());
+});
+
 test('shared chrome registers the service worker', () => {
   const core = fs.readFileSync(path.join(root, 'src/lib/core.js'), 'utf8');
   assert.match(core, /serviceWorker/);
@@ -160,6 +197,7 @@ test('every entry page links the manifest, icon and iOS install tags without dro
     'frequency.html': '',
     'privacy.html': '',
     'program.html': '',
+    'music-map.html': '',
     'check.html': '',
     'demo.html': '',
     '807.html': '',

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
-const pages = ['curriculum.html', 'landing.html', 'offer.html', 'frequency.html', 'program.html'];
+const pages = ['curriculum.html', 'landing.html', 'offer.html', 'frequency.html', 'program.html', 'music-map.html'];
 
 test('no card that shows theme ink keeps a fixed pale background', () => {
   for (const page of pages) {

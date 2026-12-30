@@ -11,7 +11,7 @@ const banks = require('../src/lib/banks.js');
 
 const root = path.join(__dirname, '..');
 const OLD_RANGE = /א׳–ד׳/;
-const PAGES = ['index.html', 'program.html', 'curriculum.html', 'landing.html',
+const PAGES = ['index.html', 'program.html', 'curriculum.html', 'music-map.html', 'landing.html',
   'offer.html', 'functions.html', '807.html', 'frequency.html'];
 
 // Drop every closed <!-- ... --> span by scanning (no regex replace, CodeQL

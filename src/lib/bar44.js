@@ -177,12 +177,13 @@
   function getEquivalentFractions(raw) {
     const f = parseFraction(raw);
     if (!f) return [];
-    const val = f.n / f.d;
     const candidates = ['1/8', '2/8', '3/8', '4/8', '5/8', '6/8', '7/8', '8/8', '1/4', '2/4', '3/4', '4/4', '1/2', '2/2', '1'];
     const res = [];
     candidates.forEach((c) => {
-      const pc = parseFraction(c);
-      if (pc && Math.abs((pc.n / pc.d) - val) < 0.0001 && res.indexOf(c) === -1) {
+      // Exact equivalence by integer cross-multiplication (sameFraction):
+      // 2/8 is 1/4 because 2*4 === 1*8. Never a float quotient with a
+      // tolerance — a near-miss like 10001/20000 is not 1/2.
+      if (sameFraction(c, raw) && res.indexOf(c) === -1) {
         res.push(c);
       }
     });

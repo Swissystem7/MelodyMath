@@ -304,3 +304,34 @@ test('bindBar44 interactive paint binds cell taps and reports the chosen fractio
   assert.match(root.innerHTML, /מלא: 5\/8 מהתיבה/);
   assert.deepEqual(picks, [['5/8', 5]]);
 });
+
+test('a bar of eighths sums to exactly 1 — no float rounding anywhere', () => {
+  // eight eighths fill the bar exactly, counted in integer eighths
+  const eightEighths = Array(8).fill('1/8');
+  const totalEighths = eightEighths.reduce((sum, f) => sum + bar.eighthsOf(f), 0);
+  assert.equal(totalEighths, 8);
+  assert.equal(bar.fractionFromEighths(totalEighths), '1');
+  assert.equal(bar.sameFraction('8/8', '1'), true);
+  // 1/2 + 1/4 + 1/8 + 1/8 is exactly one bar (4 + 2 + 1 + 1 eighths)
+  const mixed = ['1/2', '1/4', '1/8', '1/8'].reduce((sum, f) => sum + bar.eighthsOf(f), 0);
+  assert.equal(mixed, 8);
+  assert.equal(bar.fractionFromEighths(mixed), '1');
+  // and 7/8 is NOT 1: it is one eighth short, by exact comparison
+  assert.equal(bar.sameFraction('7/8', '1'), false);
+  assert.equal(bar.compareFractions('7/8', '1'), -1);
+  assert.equal(bar.fractionFromEighths(7), '7/8');
+});
+
+test('getEquivalentFractions is exact: a near-miss is not an equivalent', () => {
+  // 10001/20000 = 0.50005 — within the old 0.0001 float tolerance of 1/2,
+  // so the float comparison wrongly listed 1/2, 2/4 and 4/8 as equivalents.
+  // Exact cross-multiplication must list none of them.
+  const nearMiss = bar.getEquivalentFractions('10001/20000');
+  assert.equal(nearMiss.includes('1/2'), false);
+  assert.equal(nearMiss.includes('2/4'), false);
+  assert.equal(nearMiss.includes('4/8'), false);
+  assert.deepEqual(nearMiss, []);
+  // true equivalents still resolve exactly, eighths included
+  assert.ok(bar.getEquivalentFractions('3/8').includes('3/8'));
+  assert.ok(bar.getEquivalentFractions('6/8').includes('3/4'));
+});
