@@ -141,3 +141,24 @@ test('FractionBarPad exercises include multi-bar target >1 and render mixed numb
   assert.equal(filled.status, 'exact');
   assert.equal(filled.sound, 'cadence');
 });
+
+test('checkFill: a bar of eighths is exact only at exactly 1', () => {
+  // eight eighths = exactly one bar
+  const eight = fb.checkFill(Array(8).fill('1/8'));
+  assert.equal(eight.status, 'exact');
+  assert.equal(eight.sum, '1');
+  assert.equal(eight.diff, '0');
+  // 1/2 + 1/4 + 1/8 + 1/8 = exactly one bar
+  const mixed = fb.checkFill(['1/2', '1/4', '1/8', '1/8']);
+  assert.equal(mixed.status, 'exact');
+  assert.equal(mixed.sum, '1');
+  // seven eighths is under by exactly 1/8 — never rounded up to a full bar
+  const seven = fb.checkFill(Array(7).fill('1/8'));
+  assert.equal(seven.status, 'under');
+  assert.equal(seven.sum, '7/8');
+  assert.equal(seven.diff, '1/8');
+  // nine eighths is over by exactly 1/8
+  const nine = fb.checkFill(Array(9).fill('1/8'));
+  assert.equal(nine.status, 'over');
+  assert.equal(nine.diff, '1/8');
+});
