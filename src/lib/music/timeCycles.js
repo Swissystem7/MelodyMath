@@ -73,7 +73,7 @@
       return { unit: 'min', strokes: n / 5, startAt: 0, value: n, asked: 'small' };
     }
     if (/כמה חצאי שעה יש בשעה/.test(p)) return { unit: 'min', strokes: 12, startAt: 0, value: 2, asked: 'halves' };
-    if (/חצי שעה ועוד שיר ארוך חצי שעה/.test(p)) return { unit: 'min', strokes: 12, startAt: 0, value: 60, asked: 'small' };
+    if (/חצי שעה ועוד שיר שאורכו חצי שעה/.test(p)) return { unit: 'min', strokes: 12, startAt: 0, value: 60, asked: 'small' };
     if ((m = /כמה דקות יש (ב־(\d+) שעות|ב־1 שעה|בחצי שעה|ברבע שעה)/.exec(p))) {
       const strokes = m[2] ? Number(m[2]) * 12 : /ב־1 שעה/.test(m[1]) ? 12 : /בחצי/.test(m[1]) ? 6 : 3;
       return { unit: 'min', strokes: strokes, startAt: 0, value: strokes * 5, asked: 'small' };

@@ -73,7 +73,7 @@ test('the circle from a radius: two radii meet at the centre gong; back from the
   const back = ev('sectorAsNote', 'היקף המעגל 62.8 ס״מ. מה הרדיוס בס״מ? (π ≈ 3.14)', 10);
   assert.equal(stage(back, 'radius').length, 1);
   assert.equal(stage(ev('sectorAsNote', 'רדיוס מעגל הקווינטות 5 ס״מ. מה הקוטר בס״מ?', 10), 'radius').length, 2);
-  assert.equal(stage(ev('sectorAsNote', 'ארבעה עיגולים חופפים ברדיוס 3.5 ס״מ צמודים זה לזה בתוך ריבוע, שניים בכל שורה. מה אורך צלע הריבוע בס״מ?', 14), 'radius').length, 4);
+  assert.equal(stage(ev('sectorAsNote', 'ארבעה עיגולים ברדיוס 3.5 ס״מ צמודים זה לזה בתוך ריבוע, שניים בכל שורה, ומשיקים לצלעותיו. מה אורך הצלע בס״מ?', 14), 'radius').length, 4);
 });
 
 test('naming the parts of a circle: the path is heard — centre gong, straight dabke, hora along, a clap on the circle', () => {
