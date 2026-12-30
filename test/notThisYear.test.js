@@ -13,17 +13,21 @@ const PL = require('../src/components/PlayLoopScreen');
 const all = B.allItems();
 const hidden = (list) => list.filter((it) => N.isHidden(it)).map((it) => it.id);
 
-test('61 exercises, each a real one, and none is gone from the bank', () => {
-  assert.equal(N.ids().length, 61);
-  assert.equal(new Set(N.ids()).size, 61);
+test('35 exercises, each a real one, and none is gone from the bank', () => {
+  assert.equal(N.ids().length, 35);
+  assert.equal(new Set(N.ids()).size, 35);
   N.ids().forEach((id) => assert.ok(all.some((it) => it.id === id), id));
   assert.equal(all.length, 1379);
-  assert.equal(hidden(B.GRADES.flatMap((g) => B.itemsForGrade(g))).length, 61);
-  assert.equal(N.whyOf('ו-place_value-1073'), 'newOnly');
+  assert.equal(hidden(B.GRADES.flatMap((g) => B.itemsForGrade(g))).length, 35);
+  assert.equal(N.whyOf('ה-decimals-1005'), 'later');
+  assert.equal(N.whyOf('ד-data-945'), 'middle');
+  // audited back into practice on 30.12.2026: core for their grade
+  assert.equal(N.whyOf('ו-place_value-1073'), null);
+  assert.equal(N.whyOf('א-word_problems-249'), null);
   assert.equal(N.whyOf('א-counting-0'), null);
   assert.equal(N.isHidden(null), false);
   // ids are positions: these questions show that the list still points at the right ones
-  const ask = { 'א-word_problems-1355': /כמה לתום/, 'ב-measurement-740': /50 אגורות/, 'ד-data-945': /דיאגרמת העוגה/, 'ה-data-1331': /שכיחים/, 'ו-place_value-1375': /הרומית/ };
+  const ask = { 'ה-decimals-1005': /2\.5/, 'א-geometry-307': /60 מעלות/, 'ד-data-945': /דיאגרמת העוגה/, 'ה-data-1331': /שכיחים/, 'ו-geometry-1147': /90/ };
   Object.keys(ask).forEach((id) => assert.match(all.find((it) => it.id === id).prompt, ask[id]));
 });
 
@@ -69,15 +73,19 @@ test('every skill of every grade still has practice at each level it had', () =>
 
 test('coverage still counts the whole bank', () => {
   assert.equal(B.coverageByGrade()['ו'].geometry.total, 37);
-  assert.equal(B.rowsOf('geometry', 'ו').length, 27);
+  assert.equal(B.rowsOf('geometry', 'ו').length, 34);
 });
 
-test('when the programme-year marking is here, both say the same', () => {
+test('the programme-year marks and the hide list differ on purpose since the 30.12 audit', () => {
   let Y = null;
   try { Y = require('../src/lib/curriculum/programYear'); } catch (e) { return; }
-  const want = all.filter((it) => ['later', 'newOnly', 'other'].includes(Y.yearOf(it).status)).map((it) => it.id).sort();
-  assert.deepEqual(N.ids().slice().sort(), want);
-  all.filter((it) => N.whyOf(it.id)).forEach((it) => assert.equal(N.whyOf(it.id), Y.yearOf(it).status, it.id));
+  // nothing the marker calls this year's material, or plain review, is hidden
+  all.filter((it) => N.isHidden(it)).forEach((it) => assert.ok(['later', 'newOnly', 'other'].includes(Y.yearOf(it).status), it.id));
+  // the audit of 30.12.2026 (report.md) brought exactly 26 marked exercises
+  // back into practice; any other drift between the layers fails here
+  const backIn = all.filter((it) => ['later', 'newOnly', 'other'].includes(Y.yearOf(it).status) && !N.isHidden(it)).map((it) => it.id);
+  assert.equal(backIn.length, 26);
+  ['א-word_problems-249', 'ו-geometry-610', 'ו-place_value-1073'].forEach((id) => assert.ok(backIn.includes(id), id));
 });
 
 test('index.html loads the list before the bank and draws practice without them; sw.js caches it', () => {
@@ -97,6 +105,6 @@ test('in the browser, as plain scripts, the bank finds the list', () => {
   ['notThisYear', 'grade6', 'grade1', 'grade4', 'grade5', 'grade3', 'grade2'].forEach((f) => run('src/lib/curriculum/' + f + '.js'));
   run('src/lib/exercises/explorerBank.js');
   run('src/lib/banks.js');
-  assert.equal(root.MM_NOT_THIS_YEAR.ids().length, 61);
-  assert.equal(root.itemsForGrade('ו').length - root.practiceForGrade('ו').length, 21);
+  assert.equal(root.MM_NOT_THIS_YEAR.ids().length, 35);
+  assert.equal(root.itemsForGrade('ו').length - root.practiceForGrade('ו').length, 8);
 });
