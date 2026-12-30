@@ -62,6 +62,16 @@ test('the page shows every topic of every grade with its musical part, exercise 
   });
 });
 
+test('the page writes exactly the module\'s tables: one source link per topic, notes only where a row has one', () => {
+  const html = map.GRADES.map((g) => map.gradeHtml(g));
+  assert.equal(renderPage().musicMap.innerHTML, html.join(''));
+  map.GRADES.forEach((g, i) => {
+    const rows = map.rowsForGrade(g);
+    assert.deepEqual([...html[i].matchAll(/href="([^"]+)" target="_blank" rel="noopener"/g)].map((m) => m[1]), rows.map((r) => r.sourceUrl), g);
+    assert.equal(html[i].split('class="map-note"').length - 1, rows.filter((r) => r.note).length, g);
+  });
+});
+
 test('all six musical parts are used', () => {
   assert.deepEqual([...new Set(map.ROWS.map((r) => r.componentHe))].sort(), PARTS.slice().sort());
 });
