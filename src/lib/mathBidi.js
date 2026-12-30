@@ -13,8 +13,9 @@
   const OPERAND = '\\(?(?:\\d+(?:[.,/]\\d+)*|[?☐□_]+|[½⅓⅔¼¾⅕⅛])\\)?';
   // A colon followed by a space is a Hebrew label ("בדילוגי 2: 50, 48"), not
   // division; "3:00" and "10 : 2" still count. "שארית" is the word operator of
-  // a division with remainder: without it "3 שארית 2" reorders to "2 שארית 3"
-  // in the RTL page and reads as the wrong answer (see #93).
+  // a division with remainder (see #93), but the word itself is Hebrew: inside one
+  // left-to-right run the browser shows "3 שארית 2" as "שארית 2 3". So the numbers on
+  // its two sides are left-to-right and the word stands between them in the page's order.
   // "=" before a lone "?" is prompt punctuation, not part of the numeric run.
   // Hyphen/colon are not operators inside Hebrew words (ו-5, למשל:).
   const OPERATOR = '(?:'
@@ -30,6 +31,9 @@
   const TRAILING_EQ_Q = /^ = \?$/;
 
   function mathRunSpan(s, run, at) {
+    // «(כתבו כמו 3 שארית 2)»: a bracket the Hebrew around the run opened stays with the Hebrew.
+    const opened = run.split('(').length, closed = run.split(')').length;
+    if (closed > opened && run.endsWith(')')) return run.slice(0, -1);
     if (!HEBREW.test(s.slice(0, at)) && TRAILING_EQ_Q.test(s.slice(at + run.length))) {
       return run + ' = ?';
     }
@@ -56,8 +60,13 @@
     let last = 0;
     s.replace(MATH_RUN, function (run, at) {
       const span = mathRunSpan(s, run, at);
+      const ltr = function (t) { return '<span class="math-ltr" dir="ltr">' + escapeHtml(t) + '</span>'; };
+      // «1 ו־3/4 + 1/2»: the mixed number is read with the Hebrew around it, right to
+      // left. As one left-to-right run the 1 would land beside the wrong fraction.
+      const mixed = /\d ו־$/.test(s.slice(0, at)) || (/\d$/.test(run) && /^ ו־\d/.test(s.slice(at + run.length)));
       out += escapeHtml(s.slice(last, at))
-        + '<span class="math-ltr" dir="ltr">' + escapeHtml(span) + '</span>';
+        + (mixed ? span.split(/(\d+(?:[.,/]\d+)*)/).map(function (t, i) { return i % 2 ? ltr(t) : escapeHtml(t); }).join('')
+          : span.split(/(\s*שארית\s*)/).map(function (t, i) { return i % 2 ? escapeHtml(t) : ltr(t); }).join(''));
       last = at + span.length;
       return run;
     });
