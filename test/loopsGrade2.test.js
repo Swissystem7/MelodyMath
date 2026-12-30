@@ -90,3 +90,20 @@ test('edge cases: one per answer type', () => {
   assert.equal(adaptive.isCorrect('11', '12'), false);
   assert.equal(adaptive.isCorrect('12', '12'), true);
 });
+
+test('wiring: the set is reachable through banks.js', () => {
+  const banks = require('../src/lib/banks');
+  const inBank = banks.allItems().filter((it) => it.grade === 'ב' && it.skill === 'patterns');
+  assert.equal(inBank.length, 10, 'all ten loops items ship in the bank');
+  // the bank copies carry the set's prompts and answers, in order
+  assert.deepEqual(inBank.map((it) => it.prompt), items.map((it) => it.prompt));
+  assert.deepEqual(inBank.map((it) => String(it.answer)), items.map((it) => String(it.answer)));
+  for (const it of inBank) {
+    assert.equal(it.standard, banks.ST.PATTERN);
+    assert.ok(it.id.startsWith('ב-patterns-'), it.id);
+    assert.equal(adaptive.isCorrect(typeof it.answer === 'boolean' ? (it.answer ? 'כן' : 'לא') : it.answer, it.answer, it), true, it.id);
+  }
+  // practice can actually reach them under the grade-2 patterns skill
+  assert.equal(banks.practiceItems(['patterns'], 'ב').length, 10);
+  assert.ok(banks.skillsForGrade('ב').includes('patterns'));
+});
