@@ -379,5 +379,6 @@ test('a tick is as wide as its own step, and close numbers stand in two rows', (
   assert.match(html(10), /class="nline-rail" style="--steps:10"/);
   assert.match(html(100), /class="nline-rail" style="--steps:100"/);
   const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/lib/print.css'), 'utf8');
+  assert.match(css, /\.nline-tick span:not\(\.sr-only\)\{[^}]*pointer-events:none/); // a label may reach over its neighbour, a tap on it does not
   assert.match(css, /\.nline-rail \.nline-tick\{[^}]*width:min\(44px,calc\(100% \/ var\(--steps,1\)\)\);min-width:0\}/);
 });
