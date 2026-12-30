@@ -149,7 +149,7 @@
 
   const GRADE_SKILLS = {
     'א': ['counting', 'addition', 'subtraction', 'number_line', 'word_problems', 'measurement', 'geometry', 'data'],
-    'ב': ['addition', 'subtraction', 'multiplication', 'division', 'place_value', 'word_problems', 'geometry', 'measurement', 'data'],
+    'ב': ['addition', 'subtraction', 'multiplication', 'division', 'place_value', 'word_problems', 'geometry', 'measurement', 'data', 'patterns'],
     // ג׳ and ד׳ carry measurement items (minutes and area; unit changes and
     // the calendar). The skill has to be listed here too, or the diagnostic —
     // and with it the personal practice plan it feeds — never reaches them.
@@ -2126,6 +2126,7 @@
   );
 
   SKILL_HE.even_odd = 'זוגי/אי־זוגי';
+  SKILL_HE.patterns = 'לופים ודגמים חוזרים';
   // The original tools stay in index.html. Specs live in explorerBank.js.
   const EXPLORER = (typeof module === 'object' && module.exports)
     ? require('./exercises/explorerBank')
@@ -2585,6 +2586,23 @@
     mean: [MATH_IN_MUSIC_SRC, 'A'], meanBpm: [MATH_IN_MUSIC_SRC, 'A'], tempo: [MATH_IN_MUSIC_SRC, 'A'],
     ratioHz: ['interplay2024', 'R'], circleFifths: ['interplay2024', 'A'],
   };
+  // Grade-2 loops set (#1195): the set lives in exercises/loopsGrade2.js
+  // and registers here, after every other item source, so no existing
+  // item id moves. Specs ship through the same I() conversion as the
+  // explorerBank specs above; the extra musicForLate() pass stamps each
+  // item with the grade-ב׳ PATTERN way of its level (grade2Music).
+  const LOOPS_G2 = (typeof module === 'object' && module.exports)
+    ? require('./exercises/loopsGrade2')
+    : (typeof globalThis !== 'undefined' ? globalThis.MM_LOOPS_GRADE2 : null);
+  if (LOOPS_G2 && typeof LOOPS_G2.getItems === 'function') {
+    LOOPS_G2.getItems().forEach((s) => {
+      RAW.push(I(s.grade, 'patterns', s.prompt, s.answer, s.hint, {
+        standard: ST.PATTERN, level: s.level, kind: s.kind, pattern: s.pattern,
+      }));
+    });
+    musicForLate();
+  }
+
   RAW.forEach((raw) => {
     const s = raw.music && !raw.musicSrc && ACTIVITY_SOURCES[raw.music];
     if (s) { raw.musicSrc = s[0]; raw.musicEv = s[1]; }

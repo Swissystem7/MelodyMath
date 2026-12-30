@@ -60,6 +60,7 @@
     'mm-cur-14': [['mm-cur-13', 'mm-cur-4', 'mm-cur-7'], 'two-digit addition with regrouping', ['M1', 'M2', 'M3']],
     'mm-cur-15': [['mm-cur-0', 'mm-cur-6'], 'accented beats: skip counting as multiples', ['M2']],
     'mm-cur-16': [['mm-cur-15'], 'beats shared into equal bars', ['M2']],
+    'g2-loops-patterns': [['mm-cur-6', 'mm-cur-15'], 'the repeating unit as a bar: identify it, count it, complete it', ['M2']],
     'mm-cur-17': [['mm-cur-8'], 'polygons and the right angle', ['M3', 'M6']],
     'mm-cur-18': [['mm-cur-9', 'mm-cur-10', 'mm-cur-14'], 'perimeter and the half bar as half hour', ['M2', 'M3']],
     'mm-cur-19': [['mm-cur-11', 'mm-cur-14'], 'sums and change', ['M2']],
@@ -68,7 +69,7 @@
     // ג׳
     'mm-cur-22': [['mm-cur-13'], 'place value to 10,000', ['M2']],
     'mm-cur-23': [['mm-cur-22', 'mm-cur-14'], 'regrouping to 10,000', ['M2']],
-    'mm-cur-24': [['mm-cur-15'], 'bars × beats for the full table', ['M2']],
+    'mm-cur-24': [['mm-cur-15', 'g2-loops-patterns'], 'bars × beats for the full table', ['M2']],
     'mm-cur-25': [['mm-cur-16', 'mm-cur-24', 'mm-cur-22'], 'beats left outside the bar: remainder as part of a bar', ['M2']],
     'mm-cur-26': [['mm-cur-24', 'mm-cur-23'], 'how many times as fast', ['M2']],
     'mm-cur-27': [['mm-cur-17'], 'kinds of angles', ['M3', 'M6']],
