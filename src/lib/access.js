@@ -182,6 +182,7 @@
         if (currentUtterance !== u) return;
         currentUtterance = null;
         isSpeaking = false;
+        if (typeof opts.onEnd === 'function') opts.onEnd();
         processSpeechQueue();
       };
 
