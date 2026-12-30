@@ -74,7 +74,7 @@
     const grade = opts && opts.grade;
     if (pack === 'diag') return BANKS.diagnosticItems(grade);
     if (pack === 'practice') return BANKS.practiceItems(opts.skills, grade);
-    if (pack === 'grade' && grade) return BANKS.itemsForGrade(grade);
+    if (pack === 'grade' && grade) return BANKS.practiceForGrade(grade);
     if (pack === 'gapTargeted' || pack === 'gaps' || pack === 'dataTimeGaps' || pack === 'classGaps'
       || pack === 'remediation' || pack === 'remediationTargeted') {
       return BANKS.gapTargetedItems(opts);

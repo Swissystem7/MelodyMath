@@ -27,8 +27,14 @@ test('what the 2006 documents do not have is marked «לפי התוכנית הח
   const marked = all.filter((it) => Y.yearOf(it).status === 'newOnly');
   assert.ok(marked.every((it) => old.GRADES.includes(it.grade)));
   all.filter((it) => it.widget === 'pie').forEach((it) => assert.equal(Y.yearOf(it).status, 'newOnly', it.id));
-  ['ו-place_value-1073', 'ו-geometry-1147', 'ו-geometry-1152', 'ו-geometry-599', 'ה-data-1047', 'ו-data-1193'].forEach((id) => assert.equal(status(id), 'newOnly', id));
-  assert.equal(marked.length, 29);
+  ['ו-geometry-1147', 'ו-geometry-1152', 'ו-geometry-599', 'ה-data-1047', 'ו-data-1193'].forEach((id) => assert.equal(status(id), 'newOnly', id));
+  assert.equal(marked.length, 25);
+});
+
+test('Roman numerals are review in grade ו: the 2006 grade ה document teaches them', () => {
+  const roman = all.filter((it) => /בשיטה הרומית/.test(it.prompt));
+  assert.equal(roman.length, 4);
+  roman.forEach((it) => { assert.equal(status(it.id), 'earlier', it.id); assert.match(Y.yearOf(it).where, /^ה׳: /); });
 });
 
 test('review and preview follow the 2006 grade that oldProgram.js quotes', () => {
