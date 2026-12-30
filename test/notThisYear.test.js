@@ -81,11 +81,13 @@ test('the programme-year marks and the hide list differ on purpose since the 30.
   try { Y = require('../src/lib/curriculum/programYear'); } catch (e) { return; }
   // nothing the marker calls this year's material, or plain review, is hidden
   all.filter((it) => N.isHidden(it)).forEach((it) => assert.ok(['later', 'newOnly', 'other'].includes(Y.yearOf(it).status), it.id));
-  // the audit of 30.12.2026 (report.md) brought exactly 26 marked exercises
-  // back into practice; any other drift between the layers fails here
+  // the audit of 30.12.2026 (report.md) brought exactly 22 marked exercises
+  // back into practice; any other drift between the layers fails here.
+  // (Four Roman-numeral exercises were re-marked from newOnly to earlier in
+  // #1184, so they no longer count as a gap between the layers.)
   const backIn = all.filter((it) => ['later', 'newOnly', 'other'].includes(Y.yearOf(it).status) && !N.isHidden(it)).map((it) => it.id);
-  assert.equal(backIn.length, 26);
-  ['א-word_problems-249', 'ו-geometry-610', 'ו-place_value-1073'].forEach((id) => assert.ok(backIn.includes(id), id));
+  assert.equal(backIn.length, 22);
+  ['א-word_problems-249', 'ו-geometry-610', 'ו-geometry-599'].forEach((id) => assert.ok(backIn.includes(id), id));
 });
 
 test('index.html loads the list before the bank and draws practice without them; sw.js caches it', () => {
