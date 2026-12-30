@@ -91,3 +91,15 @@ footer a { display: inline-flex; align-items: center; justify-content: center; m
 .mm-pace[data-status="ahead"] .mm-pace-status b { color: var(--good); }
 .mm-pace[data-status="behind"] .mm-pace-status b { color: var(--focus); }
 @media print { .mm-plan { break-inside: avoid; } }
+
+/* Dark: a plain link has no colour of its own, and the browser's blue is unreadable here. */
+@media (prefers-color-scheme: dark) {
+  :where(a) { color: var(--purple); }
+  /* The game cards and the first-visit card stay pale in both themes, so they keep the light ink. */
+  .mm-game, .first-run {
+    --bg: #faf9f5; --card: #ffffff; --ink: #1f1e1d; --muted: #6b6a65; --line: #e8e6dc;
+  }
+  .first-run { color: var(--ink); }
+  /* These two shelves are dark in both themes, and their labels take the card colour. */
+  .xylo-shelf, .rhythm-highway-wrap { --card: #ffffff; }
+}
