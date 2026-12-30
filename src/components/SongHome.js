@@ -107,7 +107,7 @@
     ] },
   ];
   const PAGES = [
-    ['program.html', 'תוכנית הלימודים א׳–ו׳'], ['curriculum.html', 'כיסוי תוכנית ומוקדי כשל'], ['check.html', 'בדיקה לפני ואחרי יחידה'],
+    ['program.html', 'תוכנית הלימודים א׳–ו׳'], ['curriculum.html', 'כיסוי תוכנית ומוקדי כשל'], ['music-map.html', 'מפת הקשר: מתמטיקה ומוזיקה'], ['check.html', 'בדיקה לפני ואחרי יחידה'],
     ['pilot/index.html', 'הדגמה למורים'], ['offer.html', 'ניסוי כיתתי · 4 שבועות · חינם'], ['frequency.html', 'מעבדת תדרים · העשרה ה׳–ו׳'],
     ['functions.html', 'שומעים פונקציה'], ['rhythm-fill.html', 'שברים במקצב · כיתה ג׳'], ['landing.html', 'אודות'], ['privacy.html', 'פרטיות'],
   ];

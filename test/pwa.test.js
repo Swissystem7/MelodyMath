@@ -160,6 +160,7 @@ test('every entry page links the manifest, icon and iOS install tags without dro
     'frequency.html': '',
     'privacy.html': '',
     'program.html': '',
+    'music-map.html': '',
     'check.html': '',
     'demo.html': '',
     '807.html': '',
