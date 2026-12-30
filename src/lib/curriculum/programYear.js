@@ -94,7 +94,7 @@
   }
   // One line for a teacher under a topic; empty when all of it is this year's material.
   function lineFor(items) {
-    const c = countsFor(items), total = (items || []).length;
+    const c = countsFor(items), total = c.now + c.earlier + c.later + c.newOnly + c.other;
     const parts = ['earlier', 'later', 'newOnly', 'other'].filter(function (k) { return c[k]; })
       .map(function (k) { return HE[k] + (c[k] === total ? '' : ' (' + c[k] + ' מתוך ' + total + ' תרגילים)'); });
     return parts.length ? 'בשנת ' + YEAR + ': ' + parts.join(' · ') : '';
