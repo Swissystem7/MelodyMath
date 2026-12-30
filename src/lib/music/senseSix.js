@@ -97,7 +97,7 @@
       if (Number.isInteger(d)) s = { kind: 'around', d: d, unit: d, back: true, toRadius: toRadius, value: toRadius ? d / 2 : d, world: WORLDS.circle };
     } else if ((m = /^רדיוס (?:מעגל הקווינטות|המעגל) (\d+) ס״מ\. מה הקוטר בס״מ\?$/.exec(p))) {
       s = { kind: 'diameter', r: +m[1], value: 2 * +m[1], world: WORLDS.circle };
-    } else if ((m = /^ארבעה עיגולים חופפים ברדיוס ([\d.]+) ס״מ צמודים זה לזה בתוך ריבוע, שניים בכל שורה\. מה אורך צלע הריבוע בס״מ\?$/.exec(p))) {
+    } else if ((m = /^ארבעה עיגולים ברדיוס ([\d.]+) ס״מ צמודים זה לזה בתוך ריבוע, שניים בכל שורה, ומשיקים לצלעותיו\. מה אורך הצלע בס״מ\?$/.exec(p))) {
       s = { kind: 'circlesRow', r: +m[1], n: 2, value: r2(4 * +m[1]), world: WORLDS.circle };
     } else if ((m = /^איך נקרא (.+)\?$/.exec(p)) && item.music === 'sectorAsNote') {
       // naming the parts of a circle: the centre is a gong, a point on the circle a clap, a straight stride

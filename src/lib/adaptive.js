@@ -10,6 +10,9 @@
 //               a Hebrew-keyboard child actually types it. A mixed number is
 //               compared by value inside its own form: "1 3/4" counts for
 //               "1 ו־3/4", but the improper "7/4" does not.
+//               An item that asks to reduce («צמצמו עד הסוף: 6/8») is handed in
+//               as the third argument, and then an equal fraction that can
+//               still be reduced is not the answer.
 //   eligibleExercises
 //               only mastered (correct) ids drop out. Misses stay in the pool
 //               and are preferred on the next turn so errors return sooner.
@@ -110,9 +113,36 @@
     return /^[+-]?(?:\d*[.,]\d+|\d+[.,]\d*)$/.test(s);
   }
 
-  function isCorrect(given, expected) {
+  function gcd(a, b) {
+    let x = Math.abs(a), y = Math.abs(b);
+    while (y) { const t = x % y; x = y; y = t; }
+    return x;
+  }
+
+  // Read from the prompt, not from a flag: topic rounds, plans and saved items
+  // copy the prompt and the answer, and a flag would get lost on the way.
+  const LOWEST_TERMS = /(?:^|[^א-ת])(?:צמצמו|צמצם|צמצמי)(?![א-ת])|מצומצ[םמ]/;
+  function asksLowestTerms(item) {
+    return !!item && LOWEST_TERMS.test(String(item.prompt == null ? '' : item.prompt));
+  }
+
+  // 6/8 and 12/16 can still be reduced, 3/4 cannot. Not a fraction: nothing to reduce.
+  function isReducible(raw) {
+    const f = parseSimpleFraction(raw) || parseMixedNumber(raw);
+    return !!f && gcd(f.n, f.d) > 1;
+  }
+
+  // The right value in a form the item did not ask for: the child is told so,
+  // instead of hearing only that 6/8 is wrong. '' when that is not the mistake.
+  function notReducedHint(given, item) {
+    if (!asksLowestTerms(item) || !isReducible(given) || !isCorrect(given, item.answer)) return '';
+    return String(given).trim() + ' שווה בערכו, אבל עדיין אפשר לצמצם. ' + (item.hint || '');
+  }
+
+  function isCorrect(given, expected, item) {
     const g = normalizeAnswer(given);
     if (g === '') return false;
+    if (asksLowestTerms(item) && isReducible(given)) return false;
     const e = normalizeAnswer(expected);
     if (g === e) return true;
     if (
@@ -191,7 +221,7 @@
   return {
     nextLevel, normalizeAnswer, isCorrect, isWithinTolerance, eligibleExercises,
     parseStudentNumber, countDecimals, closeEnough, parseSimpleFraction,
-    parseMixedNumber, isDecimalAnswer, adaptiveRecommendation,
+    parseMixedNumber, isDecimalAnswer, adaptiveRecommendation, asksLowestTerms, isReducible, notReducedHint,
     MIN_LEVEL, MAX_LEVEL,
   };
 });

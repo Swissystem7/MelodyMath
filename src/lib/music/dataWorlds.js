@@ -115,7 +115,7 @@
       s = meanPlan([60, 70, 80, 90]);
       if (s) { s.kind = 'meanNotValue'; s.value = 'לא'; }
     // ---- displays
-    } else if (/^רוצים להראות איזה חלק מ\S+ בחר כל \S+ \S+\. מה מתאים יותר: עוגה או עמודות\?$/.test(p)) {
+    } else if (/^מציגים את כל \S+ כשלם אחד, וכל \S+ \S+ כגזרה\. מה מתאים: עוגה או עמודות\?$/.test(p)) {
       // parts of one whole: the hora walks the parts around and closes the circle back where it started
       s = { kind: 'wholeParts', sizes: [3, 2, 4, 3], value: 'עוגה', world: WORLDS.hora };
     } else if ((m = /^מציגים (\d+) בעד ו־(\d+) נגד בדיאגרמת עוגה של (\d+) חלקים שווים\. כמה חלקים יהיו «בעד»\?$/.exec(p))) {
