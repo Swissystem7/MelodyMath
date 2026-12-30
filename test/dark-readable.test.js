@@ -42,3 +42,45 @@ test('high contrast sets its own palette, so it is black on white in the dark th
   assert.match(css, /body\.mm-contrast\{\s*--bg:#fff;--card:#fff;--ink:#000;/);
   assert.match(css, /body\.mm-contrast #mm-site-nav a,body\.mm-contrast \.mm-skip\{color:#fff!important\}/);
 });
+
+const luminance = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+test('text on the orange buttons is dark in the dark theme and stays white in the light one', () => {
+  for (const page of ['807.html', 'check.html', 'curriculum.html', 'demo.html', 'frequency.html',
+    'functions.html', 'landing.html', 'program.html']) {
+    const css = read(page);
+    assert.deepEqual(css.match(/--on-accent:#\w+/g), ['--on-accent:#fff', '--on-accent:#1f1e1d'], page);
+    assert.doesNotMatch(css, /background:\s*var\(--(?:purple|accent|teal|indigo)\);[^}]*[;\s]color:\s*#fff/, page);
+  }
+  assert.ok(ratio('#1f1e1d', '#e08264') >= 4.5);
+  assert.ok(ratio('#1f1e1d', '#d97757') >= 4.5, 'a pressed button on functions.html and 807.html');
+  // The two indigo states of curriculum.html keep white text in both themes.
+  assert.match(read('curriculum.html'), /\.rem-badge\.mid\{background:#3730a3;color:#fff\}/);
+  assert.match(read('curriculum.html'), /\.sound-btn:hover\{background:#4f46e5;color:#fff\}/);
+  assert.match(read('src/lib/print.css'), /body\.mm-contrast\{[^}]*--on-accent:#fff;/);
+});
+
+test('the grade tag and the score of the two rhythm games are readable in the dark theme', () => {
+  for (const page of ['clap-party.html', 'rhythm-fill.html']) {
+    const color = read(page).match(/prefers-color-scheme: dark\)\{\.tag,\.hud \.score\{color:(#\w{6})\}/);
+    assert.ok(color, page);
+    assert.ok(ratio(color[1], '#322d3e') >= 4.5, `${page}: the tag on its own tint`);
+    assert.ok(ratio(color[1], '#2b2a27') >= 4.5, `${page}: the score on the card`);
+  }
+});
+
+test('the video link is pale on the teal header', () => {
+  const color = read('src/components/songHomePage.css').match(/#main > header \.mm-demo-video-link \{ color: (#\w{6}); \}/);
+  assert.ok(color);
+  assert.ok(ratio(color[1], '#0a6672') >= 4.5);
+});
+
+test('the practice links of program.html keep their text in high contrast', () => {
+  assert.match(read('src/lib/print.css'), /body\.mm-contrast \.links a\.go\{color:#fff!important\}/);
+});

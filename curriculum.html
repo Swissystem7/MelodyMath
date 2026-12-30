@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="description" content="מה MelodyMath מכסה בתוכנית משרד החינוך, מוקדי כשל במבחני ראמ״ה ומיצ״ב, בסיס מחקרי והמענה המוזיקלי. בלי טענת יעילות.">
 <style>
-  :root{--ink:#1f1e1d;--muted:#6b6a65;--purple:#d97757;--accent:#d97757;--bg:#faf9f5;--card:#ffffff;--line:#e8e6dc;--font:"Assistant","Heebo","Rubik","Segoe UI",system-ui,sans-serif}
-  @media (prefers-color-scheme: dark){:root{--ink:#faf9f5;--muted:#a8a69f;--purple:#e08264;--accent:#e08264;--bg:#1f1e1d;--card:#2b2a27;--line:#3e3d39}}
+  :root{--ink:#1f1e1d;--muted:#6b6a65;--purple:#d97757;--accent:#d97757;--on-accent:#fff;--bg:#faf9f5;--card:#ffffff;--line:#e8e6dc;--font:"Assistant","Heebo","Rubik","Segoe UI",system-ui,sans-serif}
+  @media (prefers-color-scheme: dark){:root{--ink:#faf9f5;--muted:#a8a69f;--purple:#e08264;--accent:#e08264;--on-accent:#1f1e1d;--bg:#1f1e1d;--card:#2b2a27;--line:#3e3d39}}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6}
   .wrap{max-width:940px;margin:auto;padding:24px 16px 60px}
@@ -43,16 +43,16 @@
   .src-q a{color:var(--purple);font-weight:700}
   .unverified{color:#b23a52;font-weight:700}
   .rem-card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
-  .rem-badge{display:inline-block;padding:3px 10px;border-radius:8px;font-size:.8rem;font-weight:700;background:var(--purple);color:#fff;margin-bottom:8px}
-  .rem-badge.mid{background:#3730a3}
+  .rem-badge{display:inline-block;padding:3px 10px;border-radius:8px;font-size:.8rem;font-weight:700;background:var(--purple);color:var(--on-accent);margin-bottom:8px}
+  .rem-badge.mid{background:#3730a3;color:#fff}
   .rem-title{font-size:1.2rem;font-weight:800;margin:4px 0 8px;color:var(--ink)}
   .rem-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
   @media(max-width:680px){.rem-grid{grid-template-columns:1fr}}
   .rem-box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:.92rem}
   .rem-box strong{display:block;color:var(--purple);margin-bottom:6px;font-size:.95rem}
   .rem-box.music-box strong{color:#059669}
-  .sound-btn{margin-top:10px;padding:10px 16px;min-height:44px;min-height:48px;min-width:44px;min-width:48px;border-radius:12px;background:var(--purple);color:#fff;border:none;cursor:pointer;font-weight:700;font-size:.88rem;display:inline-flex;align-items:center;justify-content:center}
-  .sound-btn:hover{background:#4f46e5}
+  .sound-btn{margin-top:10px;padding:10px 16px;min-height:44px;min-height:48px;min-width:44px;min-width:48px;border-radius:12px;background:var(--purple);color:var(--on-accent);border:none;cursor:pointer;font-weight:700;font-size:.88rem;display:inline-flex;align-items:center;justify-content:center}
+  .sound-btn:hover{background:#4f46e5;color:#fff}
   .sound-btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   .status-sound{margin-top:6px;font-size:.85rem;color:var(--muted);min-height:1.2em}
 </style>
