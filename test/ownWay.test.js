@@ -91,13 +91,12 @@ test('the nine order-of-operations questions no longer share one way on 2, 3 and
 });
 
 test('adding zero gets a whole way, not a counting tail that stops mid-sentence', () => {
-  const w = ownWay({ prompt: '5 + 0 = ?', answer: '5' });
-  assert.ok(w, 'no way for 5 + 0 = ?');
-  assert.match(w.text, /אפס/);
-  assert.ok(!/: $/.test(w.text), w.text);
-  items.filter((it) => /^0 \+ \d = \?$/.test(it.prompt)).forEach((it) => {
-    const way = ownWay(it);
-    if (way) assert.ok(!/עוד 0/.test(way.text), it.prompt + ' | ' + way.text);
+  // The bank has no such question today, so the prompts are written here.
+  ['5 + 0 = ?', '0 + 5 = ?', '0 + 9 = ?'].forEach((prompt) => {
+    const { text } = ownWay({ prompt, answer: String(Math.max(...numbers(prompt).map(Number))) });
+    assert.match(text, /אפס/, prompt);
+    assert.match(text, /[.?]$/, prompt);
+    assert.doesNotMatch(text, /עוד 0/, prompt);
   });
 });
 
