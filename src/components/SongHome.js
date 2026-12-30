@@ -459,6 +459,11 @@
       const lvl = typeof levelHe === 'function' ? levelHe(live.level) : live.level;
       $('#resumeT').textContent = `${nameOf(live.skill)} · שאלה ${live.i + 1} מתוך ${ROUND} · רמה ${live.level} (${lvl}) · ${notes} צלילים בשיר`;
     }
+    // What a note of the song shows: the answer itself (10 is 10 in the song, not 0), unless it is too long for the note.
+    function songWord(it, note) {
+      const whole = String(win.MM_BEAT_STEPS?.said(it) ?? it.answer);
+      return whole.length > 6 ? note : whole;
+    }
     function restoreLive() {
       const live = store.live;
       if (!live || live.grade !== selectedGrade) return;
@@ -467,7 +472,7 @@
       const back = roundFromLive(live, byId);
       if (!back) { clearLive(); paintResume(); return; }
       if (win.history.state?.sh !== 'play') win.history.pushState({ sh: 'play' }, '');
-      R = { s: live.skill, key: live.key, q: back.q, i: back.i, notes: back.notes.slice(), val: '', miss: 0, first: '', lock: false, phrase: null, restoring: true };
+      R = { s: live.skill, key: live.key, q: back.q, i: back.i, notes: back.notes.slice(), said: back.notes.map((n, i) => (n === null ? null : songWord(back.q[i], n))), val: '', miss: 0, first: '', lock: false, phrase: null, restoring: true };
       show('play');
       ask();
       if (back.phase === 'done') {
@@ -491,7 +496,7 @@
       if (win.history.state?.sh !== 'play') win.history.pushState({ sh: 'play' }, '');
       store.last[selectedGrade] = skill;
       save();
-      R = { s: skill, key, q, i: 0, notes: [], val: '', miss: 0, first: '', lock: false, phrase: null };
+      R = { s: skill, key, q, i: 0, notes: [], said: [], val: '', miss: 0, first: '', lock: false, phrase: null };
       saveLive();
       show('play');
       ask();
@@ -512,7 +517,9 @@
       Object.assign(R, { val: '', miss: 0, first: '', lock: false, by: wayToAnswer(it) });
       silence();
       paintStaff();
-      const p = promptHtml(it.prompt, svg);
+      // "(1=🥁, 2=🔔)" is for the digit keys. Where the beats put the signs themselves on buttons, it is not needed.
+      const signs = win.MM_BEAT_STEPS && win.MM_BEAT_STEPS.said(it) !== it.answer;
+      const p = promptHtml(signs ? it.prompt.replace(/\s*\(1=[^)]*\)/, '') : it.prompt, svg);
       $('#card').className = 'card';
       $('#card').innerHTML = `<span class="who">${svg(artOf(R.s))}</span><span class="topic">${esc(nameOf(R.s))}</span><p class="q ${p.sum ? 'sum' : it.prompt.length > 70 ? 'long' : ''}" aria-live="polite">${p.html}</p>${p.note ? `<p class="note">${p.note}</p>` : ''}<p class="tips"><button type="button" class="tip">רמז</button>${speak ? '<button type="button" class="say">להקריא</button>' : ''}</p>`;
       $('.tip').onclick = () => tell(it.hint);
@@ -613,6 +620,7 @@
         const n = noteOf(R.val);
         card.classList.add('ok');
         R.notes[R.i] = n;
+        R.said[R.i] = songWord(it, n);
         tone(n, 0, 1.1);
         tone(n === 0 ? 8 : Math.min(9, n + 2), 0.12, 1);
         settle(it, R.val, true);
@@ -680,7 +688,7 @@
       clearLive();
       store.got[R.key] = Math.max(n, got(skill));
       save();
-      $('#end').innerHTML = `<svg class="endbird" viewBox="10 0 224 216" aria-hidden="true">${ART.bird}</svg><h1 tabindex="-1">${n ? 'השיר שלך מוכן!' : 'נגמר הסיבוב'}</h1><p>${n === ROUND ? 'שמונה צלילים מתוך שמונה.' : `${n} צלילים מתוך ${ROUND}.`}</p>${R.phrase ? `<p class="fresh">משפט חדש נכנס ל„השיר שלי”: ${esc(R.phrase.name)}</p>` : ''}<div class="song" aria-hidden="true">${R.notes.map((x) => (x === null ? '<i class="rest">·</i>' : `<i style="--h:${34 + KEY.indexOf(x) * 6.6}%;--c:${COL[x]};--t:${ink(x)}">${x}</i>`)).join('')}</div><div class="endb"><button type="button" class="a" id="again">לשמוע שוב</button><button type="button" class="b" id="round">עוד סיבוב</button><button type="button" class="b" id="out2">לכל הכלים</button></div>`;
+      $('#end').innerHTML = `<svg class="endbird" viewBox="10 0 224 216" aria-hidden="true">${ART.bird}</svg><h1 tabindex="-1">${n ? 'השיר שלך מוכן!' : 'נגמר הסיבוב'}</h1><p>${n === ROUND ? 'שמונה צלילים מתוך שמונה.' : `${n} צלילים מתוך ${ROUND}.`}</p>${R.phrase ? `<p class="fresh">משפט חדש נכנס ל„השיר שלי”: ${esc(R.phrase.name)}</p>` : ''}<div class="song" aria-hidden="true">${R.notes.map((x, i) => (x === null ? '<i class="rest">·</i>' : `<i style="--h:${34 + KEY.indexOf(x) * 6.6}%;--c:${COL[x]};--t:${ink(x)}"${String(R.said[i]).length > 2 ? ' class="wide"' : ''}>${R.said[i]}</i>`)).join('')}</div><div class="endb"><button type="button" class="a" id="again">לשמוע שוב</button><button type="button" class="b" id="round">עוד סיבוב</button><button type="button" class="b" id="out2">לכל הכלים</button></div>`;
       $('#again').onclick = song;
       $('#round').onclick = () => start(skill);
       $('#out2').onclick = leave;

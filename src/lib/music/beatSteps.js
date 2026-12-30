@@ -15,15 +15,17 @@
 //   tens     — one low drum is ten
 //   count    — one tap for one thing
 //   shape    — a walk around the shape, one beat for each side or corner
+//   questions with a picture (number line, length, clock, charts, patterns) — pictureSteps.js
 //
 // Pure: plan(item) → spec or null. Every spec carries `value`, worked out from
 // its beats, and a plan whose value is not the item's answer is dropped, so the
 // beats can never teach a wrong number. No text here names the answer.
 ((root, factory) => {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  const node = typeof module === 'object' && module.exports;
+  const api = factory(node ? require('./pictureSteps') : root.MM_PICTURE_PLAN);
+  if (node) module.exports = api;
   else root.MM_BEAT_PLAN = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, (PICTURES) => {
   'use strict';
 
   // [voice, hz]: high drum, low drum, wood bar, clap. One sound for one meaning.
@@ -31,6 +33,8 @@
   // A counting rhyme climbs this scale, one step for one number.
   const SCALE = [262, 294, 330, 349, 392, 440, 494, 523, 587, 659];
   const MAX_CELLS = 20;
+  // A big drum is a ten, so it is a roll of ten quick beats: 25 sounds as 10, 10 and 5.
+  const TEN = { g: 'ten', ten: true, hits: 10 };
 
   const range = (n) => Array.from({ length: Math.max(0, n) }, (_, i) => i);
   // A cell is one beat. does: undefined (already sounding), 'play' (the child adds it), 'mute' (the child silences it),
@@ -64,20 +68,21 @@
   // The numbers on the way (n) are small, and on the child's jump they show up as they are played.
   function skip(seq, d) {
     const k = Math.abs(d), last = seq[seq.length - 1], said = (n) => ({ g: 'b', label: String(n) });
-    const jump = (from, to, does) => row([said(from), ...beats(k - 1, 'quiet', does).map((c, i) => ({ ...c, n: from + Math.sign(d) * (i + 1) })), does ? { g: 'b', does, label: '?' } : said(to)]);
+    // The number a jump starts from is only shown: a jump of 2 sounds as 2 beats.
+    const jump = (from, to, does) => row([{ ...said(from), silent: true }, ...beats(k - 1, 'quiet', does).map((c, i) => ({ ...c, n: from + Math.sign(d) * (i + 1) })), does ? { g: 'b', does, label: '?' } : said(to)]);
     return { kind: 'skip', rows: [jump(seq[seq.length - 2], last), jump(last, last + d, 'play')], say: d > 0 ? 'תּוֹפְפוּ עוֹד קְפִיצָה כָּזֹאת. לְאָן הִגַּעְתֶּם?' : 'תּוֹפְפוּ עוֹד קְפִיצָה אָחוֹרָה. לְאָן הִגַּעְתֶּם?', count: 'hole', step: 1, value: last + d };
   }
   // 29 is two tens and nine. One more tap closes the ten, and then the tens are counted.
   function roll(n) {
-    const T = range(Math.floor(n / 10)).map(() => ({ g: 'ten', ten: true }));
+    const T = range(Math.floor(n / 10)).map(() => ({ ...TEN }));
     return { kind: 'roll', rows: [...(T.length ? [row(T)] : []), row([...beats(9, 'c'), ...beats(1, 'c', 'play')])], say: 'עוֹד תֹּף אֶחָד סוֹגֵר עֲשֶׂרֶת. כַּמָּה בְּיַחַד?', count: 'all', value: n + 1 };
   }
   function tens(t, ones, ask) {
-    const T = (n, does) => range(n).map(() => ({ g: 'ten', ten: true, ...(does ? { does } : {}) }));
+    const T = (n, does) => range(n).map(() => ({ ...TEN, ...(does ? { does } : {}) }));
     if (ask === 'tens') return { kind: 'tens', rows: [row(T(t, 'play')), ...(ones ? [row(beats(ones, 'c'))] : [])], say: 'כָּל תֹּף גָּדוֹל מוֹסִיף 10. כַּמָּה גְּדוֹלִים?', count: 'tapped', value: t };
     if (ask === 'ones') return { kind: 'tens', rows: [row(T(t)), row(beats(ones, 'c', 'play'))], say: 'כָּל תֹּף גָּדוֹל מוֹסִיף 10. כַּמָּה קְטַנִּים?', count: 'tapped', value: ones };
     if (ask === 'digit') return { kind: 'tens', rows: [row(T(t, 'play'))], say: 'כָּל תֹּף גָּדוֹל מוֹסִיף 10. סִפְרוּ בַּעֲשָׂרוֹת.', count: 'all', value: t * 10 };
-    return { kind: 'tens', rows: [row(T(t, ones ? null : 'play')), ...(ones ? [row(beats(ones, 'c', 'play'))] : [])], say: 'כָּל תֹּף גָּדוֹל מוֹסִיף 10. כַּמָּה בְּיַחַד?', count: 'all', value: t * 10 + ones };
+    return { kind: 'tens', rows: [row(T(t, 'play')), ...(ones ? [row(beats(ones, 'c', 'play'))] : [])], say: 'כָּל תֹּף גָּדוֹל מוֹסִיף 10. כַּמָּה בְּיַחַד?', count: 'all', value: t * 10 + ones };
   }
   const things = (n) => ({ kind: 'count', rows: [row(beats(n, 'a', 'play'))], say: 'תֹּף אֶחָד לְכָל אֶחָד. כַּמָּה?', count: 'all', value: n });
   const SIDES = { משולש: 3, ריבוע: 4, מלבן: 4, מחומש: 5, משושה: 6 };
@@ -87,7 +92,7 @@
   function unitOf(...n) { return n.every((x) => x % 10 === 0) && Math.max(...n) > 20 ? 10 : 1; }
   function inTens(make, ...n) {
     const unit = unitOf(...n), spec = make(...n.map((x) => x / unit), unit);
-    if (unit === 10) spec.rows.forEach((r) => { r.cells.forEach((c) => { c.ten = true; c.g = 'ten'; }); });
+    if (unit === 10) spec.rows.forEach((r) => { r.cells.forEach((c) => { Object.assign(c, TEN); }); });
     return spec;
   }
   const nums = (s) => (String(s).match(/\d+/g) || []).map(Number);
@@ -148,8 +153,8 @@
       if (!seq.every((x, i) => !i || x - seq[i - 1] === d)) return null;
       return [2, 5].includes(Math.abs(d)) ? skip(seq.slice(-3), d) : rhyme([...seq, seq[seq.length - 1] + d], seq.length);
     }
-    if ((m = /^מתחילים ב־(\d+) ושומעים (\d+)/.exec(p))) return null; // its own widget plays it
     if ((m = /^(\d+) קבוצות של 10(?: ועוד (\d+))? — כמה זה\?$/.exec(p))) return tens(+m[1], +(m[2] || 0));
+    if ((m = /^בלוח המאה: (\d+) צלילי עשרות נמוכים ועוד (\d+)/.exec(p))) return tens(+m[1], +m[2]);
     if ((m = /^כמה קבוצות של 10 יש ב־(\d+)\?$/.exec(p))) return tens(Math.floor(+m[1] / 10), +m[1] % 10, 'tens');
     if ((m = /^יש (\d+)\. כמה נשאר אחרי קיבוץ לעשרות\?$/.exec(p))) return tens(Math.floor(+m[1] / 10), +m[1] % 10, 'ones');
     if ((m = /^מ־(\d+), כמה חסר לעשר הבאה\?$/.exec(p))) return fill(10, +m[1] % 10, 1);
@@ -166,15 +171,15 @@
     if (item.skill === 'word_problems') return story(p, String(item.standard));
     if (item.skill === 'measurement' && /₪/.test(p)) return coins(p);
     if ((m = /^ל(משולש|ריבוע|מלבן|מחומש|משושה) יש כמה (צלעות|קודקודים)\?$/.exec(p))) return shape(m[1], m[2] === 'קודקודים');
-    return null;
+    return PICTURES.read(item);
   }
 
   function plan(item) {
     if (!item || item.grade !== 'א' || item.noMusic || !Number.isInteger(item.answer)) return null;
-    const spec = read(item);
+    const spec = (item.widget && !item.g1) || /דגם|סדרה/.test(item.prompt) ? PICTURES.read(item) : read(item);
     if (!spec || spec.value !== item.answer) return null;
     if (spec.rows.some((r) => r.cells.length > MAX_CELLS) || !spec.rows.some((r) => r.cells.some((c) => c.does))) return null;
-    return { ...spec, equation: equation(item, spec) };
+    return { ...spec, equation: spec.picture ? spec.equation : equation(item, spec) };
   }
 
   // The same thing on paper, once it is solved: the exercise in ordinary notation.
@@ -191,7 +196,18 @@
     if (spec.kind === 'away') return `${n * u} − ${taps * u} = ${item.answer}`;
     if (spec.kind === 'fill') return `${n - taps} + ${taps} = ${n}`;
     if (spec.kind === 'compare') return `${n} − ${n - taps} = ${taps}`;
+    if (spec.kind === 'tens' && spec.count === 'all' && spec.rows.length === 2) return `${n * 10} + ${spec.rows[1].cells.length} = ${item.answer}`;
+    if (spec.kind === 'roll') return `${item.answer - 1} + 1 = ${item.answer}`;
     return '';
+  }
+
+  // A bank hint that already holds the answer ("אחרי 29 בא 30") is kept for after
+  // the question; before it, the beats are the hint.
+  const NAMES = { שלוש: 3, ארבע: 4, חמש: 5, שש: 6 };
+  function tells(item) {
+    const words = String(item.hint).split(/[^\dא-ת]+/).map((w) => NAMES[w] || (w.match(/^(?:ב־?|ל־?|ו־?)?(\d+)$/) || [])[1]).filter(Boolean).map(Number);
+    const asked = (String(item.prompt).match(/\d+/g) || []).map(Number);
+    return words.includes(item.answer) && !asked.includes(item.answer);
   }
 
   // Two questions are twins when the child would play them the same way with other numbers.
@@ -204,8 +220,10 @@
       const theirs = plan(other);
       return !!theirs && theirs.kind === mine.kind && theirs.count === mine.count && !!theirs.rows[0].cells[0].ten === !!mine.rows[0].cells[0].ten;
     });
-    return twins.find((other) => words(other) === words(item)) || twins[0] || null; // a sum comes back as a sum, not as a story
+    // The nearest numbers, and a sum comes back as a sum, not as a story.
+    const far = (other) => Math.abs(other.answer - item.answer) + (words(other) === words(item) ? 0 : 1000);
+    return twins.sort((x, y) => far(x) - far(y))[0] || null;
   }
 
-  return { VOICE, MAX_CELLS, plan, twin };
+  return { VOICE, MAX_CELLS, plan, twin, tells };
 });

@@ -615,15 +615,15 @@ test('grade א׳: beats open the round, fade, come back after a mistake, and a t
   solve();
 
   // 3: closed. A mistake opens the beats, and the text hint is kept for the second press on «רמז».
-  const third = env.current();
+  const third = env.current(), told = env.win.MM_BEAT_STEPS.tip(third) ?? third.hint; // a hint that is the answer waits
   assert.equal(shut(), true);
   type(env, third.answer === 98 ? 99 : 98);
   env.$('#chk').click();
   assert.equal(shut(), false);
   assert.match(env.$('.bs-say').textContent, /עוֹד לֹא/);
-  assert.notEqual(env.$('#hint').textContent, third.hint);
+  assert.notEqual(env.$('#hint').textContent, told);
   env.$('.tip').click();
-  assert.equal(env.$('#hint').textContent, third.hint);
+  assert.equal(env.$('#hint').textContent, told);
   type(env, third.answer);
   env.$('#chk').click();
   pass(4000);
