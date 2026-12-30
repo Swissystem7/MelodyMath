@@ -117,3 +117,31 @@ test('index.html loads and mounts it, and sw.js caches it', () => {
   assert.match(read('index.html'), /MM_PICTURE_BEATS\.mount\(host, item\)/);
   assert.match(read('sw.js'), /\.\/src\/lib\/music\/pictureBeats\.js/);
 });
+
+test('the line beside a sound never says the answer', () => {
+  const words = ['אפס', 'אחת', 'שתיים', 'שלוש', 'ארבע', 'חמש', 'שש', 'שבע', 'שמונה', 'תשע', 'עשר'];
+  const numbers = (s) => String(s).replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:[/:.]\d+)?/g) || [];
+  let seen = 0;
+  all.forEach((it) => {
+    const s = P.specForItem(it);
+    if (!s || !s.note) return;
+    seen += 1;
+    const answer = String(it.answer).replace(/,/g, '');
+    if (!numbers(it.prompt).includes(answer)) assert.ok(!numbers(s.note).includes(answer), it.id + ': ' + s.note);
+    // «פעם אחת לכל שעה» counts the strokes, it does not tell the hour
+    if (words[answer] && +answer > 1) assert.ok(!new RegExp('(^|[^א-ת])' + words[answer] + '($|[^א-ת])').test(s.note), it.id + ': ' + s.note);
+  });
+  assert.ok(seen > 100, String(seen));
+});
+
+test('«מכמה שכבות» shows no row of layers to count', () => {
+  const C = require('../src/lib/music/cubeLayers.js');
+  const asks = all.filter((it) => /מכמה שכבות/.test(it.prompt));
+  assert.equal(asks.length, 2);
+  asks.forEach((it) => {
+    const s = C.specForItem(it);
+    assert.ok(!C.html(s, 'together').includes('🧊') && !C.html(s, 'alone').includes('🧊'), it.id);
+    assert.ok(C.html(s, 'together').includes('snd-play'));
+    assert.equal(new Set(C.plan(s, 'together').map((n) => n.group)).size, it.answer, 'the layers are still heard');
+  });
+});

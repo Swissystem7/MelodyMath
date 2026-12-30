@@ -117,7 +117,7 @@
         const on = i < item.bar.filled;
         ev.push({ at: i * BEAT, voice: on ? 'drumHigh' : 'woodClick', hz: on ? 330 : 660, dur: 0.24, gain: on ? 0.24 : 0.06, worth: on ? 1 : 0, group: on ? 'full' : 'empty' });
       }
-      return { kind: 'bar44', note: 'שמונה שמיניות בתיבה: שמינית מלאה היא מכת תוף, ושמינית ריקה היא נקישה חלשה.', events: ev };
+      return { kind: 'bar44', note: 'כל תא בתיבה הוא שמינית: שמינית מלאה היא מכת תוף, ושמינית ריקה היא נקישה חלשה.', events: ev };
     }
     return null;
   }
