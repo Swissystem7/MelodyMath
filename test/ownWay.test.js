@@ -100,13 +100,19 @@ test('adding zero gets a whole way, not a counting tail that stops mid-sentence'
   });
 });
 
-test('the bank stays as it was: the general example is kept, only the screen puts it second', () => {
+test('the bank stays as it was: the example stays in the bank, and is shown only when its numbers are the exercise’s', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const line = html.match(/^function musicWayHtml.*$/m)[0];
   const render = new Function('mathHtml', 'MM_OWN_WAY', `${line}; return musicWayHtml;`)((t) => t, { ownWay });
-  items.filter((it) => it.musicNote).forEach((it) => assert.ok(render(it).includes(it.musicNote), it.id));
+  const numbers = (s) => String(s).match(/\d+(?:\.\d+)?/g) || [];
+  items.filter((it) => it.musicNote).forEach((it) => {
+    const fits = numbers(it.musicNote).every((n) => numbers(it.prompt + ' ' + it.answer).includes(n));
+    if (!ownWay(it) || fits) assert.ok(render(it).includes(it.musicNote), it.id);
+    else assert.ok(!render(it).includes(it.musicNote), it.id);
+  });
   const it = items.find((x) => x.prompt === '6 × 7 = ?');
-  assert.match(render(it), /^<b>🎵 דרך מוזיקלית:<\/b> 6 קבוצות.*<details class="way-more"><summary>עוד דוגמה עם מוזיקה<\/summary>מוטיב של 3/);
+  assert.match(render(it), /^<b>🎵 דרך מוזיקלית:<\/b> 6 קבוצות/);
+  assert.ok(!render(it).includes('way-more'));
   assert.match(render(items.find((x) => /237 × 4/.test(x.prompt))), /^<b>💡 דרך לפתור:<\/b> /);
   assert.equal(render({ prompt: '1' }), '');
   assert.ok(html.indexOf('src="src/lib/ownWay.js"') > 0);
