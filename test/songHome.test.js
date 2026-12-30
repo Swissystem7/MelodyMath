@@ -12,6 +12,7 @@ const home = require('../src/components/SongHome.js');
 const { ART, INSTR } = require('../src/components/songHomeArt.js');
 const { itemsForGrade, skillHe } = require('../src/lib/banks.js');
 const { gateItemsOrAll } = require('../src/lib/mastery.js');
+const { isCorrect } = require('../src/lib/adaptive.js');
 const GRADES = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
 
 test('the bare address opens the song home; every link into a screen skips it', () => {
@@ -23,15 +24,15 @@ test('the bare address opens the song home; every link into a screen skips it', 
   assert.equal(opensHome(null), false);
 });
 
-test('every grade has instruments, and each one can fill a round from the shipped bank', () => {
+test('every grade has an instrument for every skill of the bank, and each one fills a round', () => {
   for (const grade of GRADES) {
     const items = itemsForGrade(grade);
     const skills = home.skillsOf(items);
-    assert.ok(skills.length >= 4, `${grade}: ${skills.length} skills`);
+    assert.deepEqual([...skills].sort(), [...new Set(items.map((it) => it.skill))].sort(), `${grade}: no skill is left without an instrument`);
     for (const skill of skills) {
       assert.ok(ART[(INSTR[skill] || [])[0]], `${skill} has a drawing`);
       assert.notEqual(skillHe(skill), skill, `${skill} has a Hebrew name`);
-      const pool = items.filter((it) => it.skill === skill && home.fits(it));
+      const pool = items.filter((it) => it.skill === skill);
       const round = home.pickRound(pool);
       assert.equal(round.length, home.ROUND);
       assert.ok(round.every((it) => pool.includes(it)));
@@ -41,17 +42,38 @@ test('every grade has instruments, and each one can fill a round from the shippe
   }
 });
 
-test('only questions the digit keypad can answer are asked', () => {
-  const base = { prompt: '2 + 3 = ?', answer: 5 };
-  assert.ok(home.fits(base));
-  for (const extra of [{ widget: 'bar44' }, { answer: '1/2' }, { answer: -3 }, { answer: 2.5 }, { answer: 1e6 }, { tolerance: 1 }, { noMusic: true }, { kind: 'pattern_completion' }, { kind: 'worked_example' }, { prompt: 'כמה? ⭐⭐' }]) {
-    assert.equal(home.fits({ ...base, ...extra }), false, JSON.stringify(extra));
+test('every exercise of the bank can be answered here, exactly as the bank wrote the answer', () => {
+  const ways = { keys: 0, options: 0, text: 0 };
+  for (const it of GRADES.flatMap((g) => itemsForGrade(g))) {
+    const way = home.wayToAnswer(it);
+    ways[way.by]++;
+    if (way.by === 'options') {
+      assert.ok(way.options.length >= 2 && new Set(way.options).size === way.options.length, it.id);
+      assert.equal(way.options.filter((o) => isCorrect(o, it.answer)).length, 1, `${it.id}: one right option in ${way.options}`);
+    }
+    if (way.by === 'keys') {
+      // What the keys can spell: digits, and the marks that are on the screen.
+      const left = way.marks.reduce((s, m) => s.split(m).join(''), String(it.answer)).replace(/[\d\s]/g, '');
+      assert.equal(left, '', `${it.id}: ${it.answer}`);
+      assert.ok(String(it.answer).length <= 12, it.id);
+    }
   }
-  assert.equal(home.fits(null), false);
+  assert.ok(ways.keys > 1000 && ways.options > 50, JSON.stringify(ways));
+  assert.ok(ways.text < 30, 'a child types a word only when the question asks for a name');
+});
+
+test('the options are the ones in the question', () => {
+  const of = (prompt, answer, extra) => home.optionsOf({ prompt, answer, ...extra });
+  assert.deepEqual(of('זווית של 30 מעלות — חדה, ישרה, קהה או שטוחה?', 'חדה'), ['חדה', 'ישרה', 'קהה', 'שטוחה']);
+  assert.deepEqual(of('האם זו זווית ישרה? (כן/לא)', 'לא'), ['כן', 'לא']);
+  assert.deepEqual(of('6 זוגי או אי־זוגי?', 'זוגי'), ['זוגי', 'אי־זוגי']);
+  assert.deepEqual(of('איזה צליל?', 'מי', { choices: ['דו', 'מי'] }), ['דו', 'מי']);
+  assert.equal(of('איך קוראים לה?', 'משושה'), null);
+  assert.equal(of('1/2 או 1/4?', '1/2'), null, 'numbers are played on the keys');
 });
 
 test('tables 3, 6, 7, 8, 9 stay behind the 2/4/5/10 gate here too', () => {
-  const pool = itemsForGrade('ב').filter((it) => it.skill === 'multiplication' && home.fits(it));
+  const pool = itemsForGrade('ב').filter((it) => it.skill === 'multiplication');
   const blocked = (list) => list.filter((it) => [3, 6, 7, 8, 9].includes(it.table));
   assert.deepEqual(blocked(home.pickRound(gateItemsOrAll(pool, [], pool))), []);
   assert.match(read('src/components/SongHome.js'), /gateItemsOrAll\(all, hist, all\)/);
@@ -80,9 +102,10 @@ test('the settings are the ones access.js keeps', () => {
 
 test('prompts are escaped, sums read left to right, and counted drums are drawn', () => {
   const svg = (k) => `<svg>${k}</svg>`;
-  assert.deepEqual(home.promptHtml('7 + 5 = ?', svg), { sum: true, html: '7 + 5 =' });
-  assert.equal(home.promptHtml('300 + 6 = ? (כתבו בלי פסיק)', svg).html, '300 + 6 =');
+  assert.deepEqual(home.promptHtml('7 + 5 = ?', svg), { sum: true, html: '7 + 5 = ?' });
+  assert.deepEqual(home.promptHtml('300 + 6 = ? (כתבו בלי פסיק)', svg), { sum: true, html: '300 + 6 = ?', note: '(כתבו בלי פסיק)' });
   assert.ok(!home.promptHtml('<img src=x> כמה?', svg).html.includes('<img'));
+  assert.match(home.promptHtml('סִפרו: 🥁🥁🥁 — כמה יש?', svg).html, /— כמה יש\?$/);
   assert.equal((home.promptHtml('סִפרו: 🥁🥁🥁 — כמה יש?', svg).html.match(/<svg>drum/g) || []).length, 3);
 });
 

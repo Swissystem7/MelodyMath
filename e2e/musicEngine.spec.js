@@ -66,12 +66,13 @@ test('every visible target is at least 44x44 with 8px between neighbours', async
     const label = ((await el.textContent()) || (await el.getAttribute('id')) || '?').trim().slice(0, 30);
     expect(Math.round(box.width), 'width of ' + label).toBeGreaterThanOrEqual(MIN_TARGET);
     expect(Math.round(box.height), 'height of ' + label).toBeGreaterThanOrEqual(MIN_TARGET);
-    boxes.push({ label, box });
+    const bar = await el.evaluate((e) => !!e.closest('[role="tablist"]')); // the bar stands over the page, which scrolls under it
+    boxes.push({ label, box, bar });
   }
   expect(boxes.length, 'expected visible targets on the home panel').toBeGreaterThan(0);
   // Two targets may sit close on one axis as long as they are clear on the
   // other; too close on both means a thumb cannot tell them apart.
-  boxes.forEach(({ label, box: a }, i) => boxes.slice(i + 1).forEach(({ label: other, box: b }) => {
+  boxes.forEach(({ label, box: a, bar }, i) => boxes.slice(i + 1).filter((x) => x.bar === bar).forEach(({ label: other, box: b }) => {
     const gapX = Math.max(a.x - (b.x + b.width), b.x - (a.x + a.width));
     const gapY = Math.max(a.y - (b.y + b.height), b.y - (a.y + a.height));
     expect(Math.max(gapX, gapY), label + ' and ' + other + ' are too close').toBeGreaterThanOrEqual(MIN_GAP);

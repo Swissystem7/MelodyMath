@@ -123,7 +123,9 @@
       : '';
     return '<div class="nline" dir="ltr" data-min="' + L.min + '" data-max="' + L.max + '">'
       + startNote
-      + '<div class="nline-rail" role="group" aria-label="ישר מספרים מ־'
+      // Each tick is as wide as its own step: 44px ticks on a 0–20 line lay over each
+      // other on a phone, and a tap on 3 chose 4. Numbers that would touch take turns in two rows.
+      + '<div class="nline-rail' + (ticks.length > 12 && !dense ? ' two-rows' : '') + '" style="--steps:' + Math.max(1, ticks.length - 1) + '" role="group" aria-label="ישר מספרים מ־'
       + L.min + ' עד ' + L.max + '">' + marks + '</div>'
       + '<p class="nline-read" aria-live="polite">'
       + (sel == null ? 'בחרו מספר על הישר' : `נבחר: ${sel}`)
