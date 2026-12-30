@@ -92,6 +92,15 @@ test('only grade א׳ gets beats, and a question that was changed loses them rat
   assert.equal(plan(null), null);
 });
 
+test('a difference asked from the smaller number still gets its beats', () => {
+  const spec = plan({ grade: 'א', prompt: 'מה ההפרש בין 3 ל־7?', answer: 4, level: 1 });
+  assert.ok(spec, 'no beats for מה ההפרש בין 3 ל־7?');
+  assert.equal(spec.kind, 'compare');
+  assert.equal(spec.value, 4);
+  assert.deepEqual(spec.rows.map((r) => r.cells.length), [7, 3]);
+  assert.ok(by('מה ההפרש בין 13 ל־7?'), 'the bank question keeps its beats');
+});
+
 test('the question is said the way a person says it', () => {
   assert.equal(spoken('7 + 3 = ?'), '7 ועוד 3 שווה כמה');
   assert.equal(spoken('10 = 6 + ☐'), '10 שווה 6 ועוד כמה');
