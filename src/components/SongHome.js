@@ -437,19 +437,21 @@
         if (!quiet()) speakHebrew(it.prompt);
       }
       paintAnswer();
-      paintMusic(it);
+      // Grade א׳: the beats of the question itself, in its card (BeatStepsPad.js). The exercise's own music stays under it.
+      const beats = !!win.MM_BEAT_STEPS?.mount($('#card'), it, { round: R.q, at: R.i });
+      paintMusic(it, beats);
       win.scrollTo(0, 0);
       $('#card').querySelectorAll('.rowi svg').forEach((e, i) => { later(() => { e.classList.add('hit'); if (!it.hear) beat(); }, 450 + i * 330); });
     }
     // The exercise's own music, the way the practice page puts it on the screen, open from the start.
-    function paintMusic(it) {
+    function paintMusic(it, beats) {
       if (typeof renderWidget !== 'function') { $('#music').hidden = true; return; }
       setNumberPlay('shNumberPlay', it);
       setMusicWay('shWay', it);
       renderWidget('shWidget', it, 'shAnswer');
       part('shMusic').classList.toggle('pic', !!it.widget);
       $('#music').hidden = ![...part('shMusic').children].some((e) => !e.classList.contains('hidden'));
-      maybeHear(it);
+      if (!beats) maybeHear(it);
     }
     function paintAnswer() {
       const { by, options, marks } = R.by;
@@ -521,6 +523,7 @@
       const right = typeof answerOk === 'function' ? answerOk(it, R.val) : isCorrect(R.val, it.answer);
       if (R.miss === 0) { R.first = R.val; record(it, R.val, right); }
       silence();
+      win.MM_BEAT_STEPS?.answered(right);
       if (right) {
         const n = noteOf(R.val);
         card.classList.add('ok');
@@ -537,6 +540,7 @@
       card.classList.add('no');
       if (R.miss < 2 && R.by.options?.length !== 2) {
         // The first help is musical: the notes that are missing, or the exercise once more.
+        if (win.MM_BEAT_STEPS?.help()) { put(''); tell(''); return; }
         const given = R.val, np = part('shNumberPlay')?._np;
         put('');
         tell(`<strong>כמעט! 🎵</strong> ${math(explain(it, given, false))}`, 'try');
