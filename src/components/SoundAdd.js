@@ -268,9 +268,9 @@
       answerHtml(state) +
       '<button type="button" class="sa-pad" data-act="tap"' + tapAttr + (fin ? ' disabled' : '') + ' aria-label="הקשה. הקשתם ' + state.taps + '">' + (tapSounds(state) ? f.icon : '👆') + ' <span>' + state.taps + '</span></button>' +
       '<div class="jam-row sa-row-btns">' +
-      (tapSounds(state) ? '<button type="button" class="secondary sa-big" data-act="listen" aria-label="שמעו שוב">👂</button>' : '') +
-      '<button type="button" class="secondary sa-big" data-act="untap"' + (fin ? ' disabled' : '') + ' aria-label="מחקו הקשה">↩</button>' +
-      (fin ? '<button type="button" class="primary sa-big" data-act="next" aria-label="הבא">←</button>' : '<button type="button" class="primary sa-big sa-ok" data-act="check" aria-label="סיימתי">✔</button>') +
+      (tapSounds(state) ? '<button type="button" class="secondary sa-big" data-act="listen" aria-label="שמעו שוב">👂 שמעו שוב</button>' : '') +
+      '<button type="button" class="secondary sa-big" data-act="untap"' + (fin ? ' disabled' : '') + ' aria-label="מחקו הקשה">↩ מחקו</button>' +
+      (fin ? '<button type="button" class="primary sa-big" data-act="next" aria-label="הבא">← הבא</button>' : '<button type="button" class="primary sa-big sa-ok" data-act="check" aria-label="סיימתי">✔ סיימתי</button>') +
       '</div>' +
       (mastered(state) ? '<p class="sa-mastered">⭐</p>' : '');
   }
