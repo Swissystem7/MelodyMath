@@ -2644,8 +2644,20 @@
     return SHIPPED.filter((it) => it.grade === grade);
   }
 
-  function rowsOf(skill, grade) {
-    return SHIPPED.filter((it) => {
+  // What practice may bring up: the bank without the exercises the class does
+  // not learn this school year (curriculum/notThisYear.js). allItems() and
+  // itemsForGrade() stay the whole bank.
+  const NOT_NOW = (typeof module === 'object' && module.exports)
+    ? require('./curriculum/notThisYear')
+    : globalThis.MM_NOT_THIS_YEAR;
+  const OPEN = SHIPPED.filter((it) => !(NOT_NOW && NOT_NOW.isHidden(it)));
+
+  function practiceForGrade(grade) {
+    return OPEN.filter((it) => it.grade === grade);
+  }
+
+  function rowsOf(skill, grade, whole) {
+    return (whole ? SHIPPED : OPEN).filter((it) => {
       if (it.skill !== skill) return false;
       if (grade && it.grade !== grade) return false;
       return true;
@@ -2707,7 +2719,7 @@
   function classItems(grade) {
     const g = isGrade(grade) ? grade : 'א';
     const skills = g === 'א' ? ['counting', 'addition', 'subtraction', 'number_line'] : skillsForGrade(g);
-    return SHIPPED.filter((it) => it.grade === g && skills.indexOf(it.skill) !== -1 && !it.typed);
+    return OPEN.filter((it) => it.grade === g && skills.indexOf(it.skill) !== -1 && !it.typed);
   }
 
   // Beat-mode pack «מעבר עשרת» (#465): the two-instrument vertical sums
@@ -2716,12 +2728,12 @@
     return g.op === '+' ? g.a % 10 + g.b % 10 >= 10 : g.a % 10 < g.b % 10;
   }
   function regroupItems() {
-    return SHIPPED.filter((it) => it.g2 && it.g2.kind === 'duo' && !it.typed && regroups(it.g2));
+    return OPEN.filter((it) => it.g2 && it.g2.kind === 'duo' && !it.typed && regroups(it.g2));
   }
 
   function practiceItems(skills, grade) {
     const want = Array.isArray(skills) && skills.length ? skills : null;
-    return SHIPPED.filter((it) => {
+    return OPEN.filter((it) => {
       if (grade && it.grade !== grade) return false;
       if (want && want.indexOf(it.skill) === -1) return false;
       return true;
@@ -2731,7 +2743,7 @@
   // Pass a skill to borrow only that skill's core facts: a grade-ג division
   // stage must not fill up with multiplication questions.
   function coreFactItems(skill) {
-    return SHIPPED.filter((it) => {
+    return OPEN.filter((it) => {
       if (skill != null && it.skill !== skill) return false;
       return (it.skill === 'multiplication' || it.skill === 'division')
         && (it.table === 2 || it.table === 4 || it.table === 5 || it.table === 10);
@@ -2753,7 +2765,7 @@
     const out = {};
     RM_SKILLS.forEach((pair) => {
       const skill = pair[0];
-      const rows = rowsOf(skill);
+      const rows = rowsOf(skill, null, true);
       const byLevel = { 1: 0, 2: 0, 3: 0 };
       rows.forEach((it) => { byLevel[it.level] += 1; });
       out[skill] = { total: rows.length, byLevel: byLevel, grade: skillGrade(skill) };
@@ -2766,7 +2778,7 @@
     GRADES.forEach((g) => {
       out[g] = {};
       skillsForGrade(g).forEach((skill) => {
-        const rows = rowsOf(skill, g);
+        const rows = rowsOf(skill, g, true);
         const byLevel = { 1: 0, 2: 0, 3: 0 };
         rows.forEach((it) => { byLevel[it.level] += 1; });
         out[g][skill] = { total: rows.length, byLevel: byLevel, he: skillHe(skill) };
@@ -2783,7 +2795,7 @@
   // Compact dump kept so older callers that read RM_BANK[skill] still see prompts.
   const RM_BANK = {};
   RM_SKILLS.forEach((pair) => {
-    RM_BANK[pair[0]] = rowsOf(pair[0]).map((it) => [it.prompt, it.answer, it.hint, it.hear, it.level]);
+    RM_BANK[pair[0]] = rowsOf(pair[0], null, true).map((it) => [it.prompt, it.answer, it.hint, it.hear, it.level]);
   });
 
   const TIME_STANDARDS = [ST.CLOCK, ST.HALF_HOUR, ST.MINUTES, ST.CALENDAR, ST.TIME_MIN_SEC];
@@ -2823,11 +2835,11 @@
   }
 
   function dataAndTimeItems(grade) {
-    return SHIPPED.filter((it) => isShippable(it) && (!grade || it.grade === grade) && isDataOrTimeItem(it));
+    return OPEN.filter((it) => isShippable(it) && (!grade || it.grade === grade) && isDataOrTimeItem(it));
   }
 
   function gapItems(grade) {
-    return SHIPPED.filter((it) => isShippable(it) && (!grade || it.grade === grade) && !!(it.research && it.research.includes('gap')));
+    return OPEN.filter((it) => isShippable(it) && (!grade || it.grade === grade) && !!(it.research && it.research.includes('gap')));
   }
 
   function matchErrorItem(it, p, id) {
@@ -2852,7 +2864,7 @@
     const p = err.prompt ? err.prompt : '';
     const id = err.id ? err.id : '';
     const sk = err.skill ? err.skill : '';
-    const match = SHIPPED.find((it) => matchErrorItem(it, p, id));
+    const match = OPEN.find((it) => matchErrorItem(it, p, id));
     addErrorMatch(match, grade, add);
     if (sk) {
       basePool.filter((it) => isMatchingSkill(it, sk)).forEach(add);
@@ -2932,7 +2944,7 @@
   }
 
   function distributiveItems(grade) {
-    return SHIPPED.filter((it) => {
+    return OPEN.filter((it) => {
       if (grade && it.grade !== grade) return false;
       return it.kind === 'distributive' || it.kind === 'distributive_shofar' || it.kind === 'shofar'
         || (it.vert && it.vert.op === '×')
@@ -2969,6 +2981,7 @@
     isShippable: isShippable,
     allItems: allItems,
     itemsForGrade: itemsForGrade,
+    practiceForGrade: practiceForGrade,
     rowsOf: rowsOf,
     itemsAtLevel: itemsAtLevel,
     skillsForGrade: skillsForGrade,

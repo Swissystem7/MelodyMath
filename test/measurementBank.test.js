@@ -5,7 +5,8 @@ const banks = require('../src/lib/banks');
 const measure = require('../src/lib/measure');
 const { isCorrect } = require('../src/lib/adaptive');
 
-const measurement = (grade) => banks.rowsOf('measurement', grade);
+// The whole bank, also the items kept out of practice this year (notThisYear.js).
+const measurement = (grade) => banks.rowsOf('measurement', grade, true);
 const rows = measurement;
 const ST = banks.ST;
 const BY_GRADE = {
@@ -152,7 +153,7 @@ test('the diagnostic and personal practice reach measurement in every grade א׳
     const diag = banks.diagnosticItems(g).filter((it) => it.skill === 'measurement');
     assert.deepEqual(diag.map((it) => it.level), [1, 2], g);
     assert.ok(diag.every((it) => it.grade === g), g);
-    assert.equal(banks.practiceItems(['measurement'], g).length, measurement(g).length, g);
+    assert.equal(banks.practiceItems(['measurement'], g).length, banks.rowsOf('measurement', g).length, g);
   });
   assert.equal(banks.coverage().measurement.grade, 'א׳–ד׳');
 });

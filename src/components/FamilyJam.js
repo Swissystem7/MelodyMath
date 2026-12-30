@@ -89,12 +89,14 @@
     const B = banksApi || BANKS, cnt = count || 3;
     let list = [];
     if (B && typeof B.allItems === 'function') {
-      list = B.allItems().filter((it) => {
+      // Every grade, without what a class does not learn this year.
+      const all = typeof B.practiceItems === 'function' ? B.practiceItems() : B.allItems();
+      list = all.filter((it) => {
         if (!it || it.noMusic) return false;
         const skillMatch = !topic || it.skill === topic || it.standard === topic || (it.topicId && it.topicId.indexOf(topic) >= 0);
         return skillMatch && ((it.musicWay && !it.musicWay.optional) || !it.musicWay);
       });
-      if (list.length < cnt) list = list.concat(B.allItems().filter((it) => it && !it.noMusic));
+      if (list.length < cnt) list = list.concat(all.filter((it) => it && !it.noMusic));
     }
     if (!list.length) {
       list = [
