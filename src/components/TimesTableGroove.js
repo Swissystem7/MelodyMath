@@ -191,7 +191,7 @@
     const q = state.q;
     const inst = JAM.instrument(state.instrument, 'drumHigh');
     const help = state.stage > 1 ? helpFor(state) : null;
-    const factors = state.limits.tables.map(function (f) {
+    const factors = LIMITS.normalize(state.limits).tables.map(function (f) {
       return '<button type="button" class="secondary ttg-f" data-act="factor" data-factor="' + f + '" aria-pressed="' + (f === state.factor) + '"><bdi dir="ltr">×' + f + '</bdi></button>';
     }).join('');
     // The beats before the stop, in groups of `factor`; accents show their product.
@@ -202,7 +202,7 @@
     const shortRow = help && help.cells.length ? '<div class="ttg-beats" role="img" aria-label="' + e(help.hint) + '">' + help.cells.map(function (p) {
       return '<span class="ttg-beat acc" data-beat="' + p + '">' + p + '</span><span class="ttg-step" aria-hidden="true">→</span>';
     }).join('') + '<span class="ttg-beat acc ask" data-beat="' + q.factor * q.k + '">' + goal + '</span></div>' : '';
-    const summary = LADDER.columnSummary(state.ladder, state.factor);
+    const summary = LADDER.columnSummary(state.ladder || LADDER.initialLadder(), state.factor);
     const row = help ? shortRow + '<p class="jam-free">' + e(help.hint) + '</p>' : on ? '<div class="ttg-beats" role="img" aria-label="' + q.played.length + ' פְעָמוֹת, כל ' + q.factor + ' מודגשת">' + cells + '</div>'
       : '<p class="ttg-plain"><bdi dir="ltr">' + q.played.filter(function (b) { return b.accent; }).map(function (b) { return b.product; }).concat(['?']).join(', ') + '</bdi></p>';
     const opts = choices(q).map(function (c) {
