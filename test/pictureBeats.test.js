@@ -43,6 +43,13 @@ test('a chart another module already answers in sound now reaches that sound', (
   kept.forEach((it) => { assert.equal(P.specForItem(it), null); assert.equal(String(P.owned(it).spec.value), String(it.answer)); assert.match(P.html(P.owned(it)), /snd-play/); });
 });
 
+test('a pictogram row that the key does not divide falls silent instead of overcounting', () => {
+  const src = all.find((it) => it.widget === 'pictogram' && it.chart && it.chart.key > 1 && !P.owned(it));
+  assert.ok(src, 'a pictogram with a key above 1');
+  const bad = { ...src, chart: { ...src.chart, rows: src.chart.rows.map((r, i) => (i ? r : { ...r, count: r.count + 1 })) } };
+  assert.equal(P.specForItem(bad), null);
+});
+
 test('pie: the whole pie is one bar and each slice keeps its share', () => {
   ofWidget('pie').forEach((it) => {
     const s = P.specForItem(it);
