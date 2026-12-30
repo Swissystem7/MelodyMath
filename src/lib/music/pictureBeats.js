@@ -92,6 +92,7 @@
       return { kind: 'clock', note: min ? 'צלצול אחד לכל שעה, ואחר כך נקישה אחת לכל חמש דקות.' : 'השעון מצלצל פעם אחת לכל שעה. ספרו את הצלצולים.', events: ev };
     }
     if (item.widget === 'pictogram' && c && c.rows) {
+      if (c.key > 1 && c.rows.some(function (r) { return r.count % c.key; })) return null; // a row the key does not divide would be heard as the next whole symbol — a wrong count
       c.rows.forEach(function (r, i) { t = row(ev, t, r.count, c.key, VOICES[i % VOICES.length], i) + GAP; });
       const how = c.key === 1 ? 'כל סמל הוא פַּעֲמָה אחת.' : c.key <= 5 ? 'כל סמל הוא קבוצה של ' + c.key + ' פְעָמוֹת.' : 'כל סמל הוא צליל אחד, ששווה ' + c.key + '.';
       return { kind: 'pictogram', note: 'כל שורה מתנגנת בכלי אחר, מלמעלה למטה. ' + how, events: ev };
