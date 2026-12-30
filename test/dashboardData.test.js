@@ -325,6 +325,13 @@ test('summarizeClass aggregates totals, pooled accuracy, top gaps and struggling
   assert.deepStrictEqual(summary.needsHelp, ['א']);
 });
 
+test('repeated errors without a skill stay grouped by prompt in the class gaps', () => {
+  const items = ['2+3', '2+3', '4+1', '4+1'].map(prompt => ({ prompt, correct: false }));
+  const student = { name: 'A', sessions: [{ items }] };
+  const summary = dashboardLogic.summarizeClass({ students: { A: student } });
+  assert.deepEqual(summary.topGaps.map(g => [g.skill, g.count]).sort(), [['2+3', 2], ['4+1', 2]]);
+});
+
 test('summarizeClass on empty or invalid data returns zeroed totals and no gaps', () => {
   const empty = dashboardLogic.summarizeClass({});
   assert.strictEqual(empty.students, 0);
