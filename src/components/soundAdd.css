@@ -8,7 +8,7 @@
 .sa-dots{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;min-height:48px}
 .sa-dot{position:relative;width:40px;height:40px;border-radius:50%;border:3px solid var(--ink)}
 .sa-low{background:color-mix(in srgb, var(--purple) 80%, var(--card))}
-.sa-high{background:color-mix(in srgb, var(--yellow) 55%, var(--purple) 45%)}
+.sa-high{background:color-mix(in srgb, var(--yellow) 30%, var(--purple) 70%)}
 .sa-dim{opacity:.5}
 .sa-dot.lit,.sa-ans.lit{animation:saPop .3s ease-out}
 .sa-count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:var(--ink)}
