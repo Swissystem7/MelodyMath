@@ -109,7 +109,7 @@
   const PAGES = [
     ['program.html', 'תוכנית הלימודים א׳–ו׳'], ['curriculum.html', 'כיסוי תוכנית ומוקדי כשל'], ['check.html', 'בדיקה לפני ואחרי יחידה'],
     ['pilot/index.html', 'הדגמה למורים'], ['offer.html', 'ניסוי כיתתי · 4 שבועות · חינם'], ['frequency.html', 'מעבדת תדרים · העשרה ה׳–ו׳'],
-    ['functions.html', 'שומעים פונקציה'], ['landing.html', 'אודות'], ['privacy.html', 'פרטיות'],
+    ['functions.html', 'שומעים פונקציה'], ['rhythm-fill.html', 'שברים במקצב · כיתה ג׳'], ['landing.html', 'אודות'], ['privacy.html', 'פרטיות'],
   ];
   // The tabs of the practice page: a drawing and a line for each. The names are read from the tabs.
   const AREAS = [
