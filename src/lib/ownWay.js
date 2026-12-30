@@ -65,6 +65,7 @@
   // ---- addition and subtraction ----
   function plus(a, b) {
     const big = Math.max(a, b), small = Math.min(a, b);
+    if (small === 0) return `מתחילים לספור מ־${big}, לא מ־1. מוסיפים אפס — לא זזים בכלל. על איזה מספר נשארים?`;
     const next = small > 2 ? `${big + 1}, ${big + 2}…` : small === 2 ? `${big + 1}…` : '';
     const more = small === 1 ? `מוסיפים ${BEAT} אחת וסופרים צעד אחד קדימה.` : `ממשיכים לספור עוד ${small}: ${next}`;
     return `מתחילים לספור מ־${big}, לא מ־1. ${more}`;
