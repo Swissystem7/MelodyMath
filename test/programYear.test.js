@@ -52,6 +52,12 @@ test('the line for a topic says how many, and is empty when all is this year’s
   assert.match(Y.lineFor([by('ד-data-942'), by('ד-data-936')]), /1 מתוך 2 תרגילים/);
 });
 
+test('the line for a topic counts only the exercises that got a status', () => {
+  const graded = by('ד-data-942');
+  assert.equal(Y.lineFor([graded, { prompt: 'בלי כיתה' }]), Y.lineFor([graded]));
+  assert.equal(Y.lineFor([{ prompt: 'בלי כיתה' }]), '');
+});
+
 test('program.html shows the line and sw.js caches the file', () => {
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   assert.match(read('program.html'), /curriculum\/programYear\.js/);
