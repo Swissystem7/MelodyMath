@@ -53,6 +53,8 @@ body { overflow-x: clip; }
 #shMusic #shNumberPlay .np-btn { width: 56px; min-height: 56px; border-radius: 50%; background: var(--sh-sun); color: var(--sh-plum); box-shadow: 0 5px 0 var(--sh-sun2); }
 #shMusic .np-strip .music-src { flex-basis: 100%; font-size: .875rem; color: var(--muted); }
 #shMusic .music-way { padding: 14px 16px; border: 0; border-inline-start: 7px solid var(--sh-sun); border-radius: 16px; background: #fbe6cf; color: var(--ink); font-size: 1.125rem; line-height: 1.5; }
+.music-way .way-more { margin-top: 6px; font-size: 1rem; }
+.music-way .way-more summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 #shMusic .mm-pad-title { flex-basis: 100%; font-size: 1rem; color: var(--ink); }
 #shMusic .mm-pad .mm-pad-key { min-width: 52px; background: #f7dcc0; color: var(--sh-plum); box-shadow: 0 4px 0 #dcb893; }
 
