@@ -38,13 +38,27 @@ test('the service worker precaches files that exist on disk', () => {
   });
 });
 
+// Drop every closed <!-- ... --> span by scanning, as in gradeRangeNav.test.js;
+// an unclosed <!-- is kept, so nothing after it is silently skipped.
+function stripComments(html) {
+  let out = '';
+  let i = 0;
+  for (;;) {
+    const start = html.indexOf('<!--', i);
+    const end = start === -1 ? -1 : html.indexOf('-->', start + 4);
+    if (end === -1) return out + html.slice(i);
+    out += html.slice(i, start);
+    i = end + 3;
+  }
+}
+
 test('ASSETS matches local page scripts and their browser imports in both directions', () => {
   const read = file => fs.readFileSync(path.join(root, file), 'utf8');
   const assets = read('sw.js').match(/const ASSETS = \[([\s\S]*?)\];/)[1];
   const cached = [...assets.matchAll(/'\.\/([^']+\.js(?:\?[^']*)?)'/g)].map(m => m[1]);
   const loaded = new Set();
   function visit(file) {
-    const source = read(file.split('?')[0]).replace(/<!--[\s\S]*?-->/g, '');
+    const source = stripComments(read(file.split('?')[0]));
     // CommonJS require() branches are for Node. Browsers use globals or ES imports.
     const references = /(?:<script\b[^>]*?\bsrc\s*=\s*|\bimport\s*\(?\s*|\bfrom\s+)['"]([^'"]+\.js(?:\?[^'"]*)?)['"]/gi;
     for (const [, ref] of source.matchAll(references)) {

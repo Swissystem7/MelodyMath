@@ -576,6 +576,9 @@ test('grade א׳: beats open the round, fade, come back after a mistake, and a t
   globalThis.MM_BEAT_STEPS = env.win.MM_BEAT_STEPS = require('../src/components/BeatStepsPad.js');
   t.after(() => { delete globalThis.MM_BEAT_STEPS; delete globalThis.MM_SONG_HOME; });
   const { plan } = require('../src/lib/music/beatSteps.js');
+  // The round is drawn at random. A worked example shows its answer and has no beats to play, so it stays out of this one.
+  const pool = globalThis.poolForSkill;
+  globalThis.poolForSkill = (skill) => pool(skill).filter((it) => it.kind !== 'worked_example');
   env.$('.niche[data-s="addition"]').click();
   const pad = () => env.$('.bs'), shut = () => pad().classList.contains('shut'), drum = () => env.$('.bs-drum');
   const solve = () => { const it = env.current(); type(env, it.answer); env.$('#chk').click(); pass(4000); env.$('#chk').click(); return it; };
