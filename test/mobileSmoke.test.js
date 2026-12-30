@@ -8,6 +8,7 @@ const pages = [
   'index.html',
   'curriculum.html',
   'program.html',
+  'music-map.html',
   'check.html',
   'frequency.html',
   'offer.html',

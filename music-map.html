@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MelodyMath · מפת הקשר — מתמטיקה ומוזיקה</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#6946e8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MelodyMath">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="לכל נושא במתמטיקה בכיתות א׳–ו׳: הרכיב המוזיקלי שמלמד אותו ותרגיל אחד לדוגמה, עם קישור למסמך של משרד החינוך.">
+<style>
+  :root{--ink:#1f1e1d;--muted:#6b6a65;--purple:#d97757;--accent:#d97757;--link:#9a3412;--bg:#faf9f5;--card:#ffffff;--line:#e8e6dc;--font:"Assistant","Heebo","Rubik","Segoe UI",system-ui,sans-serif}
+  @media (prefers-color-scheme: dark){:root{--ink:#faf9f5;--muted:#a8a69f;--purple:#e08264;--accent:#e08264;--link:#f0a58c;--bg:#1f1e1d;--card:#2b2a27;--line:#3e3d39}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6}
+  .wrap{max-width:940px;margin:auto;padding:24px 16px 60px}
+  h1{font-size:clamp(1.8rem,5vw,2.6rem);margin:8px 0}
+  .lead,.note{color:var(--muted)}
+  .lead{max-width:60ch}
+  .note{font-size:.9rem}
+  :focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+  .mm-skip{position:absolute;inset-inline-start:8px;top:8px;z-index:20;padding:8px 12px;background:#21183b;color:#fff;border-radius:8px;transform:translateY(-120%);font-weight:700}
+  .mm-skip:focus{transform:none}
+  #main:focus,.grade-block:focus{outline:none}
+  .grade-jump{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+  .grade-jump a{display:inline-flex;align-items:center;justify-content:center;min-width:56px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:1.05rem;text-decoration:none}
+  .grade-block{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:18px 0}
+  .grade-block h2{margin:0 0 8px}
+  .map-table{width:100%;border-collapse:collapse;table-layout:fixed}
+  .map-table th,.map-table td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top;overflow-wrap:anywhere}
+  .map-table thead th{color:var(--muted);font-size:.9rem;font-weight:700}
+  .map-table thead th:first-child{width:28%}
+  .map-table tbody tr:last-child>*{border-bottom:0}
+  .map-table tbody th{font-size:1.05rem;font-weight:800}
+  .map-table small{display:block;margin-top:6px;font-size:.85rem;font-weight:400;color:var(--muted)}
+  .map-table small a{display:inline-block;padding:4px 0;color:var(--link);font-weight:700}
+  .map-table .map-note{color:var(--ink);border-inline-start:3px solid var(--purple);padding-inline-start:8px}
+  .map-table td span{display:block}
+  .part{display:block;margin-bottom:4px;color:var(--link)}
+  .ans{margin-top:6px}
+  .math{display:table;margin-top:6px;font-weight:700;font-variant-numeric:tabular-nums}
+  @media(max-width:680px){
+    .map-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .map-table,.map-table tbody,.map-table tr,.map-table tbody th,.map-table td{display:block;width:auto}
+    .map-table tbody th,.map-table td{border-bottom:0;padding:6px 0}
+    .map-table tbody tr{border-bottom:1px solid var(--line);padding:12px 0}
+    .map-table tbody tr:last-child{border-bottom:0}
+    .map-table td::before{content:attr(data-label);display:block;color:var(--muted);font-size:.85rem;font-weight:700}
+  }
+  @media print{.grade-jump{display:none}.map-table tr{break-inside:avoid}}
+</style>
+<link rel="stylesheet" href="src/sefirot.css">
+<link rel="stylesheet" href="src/theme.css">
+</head>
+<body>
+<a class="mm-skip" href="#main">דלגו לתוכן</a>
+<main class="wrap" id="main" tabindex="-1">
+  <h1>מפת הקשר — מתמטיקה ומוזיקה</h1>
+  <p class="lead">לכל נושא במתמטיקה יש כאן רכיב מוזיקלי שבנוי באותו מבנה, ותרגיל אחד שמראה איך זה עובד. המפה מיועדת למורים ולהורים.</p>
+  <nav class="grade-jump" id="gradeJump" aria-label="מעבר לכיתה"></nav>
+  <div id="musicMap"></div>
+  <p class="note">הציטוטים והעמודים נבדקו מול מסמכי משרד החינוך ב־30.12.2026. בשנת תשפ״ז כיתות א׳–ג׳ לומדות לפי התוכנית החדשה וכיתות ד׳–ו׳ לפי תוכנית 2006. הקשר למוזיקה והתרגילים הם שלנו: אין כאן אישור של משרד החינוך ואין טענת יעילות. <a href="program.html">כל נושאי התוכנית והתרגולים באפליקציה</a>.</p>
+</main>
+<script src="src/lib/curriculum/musicMap.js"></script>
+<script src="src/lib/core.js"></script>
+<script>
+(function () {
+  const map = MM_MUSIC_MAP;
+  document.getElementById('gradeJump').innerHTML = map.GRADES.map(function (g, i) {
+    return '<a href="#grade-' + (i + 1) + '" aria-label="כיתה ' + g + '׳">' + g + '׳</a>';
+  }).join('');
+  document.getElementById('musicMap').innerHTML = map.GRADES.map(map.gradeHtml).join('');
+})();
+</script>
+</body>
+</html>

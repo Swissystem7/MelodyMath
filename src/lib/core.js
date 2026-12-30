@@ -108,7 +108,8 @@
     const elementary = '<span class="mm-prod' + (sonify ? '' : ' on') + '"><span class="mm-prod-label">תרגול יסודי</span>'
       + link('index.html', 'תרגול א׳–ו׳') + ' · '
       + link('program.html', 'תוכנית הלימודים') + ' · '
-      + link('curriculum.html', 'כיסוי תוכנית') + '</span>';
+      + link('curriculum.html', 'כיסוי תוכנית') + ' · '
+      + link('music-map.html', 'מפת מתמטיקה ומוזיקה') + '</span>';
     const sonifyPart = sonify
       ? '<span class="mm-prod-split" aria-hidden="true">|</span>'
         + '<span class="mm-prod on"><span class="mm-prod-label">סוניפיקציה · חט״ב/תיכון</span>'
