@@ -74,12 +74,27 @@
     return { start: go, pause: halt, resume: function () { step = 0; go(); }, end: halt };
   }
 
-  function renderHtml() {
+  // For an adult: which tables, and whether the groove card asks division too.
+  function settingsHtml(limits) {
+    const e = JAM.esc;
+    const W = LIMITS.DATA.strings_he;
+    const set = LIMITS.normalize(limits);
+    return '<details class="lm-set"><summary>' + e(W.section_title) + '</summary>' +
+      '<p>' + e(W.tables_label) + '</p><div class="jam-row" role="group" aria-label="' + e(W.tables_label) + '">' +
+      LIMITS.DATA.defaults.tables.map(function (t) {
+        return '<button type="button" class="secondary ttg-f" data-act="table" data-table="' + t + '" aria-pressed="' + (set.tables.indexOf(t) >= 0) + '"><bdi dir="ltr">×' + t + '</bdi></button>';
+      }).join('') + '</div>' +
+      '<div class="jam-row"><button type="button" class="secondary" data-act="division" aria-pressed="' + set.division + '">' + e(W.division_label) + '</button></div>' +
+      '<p class="lm-note" role="status">' + e(W.locked_note) + '. נשמר רק במכשיר הזה.</p></details>';
+  }
+
+  function renderHtml(limits) {
     const e = JAM.esc;
     return '<div class="jam-head"><span class="tag">בלי מסך · כיתות ב׳–ד׳</span></div>' +
       '<h3>🎧 ' + e(T.card_title) + '</h3><p>' + e(T.card_lead) + '</p>' +
       '<div class="jam-row"><button type="button" class="secondary" data-act="play" aria-describedby="lmMsg">' + e(T.start) + '</button></div>' +
       '<p class="jam-msg" id="lmMsg" role="status" aria-live="polite"></p>' +
+      settingsHtml(limits) +
       '<dialog class="lm-run" aria-label="' + e(T.card_title) + '">' +
       '<button type="button" class="secondary lm-btn" data-act="pause">' + e(T.pause) + '</button>' +
       '<button type="button" class="secondary lm-btn lm-end" data-act="end">' + e(T.end) + '</button></dialog>';
@@ -92,7 +107,7 @@
     let paused = false;
     let playing = null;
     let lock = null;
-    el.innerHTML = renderHtml();
+    el.innerHTML = renderHtml(LIMITS.load(store));
     const startBtn = el.querySelector('[data-act="play"]');
     const pauseBtn = el.querySelector('[data-act="pause"]');
     const msg = el.querySelector('#lmMsg');
@@ -164,9 +179,27 @@
       startBtn.focus();
     }
 
+    // One table always stays chosen.
+    function change(b, act) {
+      const limits = LIMITS.load(store);
+      const note = el.querySelector('.lm-note');
+      if (act === 'division') limits.division = !limits.division;
+      else {
+        const t = Number(b.getAttribute('data-table'));
+        const on = limits.tables.indexOf(t) >= 0;
+        if (on && limits.tables.length === 1) { note.textContent = LIMITS.DATA.strings_he.need_one_table; return; }
+        limits.tables = on ? limits.tables.filter(function (x) { return x !== t; }) : limits.tables.concat(t);
+      }
+      const saved = LIMITS.save(store, limits);
+      b.setAttribute('aria-pressed', String(act === 'division' ? saved.division : saved.tables.indexOf(Number(b.getAttribute('data-table'))) >= 0));
+      note.textContent = LIMITS.DATA.strings_he.saved + '.';
+      if (typeof root.dispatchEvent === 'function' && root.Event) root.dispatchEvent(new root.Event(LIMITS.EVENT));
+    }
+
     el.addEventListener('click', function (ev) {
       const b = ev.target.closest ? ev.target.closest('[data-act]') : null;
       const act = b && b.getAttribute('data-act');
+      if (act === 'table' || act === 'division') { change(b, act); return; }
       if (act === 'play') start();
       else if (act === 'end') close();
       else if (act === 'pause' && runner) {

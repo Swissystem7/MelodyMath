@@ -249,3 +249,12 @@ test('the card sits after the times-table groove, and its files load in order an
   ['src/lib/listenMode.js', 'src/components/ListenMode.js'].forEach((s) => assert.ok(sw.includes("'./" + s + "'"), s));
   assert.doesNotMatch(read('src/lib/listenMode.js'), /Math\.random/);
 });
+
+test('settings for an adult: the card offers every table and the division switch, from what is kept', () => {
+  const SCREEN = require('../src/components/ListenMode.js');
+  const page = SCREEN.renderHtml({ tables: [3, 7], division: false });
+  assert.match(page, /הגדרות תרגול בבית/);
+  const pressed = [...page.matchAll(/data-table="(\d+)" aria-pressed="true"/g)].map((m) => m[1]);
+  assert.deepEqual(pressed, ['3', '7']);
+  assert.match(page, /data-act="division" aria-pressed="false"/);
+});

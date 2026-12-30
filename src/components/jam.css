@@ -174,3 +174,8 @@
 .lm-run>button.lm-btn{width:100%;max-width:480px;min-height:min(180px,34vh);border:3px solid #FFFFFF;border-radius:28px;background:#1B1446;color:#FFFFFF;box-shadow:none;font-size:2rem;font-weight:900;cursor:pointer}
 .lm-run>button.lm-end{min-height:min(120px,24vh);border-color:#B9A5FF;color:#B9A5FF}
 .lm-run>button.lm-btn:focus-visible{outline:4px solid #FFC93C;outline-offset:4px}
+.lm-set{margin-top:12px;border:3px solid #1B1446;border-radius:18px;background:#FFFFFF;color:#1B1446}
+.lm-set>summary{display:flex;align-items:center;min-height:52px;padding:0 16px;font-weight:800;cursor:pointer}
+.lm-set>p,.lm-set>.jam-row{margin-inline:16px}
+.lm-set button[aria-pressed="false"]{background:#F4F1FF;color:#4A3F7A;box-shadow:none;border-style:dashed}
+.ttg-step{font-weight:900;color:#1B1446}

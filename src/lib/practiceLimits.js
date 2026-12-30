@@ -5,7 +5,8 @@
 // practice: a table the grade gate keeps closed stays closed, and the child
 // is never left with no table at all. Nothing here reads the clock: the day
 // and the minutes come in as arguments, and the child never sees them.
-// The adult panel that changes the settings is a separate step.
+// The tables and division are picked in the listening card (ListenMode.js), which
+// announces a change with EVENT; the minutes have no screen yet.
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -45,6 +46,7 @@
 
   const LIMITS_KEY = 'mm-practice-limits-v1';
   const USAGE_KEY = 'mm-practice-usage-v1';
+  const EVENT = 'mm-practice-limits';
   const DAY = /^\d{4}-\d{2}-\d{2}$/;
   const MINUTE_MS = 60000;
 
@@ -144,6 +146,7 @@
   return {
     DATA: DATA,
     LIMITS_KEY: LIMITS_KEY,
+    EVENT: EVENT,
     USAGE_KEY: USAGE_KEY,
     normalize: normalize,
     load: load,
