@@ -232,5 +232,7 @@ body.mm-large button,body.mm-large input,body.mm-large select{min-height:52px}
   .cov-table th,.cov-table td{border-color:#3e3d39}
   .st-covered{color:#5fbf97}
   .st-partial{color:#dba04a}
+  .st-gap{color:#e57373}
+  .unverified{color:#e58aa5}
   .mm-product-banner a{color:#9a3412}
 }
