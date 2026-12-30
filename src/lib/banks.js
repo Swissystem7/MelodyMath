@@ -2743,7 +2743,7 @@
   // Pass a skill to borrow only that skill's core facts: a grade-ג division
   // stage must not fill up with multiplication questions.
   function coreFactItems(skill) {
-    return SHIPPED.filter((it) => {
+    return OPEN.filter((it) => {
       if (skill != null && it.skill !== skill) return false;
       return (it.skill === 'multiplication' || it.skill === 'division')
         && (it.table === 2 || it.table === 4 || it.table === 5 || it.table === 10);
@@ -2944,7 +2944,7 @@
   }
 
   function distributiveItems(grade) {
-    return SHIPPED.filter((it) => {
+    return OPEN.filter((it) => {
       if (grade && it.grade !== grade) return false;
       return it.kind === 'distributive' || it.kind === 'distributive_shofar' || it.kind === 'shofar'
         || (it.vert && it.vert.op === '×')
