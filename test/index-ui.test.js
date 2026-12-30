@@ -109,6 +109,50 @@ test('qrModal conforms to WAI-ARIA dialog accessibility pattern and touch target
   assert.match(indexHtml, /e\.key\s*===\s*'Escape'/);
 });
 
+test('QR import has an associated label', () => {
+  assert.match(indexHtml, /<label\b[^>]*for="qrImportInput"[^>]*>[^<\s][^<]*<\/label>/);
+});
+
+test('teacher note feedback is announced', () => {
+  assert.match(indexHtml, /id="noteMsg"[^>]*role="status"/);
+});
+
+test('QR mode buttons expose the active pane initially and after switching', () => {
+  const nodes = {};
+  for (const mode of ['App', 'Export', 'Import']) {
+    const id = 'qrMode' + mode;
+    const tag = indexHtml.match(new RegExp('<button[^>]*id="' + id + '"[^>]*>'))[0];
+    assert.ok(tag.includes('aria-pressed="' + (mode === 'App') + '"'), id);
+    nodes[id] = { classList: { toggle() {} }, setAttribute(key, value) { this[key] = value; } };
+  }
+  const source = indexHtml.match(/function switchQrMode\(mode\)[\s\S]*?\n}/)[0];
+  require('node:vm').runInNewContext(source + "\nswitchQrMode('export')", { $: id => nodes[id] });
+  for (const [id, button] of Object.entries(nodes)) {
+    assert.equal(button['aria-pressed'], String(id === 'qrModeExport'));
+  }
+});
+
+test('QR Tab and Shift+Tab wrap within the visible pane', () => {
+  const document = {};
+  function control(visible) {
+    return { getClientRects: () => visible ? [{}] : [], focus() { document.activeElement = this; } };
+  }
+  const first = control(true), last = control(true), hiddenImport = control(false);
+  const modal = {
+    querySelectorAll: () => [first, last, hiddenImport],
+    addEventListener(type, handler) { this[type] = handler; }
+  };
+  const source = indexHtml.match(/\$\('qrModal'\)\.addEventListener\('keydown'[\s\S]*?\n  }\);/)[0];
+  require('node:vm').runInNewContext(source, { $: () => modal, document });
+  for (const shiftKey of [true, false]) {
+    document.activeElement = shiftKey ? first : last;
+    let prevented = false;
+    modal.keydown({ key: 'Tab', shiftKey, preventDefault() { prevented = true; } });
+    assert.equal(prevented, true);
+    assert.equal(document.activeElement, shiftKey ? last : first);
+  }
+});
+
 test('qrModal provides offline progress export and import between devices in QR', () => {
   assert.match(indexHtml, /id="qrModeExport"/);
   assert.match(indexHtml, /id="qrModeImport"/);

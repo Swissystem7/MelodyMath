@@ -4,6 +4,18 @@ const { struggleTopicsFor } = require('../src/lib/struggleTopics');
 const { hookFor } = require('../src/lib/learnerPlan');
 const rawData = require('../src/data/struggleTopics.json');
 
+test('browser scripts expose the same topics per grade as the JSON used in Node', () => {
+  const vm = require('node:vm');
+  const browser = vm.createContext({});
+  for (const file of ['../src/data/struggleTopics.js', '../src/lib/struggleTopics.js']) {
+    vm.runInContext(require('node:fs').readFileSync(require.resolve(file), 'utf8'), browser);
+  }
+  assert.deepEqual(structuredClone(browser.STRUGGLE_TOPICS), rawData);
+  for (const grade of new Set(rawData.map(row => row.grade))) {
+    assert.deepEqual(structuredClone(browser.struggleTopicsFor(grade)), struggleTopicsFor(grade));
+  }
+});
+
 test('struggleTopics schema and sourceUrl validity', () => {
   assert.ok(Array.isArray(rawData));
   assert.ok(rawData.length > 0);

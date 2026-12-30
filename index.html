@@ -615,9 +615,9 @@ body.text-large, body.text-large button, body.text-large input, body.text-large 
     <h3 id="qrTitle">שיתוף מהיר לכיתה ולהורים</h3>
     <p class="note">סרקו ישירות מהטלפון או הטאבלט כדי לפתוח את התרגול ללא התקנה וללא רישום:</p>
     <div class="tabs" style="display:flex;gap:6px;margin:10px 0;justify-content:center">
-      <button type="button" id="qrModeApp" class="tab active" style="padding:6px 10px;font-size:.85rem">📱 קישור לאתר</button>
-      <button type="button" id="qrModeExport" class="tab" style="padding:6px 10px;font-size:.85rem">📤 ייצוא ב-QR</button>
-      <button type="button" id="qrModeImport" class="tab" style="padding:6px 10px;font-size:.85rem">📥 ייבוא מ-QR</button>
+      <button type="button" id="qrModeApp" aria-pressed="true" class="tab active" style="padding:6px 10px;font-size:.85rem">📱 קישור לאתר</button>
+      <button type="button" id="qrModeExport" aria-pressed="false" class="tab" style="padding:6px 10px;font-size:.85rem">📤 ייצוא ב-QR</button>
+      <button type="button" id="qrModeImport" aria-pressed="false" class="tab" style="padding:6px 10px;font-size:.85rem">📥 ייבוא מ-QR</button>
     </div>
     <div id="qrPaneApp">
       <div class="qr-box">
@@ -642,7 +642,7 @@ body.text-large, body.text-large button, body.text-large input, body.text-large 
       <span id="qrExportMsg" class="who-status" role="status" aria-live="polite"></span>
     </div>
     <div id="qrPaneImport" class="hidden">
-      <p class="note">הדביקו כאן מחרוזת שיתוף שסרקתם או קיבלתם מטאבלט אחר:</p>
+      <label class="note" for="qrImportInput">הדביקו כאן מחרוזת שיתוף שסרקתם או קיבלתם מטאבלט אחר:</label>
       <textarea id="qrImportInput" rows="3" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:8px;font-family:monospace;font-size:.85rem" placeholder="הדביקו כאן קוד QR או מחרוזת #import=..."></textarea>
       <div class="share-actions" style="margin-top:10px">
         <button type="button" id="qrImportSubmitBtn" class="primary">📥 ייבוא נתונים עכשיו</button>
@@ -943,7 +943,7 @@ body.text-large, body.text-large button, body.text-large input, body.text-large 
     <button type="button" id="noteSave" class="secondary">שמירת ההערה</button>
     <button type="button" id="parentMake" class="secondary">הצגת המכתב</button>
     <button type="button" id="parentPrint">הדפסת המכתב</button>
-    <span id="noteMsg" class="who-status"></span>
+    <span id="noteMsg" class="who-status" role="status"></span>
   </div>
   <div id="parentLetter" class="hidden" aria-live="polite"></div>
 </div>
@@ -2087,7 +2087,10 @@ function switchQrMode(mode){
   const tabs = { app: $('qrModeApp'), export: $('qrModeExport'), import: $('qrModeImport') };
   Object.keys(panes).forEach(k => {
     if(panes[k]) panes[k].classList.toggle('hidden', k !== mode);
-    if(tabs[k]) tabs[k].classList.toggle('active', k === mode);
+    if(tabs[k]){
+      tabs[k].classList.toggle('active', k === mode);
+      tabs[k].setAttribute('aria-pressed', String(k === mode));
+    }
   });
 }
 if($('qrModeApp')) $('qrModeApp').onclick = () => switchQrMode('app');
@@ -2163,7 +2166,8 @@ if($('qrModal')){
   $('qrModal').onclick=(e)=>{if(e.target===$('qrModal'))closeQrModal()};
   $('qrModal').addEventListener('keydown',(e)=>{
     if(e.key==='Tab'){
-      const focusable=$('qrModal').querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      const controls=$('qrModal').querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      const focusable=Array.from(controls).filter(el=>!el.disabled && el.getClientRects().length);
       if(!focusable.length) return;
       const first=focusable[0], last=focusable[focusable.length-1];
       if(e.shiftKey && document.activeElement===first){
