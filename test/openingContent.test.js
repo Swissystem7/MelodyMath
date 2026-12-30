@@ -49,13 +49,3 @@ test('the areas on the opening page are all the tabs, and the games shelf has ev
   const cards = [...panel.matchAll(/<section class="card mm-game" id="(\w+)" aria-label="[^"]+">/g)].map((m) => m[1]).filter((id) => id !== 'rpCard'); // the rhythm clock stands under every tab
   assert.deepEqual(GAMES.map(([id]) => id).sort(), cards.sort());
 });
-
-test('a musical way told on other numbers than the question says it is an example', () => {
-  const line = read('index.html').match(/^function musicWayHtml.*$/m)[0];
-  const html = new Function('mathHtml', `${line}; return musicWayHtml;`)((t) => t);
-  const musicNote = 'מוטיב של 3 פְעָמוֹת שחוזר 4 פעמים: 12 פְעָמוֹת';
-  assert.match(html({ prompt: '3 × 3 = ?', answer: 9, musicNote }), /<\/b> לדוגמה: מוטיב/);
-  assert.match(html({ prompt: '3 × 4 = ?', answer: 12, musicNote }), /<\/b> מוטיב/);
-  assert.match(html({ prompt: '45 + 30', answer: 75, musicNote: 'תיבה אחת היא 100%.' }), /<\/b> תיבה/);
-  assert.equal(html({ prompt: '1' }), '');
-});

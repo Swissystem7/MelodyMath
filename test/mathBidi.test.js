@@ -77,15 +77,17 @@ test('answer inputs and choice buttons are LTR', () => {
   assert.equal((indexHtml.match(/b\.className='choice';\s*b\.dir='ltr';/g) || []).length, 2);
 });
 
-test('a division with remainder stays LTR, so "3 שארית 2" is never read as "2 שארית 3"', () => {
+test('a division with remainder is read "3 שארית 2": each number LTR, the Hebrew word between them', () => {
+  const REST = LTR + '3</span> שארית ' + LTR + '2</span>';
   assert.deepEqual(mathRuns('3 שארית 2'), ['3 שארית 2']);
-  assert.equal(mathHtml('3 שארית 2'), LTR + '3 שארית 2</span>');
+  assert.equal(mathHtml('3 שארית 2'), REST);
+  assert.equal(mathHtml('14 : 4 = 3 שארית 2'), LTR + '14 : 4 = 3</span> שארית ' + LTR + '2</span>');
   // The word is an operator only between two operands: plain Hebrew prose that
   // happens to use it stays RTL.
   assert.deepEqual(mathRuns('מה השארית של החלוקה?'), []);
   assert.deepEqual(mathRuns('נשארה שארית'), []);
   const sentence = mathHtml('14 פְעָמוֹת בתיבות של 4: התשובה היא 3 שארית 2.');
-  assert.ok(sentence.includes(LTR + '3 שארית 2</span>'), sentence);
+  assert.ok(sentence.includes(REST), sentence);
 });
 
 test('printed worksheets and the answer key keep expressions LTR', () => {
@@ -109,4 +111,10 @@ test('a mixed number keeps its own fraction: «1 ו־3/4 + 1/2» is read right t
   assert.equal(mathHtml('1 ו־3/4 + 1/2 = ?'), '1 ו־' + LTR + '3/4</span> + ' + LTR + '1/2</span> = ?');
   assert.equal(mathHtml('3 ו־3/4 : 3 = ?'), '3 ו־' + LTR + '3/4</span> : ' + LTR + '3</span> = ?');
   assert.equal(mathHtml('ועוד 3/4 + 1/2'), 'ועוד ' + LTR + '3/4 + 1/2</span>');
+});
+
+test('a bracket opened by the Hebrew before the run is closed by the Hebrew after it', () => {
+  assert.equal(mathHtml('(כתבו כמו 3 שארית 2)'), '(כתבו כמו ' + LTR + '3</span> שארית ' + LTR + '2</span>)');
+  assert.equal(mathHtml('(100 + 20) × 50'), '<span class="math-ltr" dir="ltr">(100 + 20) × 50</span>');
+  assert.equal(mathHtml('2 × (3 + 4)'), '<span class="math-ltr" dir="ltr">2 × (3 + 4)</span>');
 });
