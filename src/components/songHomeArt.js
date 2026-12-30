@@ -33,6 +33,6 @@ note:`<ellipse cx="22" cy="58" rx="13" ry="10" transform="rotate(-18 22 58)"/><p
 };
   // One instrument for each skill of the practice bank.
   const INSTR = {
-    counting:['drum','תוף'],number_line:['flute','חליל'],basic_fractions:['drum','תוף'],even_odd:['bell','פעמון'],addition:['xylo','קסילופון'],subtraction:['flute','חליל'],word_problems:['guitar','גיטרה'],measurement:['metro','מטרונום'],geometry:['triangle','משולש'],data:['pan','חליל פאן'],multiplication:['tamb','תוף מרים'],division:['bell','פעמון'],place_value:['piano','פסנתר'],fractions:['tamb','תוף מרים'],decimals:['acc','אקורדיון'],percent:['trumpet','חצוצרה']};
+    counting:['drum','תוף'],number_line:['flute','חליל'],basic_fractions:['drum','תוף'],even_odd:['bell','פעמון'],addition:['xylo','קסילופון'],subtraction:['flute','חליל'],word_problems:['guitar','גיטרה'],measurement:['metro','מטרונום'],geometry:['triangle','משולש'],data:['pan','חליל פאן'],multiplication:['tamb','תוף מרים'],division:['bell','פעמון'],place_value:['piano','פסנתר'],fractions:['tamb','תוף מרים'],decimals:['acc','אקורדיון'],percent:['trumpet','חצוצרה'],patterns:['drum','תוף']};
   return { ART: ART, INSTR: INSTR };
 });

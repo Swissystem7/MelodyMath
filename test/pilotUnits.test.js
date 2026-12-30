@@ -28,7 +28,7 @@ function leaks(q, text) {
 const gradeRows = ['א', 'ב', 'ג'].flatMap((g) => C.rowsForGrade(g));
 
 test('every grades 1–3 topic of curriculum.js is practised by at least one pilot exercise', () => {
-  assert.equal(gradeRows.length, 31, 'grades א׳–ג׳ have 31 official rows today; update this count if curriculum.js changes');
+  assert.equal(gradeRows.length, 32, 'grades א׳–ג׳ have 32 official rows today; update this count if curriculum.js changes');
   const m = Cov.map();
   assert.equal(m.total, gradeRows.length);
   const missing = m.rows.filter((r) => r.status !== 'covered').map((r) => r.id + ' ' + r.topic);

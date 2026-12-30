@@ -124,6 +124,15 @@
       ['alternateDrums', 'זוגי או אי־זוגי: חלקו את הנקישות לשני תופים לסירוגין — אם נגמר שווה, זוגי; נשארה אחת — אי־זוגי.', 'das2023', 'A'],
       ['stickingParity', 'ימין ושמאל לסירוגין: מספר זוגי נגמר ביד השנייה, ואי־זוגי נשאר ביד הראשונה.', 'das2023', 'A', EXTRA],
     ],
+    // Loops (#1195): the repeating unit is the bar. One primary way
+    // (repeatedBars, M2 — a new standard gets exactly one): a steady
+    // drum loops the unit, a cymbal marks the end of each cycle, and
+    // the child counts the unit and completes it when it breaks.
+    PATTERN: [
+      ['repeatedBars', 'תוף במקצב אחיד מנגן את הלופ שוב ושוב, ומצילה מסמנת את סוף כל מחזור — הילד סופר את הנקישות ביחידה שחוזרת ומשלים אותה כשהיא נשברת.', 'das2023', 'A'],
+      ['melodyAb', 'דגם AB בצליל: נמוך, גבוה, נמוך, גבוה… שירו אותו והמשיכו — הצליל הבא הוא מה שהלופ מכתיב.', 'azaryahuPatterns', 'D', EXTRA],
+      ['mirrorPattern', 'סדרו את צלילי הלופ בשורה וצרו יחידה סימטרית; הפכו אותה ובדקו אם המוזיקה משתנה.', 'azaryahuPatterns', 'D', EXTRA],
+    ],
     GEO_SORT: [
       ['sideCountMotif', 'לכל צורה מוטיב שחוזר, תו לכל צלע. סדרו את המוטיבים מהקצר לארוך — זה גם סדר הצורות לפי מספר הצלעות.', 'azaryahuPatterns', 'A'],
       ['edgeSteps', 'צעד לכל צלע ופעמון בכל קודקוד: למשולש 3 ו־3, לריבוע 4 ו־4 — תמיד אותו מספר צלעות וקודקודים.', 'moore2012', 'A', WEAK],
