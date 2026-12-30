@@ -121,6 +121,14 @@
     EQ_INEQ: 'משוואות ואי־שוויונות — שני צדדים שווים, או צד אחד גדול יותר',
   };
 
+  // The taught numbers (src/lib/numbers.js): circle items and their
+  // answers both derive from numbers.pi — never Math.PI — so a rounding
+  // gap between the given numbers and the answer cannot open (#1193).
+  const NUMBERS = (typeof module === 'object' && module.exports)
+    ? require('./numbers')
+    : ((typeof globalThis !== 'undefined' && globalThis.MM_NUMBERS) || { pi: 3.14 });
+  const piAnswer = (x) => Math.round(x * NUMBERS.pi * 100) / 100;
+
   const SKILL_HE = {
     counting: 'מנייה',
     addition: 'חיבור',
@@ -1201,7 +1209,7 @@
     const strand = skill === 'fractions' ? STRAND.FRAC : skill === 'geometry' ? STRAND.GEO : STRAND.NUM;
     return I('ו', skill, prompt, answer, hint, { strand: strand, standard: standard, level: level, music: music });
   }
-  const PI_NOTE = ' (π ≈ 3.14)';
+  const PI_NOTE = ' (π ≈ ' + NUMBERS.pi + ')';
   RAW.push(
     MV('fractions', 'dotted', 'רבע מנוקד הוא 1/4 × 3/2. איזה חלק מתיבה שלמה? (כשבר)', '3/8', 'מונה כפול מונה, מכנה כפול מכנה', 1, ST.FRAC_MUL),
     MV('fractions', 'dotted', 'חצי מנוקד: 1/2 × 3/2 = ? (כשבר)', '3/4', 'הנקודה מוסיפה חצי מאורך התו', 1, ST.FRAC_MUL),
@@ -1236,11 +1244,11 @@
     MV('geometry', 'circleFifths', 'מדו לרה — שני צעדים במעגל הקווינטות. כמה מעלות?', 60, '2 כפול 30', 2, ST.CIRCLE),
     MV('geometry', 'circleFifths', 'מדו לפה דיאז — 6 צעדים, חצי סיבוב. כמה מעלות?', 180, 'חצי מ־360', 2, ST.CIRCLE),
     MV('geometry', 'circleFifths', 'מדו ללה — 3 צעדים, 90 מעלות. איזו זווית זו: חדה, ישרה, קהה או שטוחה?', 'ישרה', 'בדיוק 90 מעלות', 2, ST.ANGLE_KINDS),
-    MV('geometry', 'circleFifths', 'קוטר המעגל 10 ס״מ. מה ההיקף בס״מ?' + PI_NOTE, 31.4, 'היקף = קוטר כפול π', 2, ST.CIRCLE),
+    MV('geometry', 'circleFifths', 'קוטר המעגל 10 ס״מ. מה ההיקף בס״מ?' + PI_NOTE, piAnswer(10), 'היקף = קוטר כפול π', 2, ST.CIRCLE),
     MV('geometry', 'circleFifths', 'כמה צעדים במעגל הקווינטות הם 150 מעלות?', 5, '150 חלקי 30', 3, ST.CIRCLE),
     MV('geometry', 'circleFifths', 'מדו למי — 4 צעדים. איזו זווית זו: חדה, ישרה, קהה או שטוחה?', 'קהה', '4 כפול 30 הם 120 מעלות', 3, ST.ANGLE_KINDS),
-    MV('geometry', 'circleFifths', 'רדיוס המעגל 7 ס״מ. מה ההיקף בס״מ?' + PI_NOTE, 43.96, 'היקף = 2 × רדיוס × π', 3, ST.CIRCLE),
-    MV('geometry', 'circleFifths', 'היקף המעגל 62.8 ס״מ. מה הרדיוס בס״מ?' + PI_NOTE, 10, '62.8 חלקי 3.14 הם הקוטר, ואז חצי', 3, ST.CIRCLE)
+    MV('geometry', 'circleFifths', 'רדיוס המעגל 7 ס״מ. מה ההיקף בס״מ?' + PI_NOTE, piAnswer(2 * 7), 'היקף = 2 × רדיוס × π', 3, ST.CIRCLE),
+    MV('geometry', 'circleFifths', 'היקף המעגל 62.8 ס״מ. מה הרדיוס בס״מ?' + PI_NOTE, Math.round(62.8 / NUMBERS.pi / 2), '62.8 חלקי ' + NUMBERS.pi + ' הם הקוטר, ואז חצי', 3, ST.CIRCLE)
   );
 
   // ---------- כיתה ה׳ · פעילויות מוזיקה (תוכנית §5, #106) ----------
@@ -2957,6 +2965,7 @@
     GRADES: GRADES,
     GRADE_SKILLS: GRADE_SKILLS,
     STRAND: STRAND,
+    NUMBERS: NUMBERS,
     ST: ST,
     SKILL_HE: SKILL_HE,
     RM_SKILLS: RM_SKILLS,

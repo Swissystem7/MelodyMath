@@ -52,6 +52,7 @@ const ASSETS = [
   './src/lib/numberLine.js',
   './src/lib/grade1Music.js',
   './src/lib/bar44.js',
+  './src/lib/numbers.js',
   './src/lib/rhythmFill.js',
   './src/lib/clapParty.js',
   './src/lib/vertical.js',
