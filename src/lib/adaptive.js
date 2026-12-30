@@ -139,7 +139,61 @@
     return String(given).trim() + ' שווה בערכו, אבל עדיין אפשר לצמצם. ' + (item.hint || '');
   }
 
+  // A decimal as an exact fraction, built from its decimal digits —
+  // never from binary floating point: 0.125 is 125/1000 = 1/8, and 0.1
+  // is exactly 1/10. A number is read through its shortest printed form;
+  // exponent notation and non-decimals return null (issue #1193).
+  function decimalToFraction(value) {
+    const s = typeof value === 'number' ? String(value)
+      : (typeof value === 'string' ? value.trim().replace(',', '.') : '');
+    const m = /^(-?)(\d+)(?:\.(\d+))?$/.exec(s);
+    if (!m) return null;
+    const digits = (m[2] + (m[3] || '')).replace(/^0+(?=\d)/, '');
+    let n = Number(digits);
+    const d = Math.pow(10, (m[3] || '').length);
+    if (m[1] === '-') n = -n;
+    if (n === 0) return { n: 0, d: 1 };
+    let a = Math.abs(n), b = d;
+    while (b) { const t = a % b; a = b; b = t; }
+    return { n: n / a, d: d / a };
+  }
+
+  const TRUE_WORDS = ['כן', 'נכון', 'true', 'yes', '1'];
+  const FALSE_WORDS = ['לא', 'לאנכון', 'false', 'no', '0'];
+  function booleanMatch(given, expected) {
+    if (typeof given === 'boolean') return given === expected;
+    const g = normalizeAnswer(given);
+    return expected ? TRUE_WORDS.indexOf(g) !== -1 : FALSE_WORDS.indexOf(g) !== -1;
+  }
+
+  // One element of an array answer: fractions and decimals compare by
+  // exact value (a decimal element is converted from its digits, so
+  // 0.125 matches 1/8 with no float tolerance); anything else falls
+  // back to the ordinary scalar check.
+  function elementMatch(given, expected, item) {
+    const gf = parseSimpleFraction(given) || decimalToFraction(given);
+    const ef = parseSimpleFraction(expected) || decimalToFraction(expected);
+    if (gf && ef) return gf.n * ef.d === ef.n * gf.d;
+    return isCorrect(given, expected, item);
+  }
+
+  function arrayMatch(given, expected, item) {
+    let parts;
+    if (Array.isArray(given)) parts = given;
+    else if (typeof given === 'string') parts = given.split(/[,\s]+/).filter((x) => x !== '');
+    else if (given == null) return false;
+    else parts = [given];
+    if (parts.length !== expected.length) return false;
+    return expected.every((e, i) => elementMatch(parts[i], e, item));
+  }
+
   function isCorrect(given, expected, item) {
+    // Union answer types (issue #1193): a boolean answer is a yes/no
+    // question, and an array answer is a list of values (a filled bar's
+    // parts). Both are data shapes, handled before the string pipeline —
+    // normalizeAnswer would mangle them ('true', '0.125.0.25').
+    if (typeof expected === 'boolean') return booleanMatch(given, expected);
+    if (Array.isArray(expected)) return arrayMatch(given, expected, item);
     const g = normalizeAnswer(given);
     if (g === '') return false;
     if (asksLowestTerms(item) && isReducible(given)) return false;
@@ -153,6 +207,16 @@
     const gf = parseSimpleFraction(given);
     const ef = parseSimpleFraction(expected);
     if (gf && ef && gf.n * ef.d === ef.n * gf.d) return true;
+    // A typed decimal answer (a number in the bank, e.g. 0.125 for one
+    // part of a bar) compares against a fraction by exact value,
+    // converted from its digits: since #1191 the bar comparison allows
+    // no float tolerance, and 1/8 must not fail against 0.125.
+    const gd = gf ? null : (typeof given === 'number' ? decimalToFraction(given) : null);
+    const ed = ef ? null : (typeof expected === 'number' ? decimalToFraction(expected) : null);
+    if ((gf || gd) && (ef || ed)) {
+      const fa = gf || gd, fb = ef || ed;
+      if (fa.n * fb.d === fb.n * fa.d) return true;
+    }
     // Mixed numbers compare by value, so "1 3/4" counts for "1 ו־3/4". Only
     // the mixed form parses, so the two conversion directions keep their
     // point: "7/4" is not accepted for "1 ו־3/4", and "1 ו־3/4" is not
@@ -220,7 +284,7 @@
 
   return {
     nextLevel, normalizeAnswer, isCorrect, isWithinTolerance, eligibleExercises,
-    parseStudentNumber, countDecimals, closeEnough, parseSimpleFraction,
+    parseStudentNumber, countDecimals, closeEnough, parseSimpleFraction, decimalToFraction,
     parseMixedNumber, isDecimalAnswer, adaptiveRecommendation, asksLowestTerms, isReducible, notReducedHint,
     MIN_LEVEL, MAX_LEVEL,
   };

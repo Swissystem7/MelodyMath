@@ -90,7 +90,11 @@
 
   // [skill, prompt, answer, hint, level, standard key, extra]
   const NC = ' (כתבו בלי פסיק)';
-  const PI = ' (π ≈ 3.14)';
+  const NUMBERS = (typeof module === 'object' && module.exports)
+    ? require('../numbers')
+    : ((typeof globalThis !== 'undefined' && globalThis.MM_NUMBERS) || { pi: 3.14 });
+  const PI = ' (π ≈ ' + NUMBERS.pi + ')';
+  const piAnswer = (x) => Math.round(x * NUMBERS.pi * 100) / 100;
   const TOURS = { widget: 'barchart', chart: { bars: [{ label: '10:00', value: 30 }, { label: '11:00', value: 45 }, { label: '12:00', value: 40 }, { label: '13:00', value: 35 }, { label: '14:00', value: 50 }] } };
   const BOOKS = { widget: 'pictogram', chart: { key: 20, icon: '📚', rows: [{ label: 'יום א׳', count: 60 }, { label: 'יום ב׳', count: 100 }, { label: 'יום ג׳', count: 40 }] } };
   const SPORT = { widget: 'pie', chart: { parts: 8, slices: [{ label: 'כדורגל', parts: 4 }, { label: 'כדורסל', parts: 2 }, { label: 'ריצה', parts: 1 }, { label: 'שחייה', parts: 1 }] } };
@@ -175,11 +179,11 @@
     ['geometry', 'איך נקרא החלק של העיגול שבין שני רדיוסים לקשת שביניהם?', 'גזרה', 'כמו פרוסת עוגה', 2, 'G6_CIRCLE_TERMS'],
     ['geometry', 'לגזרה זווית של 90° במרכז. איזה חלק היא מכל העיגול? (כשבר)', '1/4', '90 מתוך 360', 3, 'G6_CIRCLE_TERMS'],
     ['geometry', 'ארבעה עיגולים ברדיוס 3.5 ס״מ צמודים זה לזה בתוך ריבוע, שניים בכל שורה, ומשיקים לצלעותיו. מה אורך הצלע בס״מ?', 14, 'שני קטרים של 7 ס״מ', 3, 'G6_CIRCLE_TERMS'],
-    ['geometry', 'רדיוס העיגול 10 ס״מ. מה שטחו בסמ״ר?' + PI, 314, 'רדיוס × רדיוס × π', 1, 'G6_CIRCLE_CALC'],
-    ['geometry', 'קוטר המעגל 20 ס״מ. מה היקפו בס״מ?' + PI, 62.8, 'קוטר × π', 1, 'G6_CIRCLE_CALC'],
-    ['geometry', 'רדיוס העיגול 2 מ׳. מה שטחו במ״ר?' + PI, 12.56, '2 × 2 × 3.14', 2, 'G6_CIRCLE_CALC'],
-    ['geometry', 'היקף המעגל 31.4 ס״מ. מה הקוטר בס״מ?' + PI, 10, '31.4 : 3.14', 2, 'G6_CIRCLE_CALC'],
-    ['geometry', 'רדיוס העיגול 10 ס״מ. מה שטח חצי העיגול בסמ״ר?' + PI, 157, 'חצי מ־314', 3, 'G6_CIRCLE_CALC'],
+    ['geometry', 'רדיוס העיגול 10 ס״מ. מה שטחו בסמ״ר?' + PI, piAnswer(10 * 10), 'רדיוס × רדיוס × π', 1, 'G6_CIRCLE_CALC'],
+    ['geometry', 'קוטר המעגל 20 ס״מ. מה היקפו בס״מ?' + PI, piAnswer(20), 'קוטר × π', 1, 'G6_CIRCLE_CALC'],
+    ['geometry', 'רדיוס העיגול 2 מ׳. מה שטחו במ״ר?' + PI, piAnswer(2 * 2), '2 × 2 × ' + NUMBERS.pi, 2, 'G6_CIRCLE_CALC'],
+    ['geometry', 'היקף המעגל 31.4 ס״מ. מה הקוטר בס״מ?' + PI, Math.round(31.4 / NUMBERS.pi), '31.4 : ' + NUMBERS.pi, 2, 'G6_CIRCLE_CALC'],
+    ['geometry', 'רדיוס העיגול 10 ס״מ. מה שטח חצי העיגול בסמ״ר?' + PI, piAnswer(10 * 10) / 2, 'חצי מ־' + piAnswer(10 * 10), 3, 'G6_CIRCLE_CALC'],
     ['geometry', 'מגדילים את רדיוס העיגול פי 2. פי כמה גדל השטח?', 4, 'רדיוס × רדיוס גדל פי 2 × 2', 3, 'G6_CIRCLE_CALC'],
     ['geometry', 'מצולע בצורת L מורכב ממלבן של 6 ס״מ על 4 ס״מ וממלבן של 3 ס״מ על 2 ס״מ. מה שטחו בסמ״ר?', 30, '24 ועוד 6', 1, 'G6_COMP_RECT'],
     ['geometry', 'חמישה מלבנים של 7 ס״מ על 2 ס״מ יוצרים מלבן גדול. מה שטח המלבן הגדול בסמ״ר?', 70, '5 × 14', 1, 'G6_COMP_RECT'],
