@@ -60,9 +60,9 @@ test('every answer is worked out here, not copied', () => {
   assert.equal(by(/^2\/3 × 2\/3/).answer, (2 * 2) + '/' + (3 * 3));
 });
 
-test('twenty-six of them sound in a music world, and the sounds give the answer', () => {
+test('all of them sound, and the sounds give the answer', () => {
   const silent = mine.filter((it) => !it.widget && !player(it)).map((it) => it.prompt.slice(0, 11)).sort();
-  assert.deepEqual(silent, ['לשני שירים ', 'לשתי זוויות', 'מסובבים משו', 'שני ישרים ב'].sort(), 'only the four yes/no ideas stay silent');
+  assert.deepEqual(silent, [], 'the four yes/no ideas are heard too (lastSounds.js, 28.12.2026)');
   assert.equal(mine.filter((it) => it.widget === 'clock').length, 1);
   const eb = require('../src/lib/music/earlyBeats');
   const spec = (re) => eb.specForItem(by(re));
