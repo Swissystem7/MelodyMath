@@ -234,6 +234,10 @@
   }
   function starsText(n) { return '★'.repeat(n) + '☆'.repeat(3 - n); }
   function mathHtml(q) { return '<span class="ltr">' + esc(U.questionText(q)) + '</span>'; }
+  // A check question can be an exercise, or an exercise inside a Hebrew sentence. Only the
+  // exercise runs left to right; without this "14 − 8 = ?" is shown as "? = 8 − 14".
+  const EXERCISE = /\(?[\d?][\d?()]*(?:(?:\s+[+−×:=]\s*|\/)\(?[\d?][\d?()]*)+/g;
+  function checkHtml(text) { return esc(text).replace(EXERCISE, '<span class="ltr">$&</span>'); }
 
   function isPostCheckDue(p, u) {
     return !!(p.completedAt && hasChecks(u) && !p.post);
@@ -699,7 +703,7 @@
         : 'סיימתם את התרגילים! עוד ' + items.length + ' שאלות קצרות בלי מוזיקה — לראות מה למדתם.') + '</p></div>'
       + '<form class="mm-card" data-testid="check-form" data-phase="' + phase + '" novalidate>'
       + items.map(function (it, i) {
-        return '<label class="mm-field" data-testid="check-item">' + (i + 1) + '. ' + esc(it.q)
+        return '<label class="mm-field" data-testid="check-item">' + (i + 1) + '. ' + checkHtml(it.q)
           + '<input name="' + esc(it.id) + '" data-testid="check-input-' + esc(it.id) + '" inputmode="numeric" autocomplete="off" dir="ltr" maxlength="6" aria-label="תשובה לשאלה ' + (i + 1) + '"></label>';
       }).join('')
       + '<button type="submit" class="mm-btn" data-testid="check-submit">' + (pre ? 'סיימתי, לשיעור ←' : later ? 'סיימתי ←' : 'סיימתי, לסיכום ←') + '</button>'

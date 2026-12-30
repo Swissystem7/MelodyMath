@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MelodyMath · שברים במקצב — כיתה ג׳</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#6946e8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MelodyMath">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="ממלאים תיבת 4/4 בתווי שלם, חצי ורבע עד שהתיבה שווה בדיוק 1. שברים מדויקים, משוב קולי מיידי וניקוד. כיתה ג׳.">
+<style>
+  :root{--ink:#1f1e1d;--muted:#6b6a65;--purple:#6946e8;--accent:#d97757;--bg:#faf9f5;--card:#ffffff;--line:#e8e6dc;--ok:#1b6b3a;--okbg:#e5f4ea;--bad:#a3243b;--badbg:#fbe9ec;--font:"Assistant","Heebo","Rubik","Segoe UI",system-ui,sans-serif}
+  @media (prefers-color-scheme: dark){:root{--ink:#faf9f5;--muted:#a8a69f;--bg:#1f1e1d;--card:#2b2a27;--line:#3e3d39;--ok:#7fd79b;--okbg:#1d3325;--bad:#ff9db0;--badbg:#3d1f26}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6}
+  .wrap{max-width:760px;margin:auto;padding:16px 12px 40px}
+  h1{font-size:clamp(1.5rem,5vw,2.2rem);margin:8px 0 2px}
+  .lead{color:var(--muted);margin:0 0 6px}
+  .tag{display:inline-block;background:color-mix(in srgb, var(--purple) 12%, var(--card));color:var(--purple);border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:700}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 14px;margin:14px 0}
+  .hud{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:700;margin:4px 0 2px}
+  .hud .score{color:var(--purple)}
+  .prompt{font-size:1.1rem;font-weight:700;margin:8px 0}
+  .bar-wrap{border:3px solid var(--line);border-radius:14px;padding:10px;background:var(--card);transition:border-color .2s,background .2s}
+  .bar-wrap.ok{border-color:var(--ok);background:var(--okbg)}
+  .bar-wrap.bad{border-color:var(--bad);background:var(--badbg);animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  .bar-label{font-weight:700;margin:0 0 6px}
+  #bar{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;direction:ltr;min-height:56px}
+  .seg{border-radius:9px;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;min-height:52px;border:2px solid transparent;font-size:1rem;text-align:center;padding:2px}
+  .seg.given{background:color-mix(in srgb, var(--purple) 55%, var(--card));border-style:dashed;border-color:var(--purple)}
+  button.seg{cursor:pointer;font:inherit}
+  button.seg:hover{filter:brightness(1.12)}
+  .seg.over{background:var(--bad)}
+  .sumline{font-weight:700;margin:10px 0 0}
+  .sumline .frac{font-variant-numeric:tabular-nums}
+  .palette{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+  .palette button{flex:1 1 130px}
+  button{font:inherit;min-height:48px;min-width:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+  button.primary{background:var(--purple);border-color:var(--purple);color:#fff;font-size:1.1rem}
+  button:disabled{opacity:.45;cursor:default}
+  .note-glyph{font-size:1.5rem;line-height:1;display:block}
+  .note-width{display:block;height:8px;border-radius:99px;background:color-mix(in srgb, var(--purple) 35%, var(--card));margin-top:6px}
+  .note-width i{display:block;height:100%;background:var(--purple);border-radius:99px}
+  .feedback{font-weight:800;font-size:1.1rem;min-height:1.7em;margin:10px 0 0}
+  .feedback.ok{color:var(--ok)} .feedback.bad{color:var(--bad)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .results{list-style:none;padding:0;margin:8px 0}
+  .results li{padding:4px 0;border-bottom:1px solid var(--line)}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tag">כיתה ג׳ · שברים</span>
+  <h1>שברים במקצב</h1>
+  <p class="lead">תיבת 4/4 אחת שווה בדיוק <bdi>1</bdi>. מלאו אותה בתווים — שלם, חצי ורבע — עד שהסכום יהיה בדיוק 1. סכום נכון מנגן חלק; סכום שגוי נשמע מיד.</p>
+
+  <div class="card" id="stage">
+    <div class="hud"><span id="roundNo">תרגיל 1 מתוך 8</span><span class="score" id="score">ניקוד: 0</span></div>
+    <p class="prompt" id="prompt"></p>
+    <div class="bar-wrap" id="barWrap">
+      <p class="bar-label">תיבה 4/4</p>
+      <div id="bar" role="group" aria-label="התיבה שאתם ממלאים"></div>
+      <p class="sumline" id="sumLine" aria-live="polite"></p>
+    </div>
+    <div class="palette" role="group" aria-label="הוספת תווים">
+      <button type="button" data-note="whole"><span class="note-glyph" aria-hidden="true">𝅝</span>תו שלם · 1<span class="note-width"><i style="width:100%"></i></span></button>
+      <button type="button" data-note="half"><span class="note-glyph" aria-hidden="true">𝅗𝅥</span>חצי תו · 1/2<span class="note-width"><i style="width:50%"></i></span></button>
+      <button type="button" data-note="quarter"><span class="note-glyph" aria-hidden="true">♩</span>רבע תו · 1/4<span class="note-width"><i style="width:25%"></i></span></button>
+    </div>
+    <div class="row">
+      <button type="button" class="primary" id="check">בדקו את התיבה</button>
+      <button type="button" id="clear">הוציאו את מה שהוספתי</button>
+      <button type="button" class="primary hidden" id="next">לתרגיל הבא</button>
+    </div>
+    <p class="feedback" id="feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="card hidden" id="summary">
+    <h2>סיימתם את הסבב!</h2>
+    <p class="prompt" id="finalScore"></p>
+    <ul class="results" id="results"></ul>
+    <div class="row"><button type="button" class="primary" id="again">שחקו שוב</button></div>
+  </div>
+</div>
+
+<script src="src/lib/rhythmFill.js"></script>
+<script>
+(function () {
+  var RF = window;
+  var QUARTER_SEC = 0.42;
+  var SCALE = [262, 294, 330, 349, 392, 440, 494, 523];
+  var state = { round: 0, placed: [], attempts: 0, score: 0, solved: [], busy: false, roundSolved: false };
+
+  function $(id) { return document.getElementById(id); }
+  function ids() { return RF.ROUNDS[state.round].given.concat(state.placed); }
+  function fmt(f) { return RF.fracToString(f); }
+
+  var actx = null;
+  function audio() {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+  function tone(hz, at, dur, type, gain) {
+    var t = audio().currentTime + at;
+    var osc = actx.createOscillator();
+    var g = actx.createGain();
+    osc.type = type || 'triangle';
+    osc.frequency.value = hz;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain || 0.22, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g); g.connect(actx.destination);
+    osc.start(t); osc.stop(t + dur + 0.05);
+  }
+  // The filled bar, played in time: each note sounds for exactly its share.
+  function playRhythm() {
+    var at = 0.05, step = 0;
+    ids().forEach(function (id) {
+      var note = RF.noteOf(id);
+      var beats = note.eighths / 2;
+      tone(SCALE[step % SCALE.length], at, beats * QUARTER_SEC * 0.92, 'triangle', 0.24);
+      at += beats * QUARTER_SEC;
+      step++;
+    });
+    return at;
+  }
+  // A clear mismatch: two detuned low saws beating against each other.
+  function playMismatch() {
+    tone(110, 0, 0.45, 'sawtooth', 0.12);
+    tone(117, 0, 0.45, 'sawtooth', 0.12);
+    tone(55, 0, 0.3, 'square', 0.1);
+  }
+
+  function render() {
+    var round = RF.ROUNDS[state.round];
+    $('roundNo').textContent = 'תרגיל ' + (state.round + 1) + ' מתוך ' + RF.ROUNDS.length;
+    $('score').textContent = 'ניקוד: ' + state.score;
+    $('prompt').textContent = round.prompt;
+    var bar = $('bar');
+    bar.textContent = '';
+    var pos = 0;
+    round.given.forEach(function (id) { bar.appendChild(seg(id, true, pos)); pos += RF.noteOf(id).eighths; });
+    state.placed.forEach(function (id, i) { bar.appendChild(seg(id, false, pos, i)); pos += RF.noteOf(id).eighths; });
+    var v = RF.verdict(ids());
+    $('sumLine').innerHTML = 'מלא: <span class="frac">' + fmt(v.sum) + '</span> מהתיבה';
+    $('barWrap').className = 'bar-wrap';
+    $('feedback').textContent = '';
+    $('feedback').className = 'feedback';
+    $('next').classList.add('hidden');
+    $('check').disabled = false;
+    $('clear').disabled = state.placed.length === 0;
+  }
+  function seg(id, given, startEighth, placedIndex) {
+    var note = RF.noteOf(id);
+    var el = document.createElement(given ? 'div' : 'button');
+    el.className = 'seg' + (given ? ' given' : '') + (startEighth >= 8 ? ' over' : '');
+    el.style.gridColumn = 'span ' + note.eighths;
+    el.textContent = note.he + ' · ' + fmt(note.frac);
+    if (given) {
+      el.setAttribute('aria-label', note.he + ' — כבר בתיבה');
+    } else {
+      el.type = 'button';
+      el.setAttribute('aria-label', 'הסירו ' + note.he);
+      el.addEventListener('click', function () {
+        if (state.busy || state.roundSolved) return;
+        state.placed.splice(placedIndex, 1);
+        render();
+      });
+    }
+    return el;
+  }
+
+  document.querySelectorAll('[data-note]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (state.busy) return;
+      if (state.roundSolved) return;
+      state.placed.push(btn.getAttribute('data-note'));
+      render();
+    });
+  });
+  $('clear').addEventListener('click', function () {
+    if (state.busy || state.roundSolved) return;
+    state.placed = [];
+    render();
+  });
+
+  $('check').addEventListener('click', function () {
+    if (state.busy || state.roundSolved) return;
+    state.attempts++;
+    var v = RF.verdict(ids());
+    var fb = $('feedback');
+    if (v.state === 'exact') {
+      var pts = RF.pointsFor(state.attempts);
+      state.score += pts;
+      state.solved.push({ round: state.round + 1, points: pts, attempts: state.attempts });
+      state.roundSolved = true;
+      $('barWrap').className = 'bar-wrap ok';
+      fb.className = 'feedback ok';
+      fb.textContent = 'בדיוק 1! התיבה מלאה. +' + pts + ' נקודות';
+      $('score').textContent = 'ניקוד: ' + state.score;
+      $('check').disabled = true;
+      $('clear').disabled = true;
+      state.busy = true;
+      var dur = playRhythm();
+      setTimeout(function () {
+        state.busy = false;
+        var next = $('next');
+        next.textContent = state.round === RF.ROUNDS.length - 1 ? 'לסיכום הסבב' : 'לתרגיל הבא';
+        next.classList.remove('hidden');
+        next.focus();
+      }, Math.max(500, dur * 1000));
+    } else {
+      $('barWrap').className = 'bar-wrap bad';
+      fb.className = 'feedback bad';
+      fb.textContent = v.state === 'under'
+        ? 'הסכום ' + fmt(v.sum) + ' — חסר עוד ' + fmt(v.diff) + ' לתיבה שלמה.'
+        : 'הסכום ' + fmt(v.sum) + ' — יותר מדי ב־' + fmt(v.diff) + '. הוציאו תו אחד.';
+      playMismatch();
+    }
+  });
+
+  $('next').addEventListener('click', function () {
+    if (state.round === RF.ROUNDS.length - 1) return showSummary();
+    state.round++;
+    state.placed = [];
+    state.attempts = 0;
+    state.roundSolved = false;
+    render();
+  });
+
+  function showSummary() {
+    $('stage').classList.add('hidden');
+    var sum = $('summary');
+    sum.classList.remove('hidden');
+    $('finalScore').textContent = 'הניקוד שלכם: ' + state.score + ' מתוך ' + RF.ROUNDS.length * 100;
+    var ul = $('results');
+    ul.textContent = '';
+    state.solved.forEach(function (s) {
+      var li = document.createElement('li');
+      li.textContent = 'תרגיל ' + s.round + ': ' + s.points + ' נקודות' + (s.attempts > 1 ? ' (' + s.attempts + ' ניסיונות)' : ' בניסיון ראשון');
+      ul.appendChild(li);
+    });
+    $('again').focus();
+  }
+  $('again').addEventListener('click', function () {
+    state = { round: 0, placed: [], attempts: 0, score: 0, solved: [], busy: false, roundSolved: false };
+    $('summary').classList.add('hidden');
+    $('stage').classList.remove('hidden');
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
