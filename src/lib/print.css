@@ -21,6 +21,10 @@
 .nline{margin:14px 0}
 .nline-rail{position:relative;height:56px;margin:18px 8px 8px;border-bottom:3px solid #6946e8}
 .nline-tick{position:absolute;top:0;transform:translateX(-50%);width:44px;min-height:44px;padding:0;background:transparent;color:#21183b;border:0;border-radius:0}
+.nline-rail .nline-tick{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:0;width:min(44px,calc(100% / var(--steps,1)));min-width:0}
+.nline-tick span:not(.sr-only){display:block;margin-inline:-14px;text-align:center;white-space:nowrap}
+.nline-rail.two-rows{height:72px}.nline-rail.two-rows .nline-tick{min-height:70px}
+.nline-rail.two-rows .nline-tick:nth-child(even) span{margin-block-start:18px}
 .nline-tick::before{content:"";display:block;width:2px;height:14px;background:#6946e8;margin:0 auto 4px}
 .nline-tick span{font-size:.78rem;font-weight:800}
 .nline-tick.on{color:#6946e8}
