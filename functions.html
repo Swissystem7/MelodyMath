@@ -38,12 +38,12 @@
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   button{font:inherit;cursor:pointer;border:1px solid var(--indigo);background:var(--indigo);
     color:#fff;border-radius:10px;padding:12px 16px;min-height:48px;min-width:48px}
-  button.ghost{background:#fff;color:var(--indigo)}
+  button.ghost{background:var(--card);color:var(--indigo)}
   button[aria-pressed="true"],button.ghost[aria-pressed="true"]{background:var(--indigo-d);border-color:var(--indigo-d);color:#fff}
   button:disabled{opacity:.5;cursor:default}
   button:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
   select,input[type=range]{font:inherit}
-  select{padding:10px;border-radius:10px;border:1px solid var(--line);min-height:48px;background:#fff}
+  select{padding:10px;border-radius:10px;border:1px solid var(--line);min-height:48px;background:var(--card);color:var(--ink)}
   input[type=range]{width:100%;height:34px}
   .sl{display:flex;flex-direction:column;flex:1;min-width:150px}
   .sl .val{font-weight:600;color:var(--ink)}
@@ -121,7 +121,7 @@
     <p class="legend" id="keyHelp">מקלדת על הגרף: חצים לנקודה, Home/End לקצוות, L לנקודת עניין, D לתיאור, רווח לסריקה. זה תיאור של הדגימה — לא קול הפונקציה.</p>
     <div class="sr" id="live" aria-live="polite" aria-atomic="true"></div>
     <div class="legend" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 16px;border-top:1px solid #e2e8f0;padding-top:10px" aria-label="מילון הצלילים">
-      <b style="flex-basis:100%;color:#4338ca">מילון הצלילים:</b>
+      <b style="flex-basis:100%;color:var(--indigo-d)">מילון הצלילים:</b>
       <span>🔔 נקישה = <b>שורש</b> (חציית ציר x)</span>
       <span>🎢 צליל בורח לקצה ואז שקט = <b>אסימפטוטה</b></span>
       <span>🤫 שקט = מחוץ ל<b>תחום ההגדרה</b></span>

@@ -32,7 +32,7 @@
   a{color:var(--green-d)}
   h1,h2,h3{line-height:1.25;margin:0 0 .4em;font-weight:800}
   .eyebrow{font-size:.82rem;font-weight:800;color:var(--teal);margin-bottom:8px}
-  header.hero{background:linear-gradient(180deg,var(--soft),#fff);padding:36px 0 28px}
+  header.hero{background:linear-gradient(180deg,var(--soft),var(--card));padding:36px 0 28px}
   header.hero h1{font-size:clamp(1.7rem,4vw,2.3rem)}
   .lead{color:var(--muted);font-size:1.08rem;max-width:48ch}
   .who{display:inline-block;background:#e6f6ef;color:var(--green-d);font-weight:800;font-size:.85rem;padding:6px 13px;border-radius:99px;margin-bottom:14px}
@@ -41,8 +41,8 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
   .card h3{font-size:1.05rem}
   .card ul{margin:8px 0 0;padding-right:18px;color:var(--muted)}
-  .honest{background:#fff8ec;border:1px solid #f0e2c4;border-radius:16px;padding:16px 18px}
-  .honest b{color:var(--warn)}
+  .honest{color:#1f1e1d;background:#fff8ec;border:1px solid #f0e2c4;border-radius:16px;padding:16px 18px}
+  .honest b{color:#9a3412}
   label{display:block;font-weight:700;font-size:.88rem;margin:12px 0 0}
   label.check{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin-top:16px}
   label.check input{width:auto;margin-top:5px}
@@ -52,13 +52,13 @@
   button,.btn{border:0;border-radius:12px;padding:12px 18px;min-height:44px;min-width:44px;min-height:48px;min-width:48px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
   .primary{background:var(--green);color:#fff}
   .primary:hover:not(:disabled){background:var(--green-d)}
-  .ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+  .ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
   button:disabled,.btn:disabled{opacity:.5;cursor:not-allowed}
   .status{min-height:1.4em;margin:10px 0 0;font-weight:700;color:var(--green-d)}
   .status.err{color:#9b1c1c}
-  #letterPreview{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.95rem;min-height:8em}
+  #letterPreview{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.95rem;min-height:8em}
   #letterPreview:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-  .onepager{border:1px solid var(--line);border-radius:12px;padding:22px 24px;background:#fff}
+  .onepager{border:1px solid var(--line);border-radius:12px;padding:22px 24px;background:var(--card)}
   .onepager .kicker{font-weight:800;color:var(--teal);margin:0 0 8px}
   .onepager h1{font-size:1.45rem}
   .onepager .meta{color:var(--muted)}
@@ -170,7 +170,7 @@
     <p class="status" id="formStatus" role="status" aria-live="polite"></p>
   </form>
 
-  <div id="letterBox" class="card" style="margin-top:20px;background:#fff">
+  <div id="letterBox" class="card" style="margin-top:20px">
     <h3>המכתב שיוצא</h3>
     <p id="letterHint" class="lead" style="margin:0 0 10px;font-size:.95rem">מלאו שם, בית ספר ושכבה — ואז «הצגת המכתב».</p>
     <pre id="letterPreview" tabindex="0" role="region" aria-label="תצוגה מקדימה של המכתב" aria-live="polite"></pre>

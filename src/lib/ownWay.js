@@ -65,6 +65,7 @@
   // ---- addition and subtraction ----
   function plus(a, b) {
     const big = Math.max(a, b), small = Math.min(a, b);
+    if (small === 0) return `מתחילים לספור מ־${big}, לא מ־1. מוסיפים אפס — לא זזים בכלל. על איזה מספר נשארים?`;
     const next = small > 2 ? `${big + 1}, ${big + 2}…` : small === 2 ? `${big + 1}…` : '';
     const more = small === 1 ? `מוסיפים ${BEAT} אחת וסופרים צעד אחד קדימה.` : `ממשיכים לספור עוד ${small}: ${next}`;
     return `מתחילים לספור מ־${big}, לא מ־1. ${more}`;
@@ -187,6 +188,10 @@
     'כמה שש־עשריות נכנסות ברבע? 1/4 : 1/16 = ?': 'ברבע נכנסות 2 שמיניות, ובכל שמינית נכנסות 2 שש־עשריות.',
     'כמה רבעים מנוקדים (3/8) נכנסים בתיבה של 3/4? 3/4 : 3/8 = ?': 'סופרים בשמיניות: 3/4 הם 6 שמיניות, ורבע מנוקד הוא 3. כמה פעמים 3 נכנס ב־6?',
     'כמה שמיניות מנוקדות (3/16) נכנסות בתיבה של 6/8? 6/8 : 3/16 = ?': 'סופרים בשש־עשריות: 6/8 הם 12, ושמינית מנוקדת היא 3. כמה פעמים 3 נכנס ב־12?',
+    // Reciprocals (grade ו׳): the shared note taught the reciprocal of a quarter
+    // under both items; each way here is told on the item's own fraction.
+    '3/4 × 5 × 4/3 = ?': 'חפשו את הזוג ההופכי: 3/4 ו־4/3 מצטמצמים זה עם זה לתיבה שלמה אחת. אחרי הצמצום נשאר בתרגיל רק גורם אחד.',
+    'חילוק ב־1/3 שווה לכפל באיזה מספר?': 'חילוק בשבר שווה לכפל בהופכי שלו, וההופכי מתקבל מהחלפת המונה והמכנה. הפכו את 1/3, ובדקו שהשבר כפול ההופכי שלו נותן תיבה שלמה אחת.',
   };
   // The vowel signs of one word can be stored in more than one order.
   const BY_PROMPT = new Map(Object.keys(WRITTEN).map((prompt) => [prompt.normalize('NFC'), WRITTEN[prompt]]));
@@ -243,7 +248,7 @@
     [/^(\d+)\/(\d+) ([+−]) (\d+)\/(\d+) = \?$/, (a, b, sign, c, d) => onRuler(a, b, sign, c, d)],
   ];
   // The ways of the grade files that are told on fixed numbers of their own.
-  const FIXED = /^(?:מוטיב של \d|כמה משפטים של \d|תוף אחד מכה \d|חלקו \d|המורה מתופף \d|צליל אחד לכל משבצת: נגנו \d|ספרו פְעָמוֹת והדגישו כל עשירית)/;
+  const FIXED = /^(?:מוטיב של \d|כמה משפטים של \d|תוף אחד מכה \d|חלקו \d|המורה מתופף \d|צליל אחד לכל משבצת: נגנו \d|ספרו פְעָמוֹת והדגישו כל עשירית|חצי ושני רבעים נמשכים)/;
 
   // «A = 2, B = 3, three times»: its count is written in words, so the digits alone look right.
   const ORDER = /^A = 2 /;
