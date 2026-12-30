@@ -124,7 +124,7 @@
   ];
   // The music games, each by its own card. Their names are read from the cards.
   const GAMES = [
-    ['ensCard', 'tamb'], ['fhCard', 'bell'], ['ttgCard', 'drum'], ['fbpCard', 'xylo'], ['nllCard', 'flute'], ['bcCard', 'triangle'], ['trCard', 'metro'],
+    ['ensCard', 'tamb'], ['fhCard', 'bell'], ['ttgCard', 'drum'], ['lmCard', 'pan'], ['fbpCard', 'xylo'], ['nllCard', 'flute'], ['bcCard', 'triangle'], ['trCard', 'metro'],
     ['rmCard', 'drum'], ['dbCard', 'acc'], ['ggCard', 'guitar'], ['lsCard', 'piano'], ['bbCard', 'trumpet'], ['pmCard', 'pan'], ['mspCard', 'xylo'], ['myInstCard', 'guitar'],
   ];
   const SETTINGS = [['quiet', 'שקט'], ['large', 'אות גדולה'], ['contrast', 'ניגודיות גבוהה'], ['speak', 'הקראה'], ['wait', 'המתנה ארוכה']];
