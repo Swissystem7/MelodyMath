@@ -64,6 +64,7 @@
 <script src="src/lib/curriculum/grade5.js"></script>
 <script src="src/lib/curriculum/grade3.js"></script>
 <script src="src/lib/curriculum/grade2.js"></script>
+<script src="src/lib/curriculum/programYear.js"></script>
 <script src="src/lib/curriculum.js"></script>
 <script src="src/lib/exercises/explorerBank.js"></script>
 <script src="src/lib/banks.js"></script>
@@ -105,6 +106,7 @@
     return '<li class="topic"><h3>' + esc(r.topic) + '</h3>'
       + '<div class="meta">' + esc(r.strandHe) + ' · <span class="st-' + r.status + '">' + esc(r.statusHe) + '</span></div>'
       + '<div class="meta">לפי תוכנית משרד החינוך: ' + place + '</div>'
+      + (r.year ? '<div class="meta">' + esc(r.year) + '</div>' : '')
       + '<div class="links"><a href="' + esc(r.sourceUrl) + '" target="_blank" rel="noopener">לסעיף בתוכנית הרשמית ↗</a>'
       + (practice || '<span class="meta">אין עדיין תרגילים באפליקציה לנושא הזה.</span>') + '</div></li>';
   }
@@ -123,6 +125,11 @@
     }
     if (!box) return;
     const p = programForGrade(grade, itemsForGrade(grade));
+    // What this school year's programme says of the topic (ד׳–ו׳ still learn by 2006).
+    p.rows.forEach(function (r) {
+      const items = itemsForGrade(grade).filter(function (it) { const s = sectionForItem(it); return s && s.topic === r.topic; });
+      r.year = typeof MM_PROGRAM_YEAR !== 'undefined' ? MM_PROGRAM_YEAR.lineFor(items) : '';
+    });
     const topicsHtml = (p.rows && p.rows.length)
       ? '<ol class="topics">' + p.rows.map(topicHtml).join('') + '</ol>'
       : '<p class="note" id="programEmpty">אין נושאים להצגה לכיתה זו.</p>';
