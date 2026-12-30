@@ -109,7 +109,7 @@ test('a mean that does not share out evenly: whole rounds, then each unit left b
 });
 
 test('parts of one whole: the parts walk around the hora circle and close it', () => {
-  const e = ev('showAsBar', 'רוצים להראות איזה חלק מהכיתה בחר כל ענף ספורט. מה מתאים יותר: עוגה או עמודות?', 'עוגה');
+  const e = ev('showAsBar', 'מציגים את כל הכיתה כשלם אחד, וכל ענף ספורט כגזרה. מה מתאים: עוגה או עמודות?', 'עוגה');
   assert.equal(new Set(stage(e, 'part').map((n) => n.part)).size, 4);
   assert.equal(stage(e, 'closed').length, 1);
 });
@@ -620,7 +620,7 @@ test('play: handles resume throwing without error, and empty events returns null
 });
 
 test('wholeParts: hora circle instruments pluck, bowed, metalBell, woodClick and closing gong', () => {
-  const p = 'רוצים להראות איזה חלק מהכיתה בחר כל ענף ספורט. מה מתאים יותר: עוגה או עמודות?';
+  const p = 'מציגים את כל הכיתה כשלם אחד, וכל ענף ספורט כגזרה. מה מתאים: עוגה או עמודות?';
   const s = spec('showAsBar', p, 'עוגה');
   assert.equal(s.kind, 'wholeParts');
   assert.equal(s.world, D.WORLDS.hora);

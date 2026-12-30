@@ -44,7 +44,7 @@
     else if ((m = /^(\d+) − (\d+) = \?$/.exec(p))) {
       const a = +m[1], b = +m[2];
       if (a % 10 === 0 && b % 10 === 0 && a <= 100 && b <= a) s = { kind: 'tensMinus', a: a, b: b, value: a - b };
-    } else if ((m = /^בלוח המאה: 1 עשרת ו־(\d) יחידות — איזה מספר (?:זה|נשמע)\?$/.exec(p))) {
+    } else if ((m = /^בלוח המאה: עשרת אחת ו־(\d) יחידות — איזה מספר (?:זה|נשמע)\?$/.exec(p))) {
       // only the singular form: "N עשרות" is already played by DragPlace
       s = { kind: 'chart', n: 10 + +m[1], value: 10 + +m[1] };
     } else if ((m = /^במספר (\d+) בלוח המאה: כמה (עשרות נמוכות|נקישות יחידות) נשמעות\?$/.exec(p))) {

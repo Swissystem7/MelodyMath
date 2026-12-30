@@ -33,7 +33,7 @@
   #main:focus{outline:none}
   .cov-table{width:100%;border-collapse:collapse;margin-top:12px}
   .cov-table th,.cov-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
-  .cov-table th{background:#f1f5f9;font-weight:700}
+  .cov-table th{background:color-mix(in srgb, var(--ink) 6%, var(--card));color:var(--ink);font-weight:700}
   .st-covered{color:#059669;font-weight:700}
   .st-partial{color:#d97706;font-weight:700}
   .st-gap{color:#dc2626;font-weight:700}
@@ -42,13 +42,13 @@
   .cov-table td[class^="st-"],.cov-table th{white-space:nowrap}
   .src-q a{color:var(--purple);font-weight:700}
   .unverified{color:#b23a52;font-weight:700}
-  .rem-card{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+  .rem-card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
   .rem-badge{display:inline-block;padding:3px 10px;border-radius:8px;font-size:.8rem;font-weight:700;background:var(--purple);color:#fff;margin-bottom:8px}
   .rem-badge.mid{background:#3730a3}
   .rem-title{font-size:1.2rem;font-weight:800;margin:4px 0 8px;color:var(--ink)}
   .rem-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
   @media(max-width:680px){.rem-grid{grid-template-columns:1fr}}
-  .rem-box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:.92rem}
+  .rem-box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:.92rem}
   .rem-box strong{display:block;color:var(--purple);margin-bottom:6px;font-size:.95rem}
   .rem-box.music-box strong{color:#059669}
   .sound-btn{margin-top:10px;padding:10px 16px;min-height:44px;min-height:48px;min-width:44px;min-width:48px;border-radius:12px;background:var(--purple);color:#fff;border:none;cursor:pointer;font-weight:700;font-size:.88rem;display:inline-flex;align-items:center;justify-content:center}
@@ -69,7 +69,7 @@
   <div id="tables"></div>
   <p class="note">מקור המיפוי: <a href="https://pop.education.gov.il/tchumey_daat/matmatika/yesodi/oraat-math/new-curriculum/" target="_blank" rel="noopener">תוכנית הלימודים החדשה במתמטיקה ליסודי — אתר משרד החינוך</a> (Newprogramgrade1–6.pdf). כל ציטוט בעמודה «לפי תוכנית משרד החינוך» נבדק מול קובץ הכיתה ב־21.10.2026; שורה שלא נמצא לה ציטוט מסומנת «לא אומת». האחוז = שורות מכוסות מתוך שורות הכיתה בטבלה, לא מתוך כל תת־סעיף במסמך. גאומטריה ומדידה מכוסות בחלקן (ראו בטבלה מה חסר); חקר נתונים — פער, לא «בקרוב» ממותג.</p>
 
-  <section class="grade-block" id="remediation-section" style="border: 2px solid var(--purple); background: #ffffff; margin-top: 36px;">
+  <section class="grade-block" id="remediation-section" style="border: 2px solid var(--purple); margin-top: 36px;">
     <h2 style="color: var(--purple); margin-top: 0;">מוקדי כשל לאומיים (ראמ״ה / מיצ״ב) ומנגנוני תיקון מוזיקליים</h2>
     <p class="lead" style="max-width: 100%;">
       ניתוח מוקדי הקושי המרכזיים ביסודי ובחטיבת ביניים, המכשול התפיסתי המדויק (Misconception), והמנגנון המוזיקלי המייצר אינטואיציה ישירה ללא תלות בשינון טכני.
@@ -77,7 +77,7 @@
     <div id="remediation-tables"></div>
   </section>
 
-  <section class="grade-block" id="research-section" style="background: #ffffff; margin-top: 36px;">
+  <section class="grade-block" id="research-section" style="margin-top: 36px;">
     <h2 style="margin-top: 0; color: var(--ink);">בסיס מחקרי ופדגוגי</h2>
     <p class="lead" style="max-width: 100%;">
       עוגנים מתוך מחקרים קוגניטיביים ונוירו-מוזיקליים המבססים את השימוש במקצב, תדר וסוניפיקציה להפחתת עומס ולבניית אינטואיציה מתמטית.
