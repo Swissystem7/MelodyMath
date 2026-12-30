@@ -11,7 +11,7 @@
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.MM_MUSIC_MAP = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(globalThis, function () {
   'use strict';
   const CHECKED = '30.12.2026';
   const GRADES = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
@@ -109,22 +109,27 @@
       src: [2006, 'ו', 19, 'שכיחות, שכיחות יחסית'] },
   ];
 
-  ROWS.forEach(function (r) {
+  // A row that cannot be shown whole stops here, not as an empty cell on the page.
+  function prepareRow(r) {
+    ['id', 'topic', 'how', 'ask', 'answer', 'math'].forEach(function (k) { if (!r[k]) throw new Error('music map: row ' + r.id + ' has no ' + k); });
+    if (!GRADES.includes(r.grade)) throw new Error('music map: ' + r.id + ' has no grade');
+    if (!Object.keys(COMPONENTS).includes(r.component)) throw new Error('music map: ' + r.id + ' has no musical part');
     const p = PROGRAMMES[r.src[0]];
     r.componentHe = COMPONENTS[r.component];
     r.quote = r.src[3];
     r.page = r.src[2];
     r.sourceHe = p.he + ', כיתה ' + r.src[1] + '׳, עמוד ' + r.page;
     r.sourceUrl = p.pdf(GRADES.indexOf(r.src[1]) + 1) + '#page=' + r.page;
-    Object.freeze(r);
-  });
+    return Object.freeze(r);
+  }
+  ROWS.forEach(prepareRow);
 
   function rowsForGrade(grade) {
     return ROWS.filter(function (r) { return r.grade === grade; });
   }
 
   function esc(s) {
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   // Mathematics reads left to right inside the Hebrew page, one line per step.
   function mathHtml(math) {
@@ -139,11 +144,12 @@
       + '<td role="cell" data-label="תרגיל לדוגמה"><span>' + esc(r.ask) + '</span><span class="ans"><b>תשובה:</b> ' + esc(r.answer) + '</span>' + mathHtml(r.math) + '</td></tr>';
   }
   function gradeHtml(grade) {
+    if (!GRADES.includes(grade)) return '';
     return '<section class="grade-block" id="grade-' + (GRADES.indexOf(grade) + 1) + '" tabindex="-1"><h2>כיתה ' + grade + '׳</h2>'
       + '<table class="map-table" role="table" aria-label="מתמטיקה ומוזיקה בכיתה ' + grade + '׳"><thead role="rowgroup"><tr role="row">'
       + '<th scope="col" role="columnheader">נושא בתוכנית הלימודים</th><th scope="col" role="columnheader">הרכיב המוזיקלי שמלמד אותו</th><th scope="col" role="columnheader">תרגיל לדוגמה</th>'
       + '</tr></thead><tbody role="rowgroup">' + rowsForGrade(grade).map(rowHtml).join('') + '</tbody></table></section>';
   }
 
-  return { CHECKED: CHECKED, GRADES: GRADES, COMPONENTS: COMPONENTS, ROWS: ROWS, rowsForGrade: rowsForGrade, gradeHtml: gradeHtml };
+  return { CHECKED: CHECKED, GRADES: GRADES, esc: esc, COMPONENTS: COMPONENTS, ROWS: ROWS, prepareRow: prepareRow, rowsForGrade: rowsForGrade, gradeHtml: gradeHtml };
 });

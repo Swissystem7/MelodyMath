@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const url = require('node:url');
 const vm = require('node:vm');
 const map = require('../src/lib/curriculum/musicMap');
 const core = require('../src/lib/core');
@@ -27,7 +28,7 @@ const PARTS = ['מקצב', 'ערכי תווים', 'לופים', 'פולירית�
 function renderPage() {
   const els = { gradeJump: { innerHTML: '' }, musicMap: { innerHTML: '' } };
   const ctx = vm.createContext({ document: { getElementById: (id) => els[id] } });
-  vm.runInContext(read('src/lib/curriculum/musicMap.js'), ctx);
+  vm.runInContext(read('src/lib/curriculum/musicMap.js'), ctx, { filename: url.pathToFileURL(path.join(root, 'src/lib/curriculum/musicMap.js')).href });
   const html = read('music-map.html');
   const open = html.lastIndexOf('<script>') + '<script>'.length;
   vm.runInContext(html.slice(open, html.indexOf('</script>', open)), ctx, { filename: 'music-map.html inline script' });
@@ -70,6 +71,22 @@ test('the page writes exactly the module\'s tables: one source link per topic, n
     assert.deepEqual([...html[i].matchAll(/href="([^"]+)" target="_blank" rel="noopener"/g)].map((m) => m[1]), rows.map((r) => r.sourceUrl), g);
     assert.equal(html[i].split('class="map-note"').length - 1, rows.filter((r) => r.note).length, g);
   });
+});
+
+test('a missing or unknown grade gives no rows and no table', () => {
+  for (const g of [undefined, null, '', 'ז', 'a', 1, {}]) {
+    assert.deepEqual(map.rowsForGrade(g), [], String(g));
+    assert.equal(map.gradeHtml(g), '', String(g));
+  }
+});
+
+test('a topic without a musical part, a grade or an example is refused, and text is escaped', () => {
+  const row = (over) => ({ ...map.ROWS[0], ...over });
+  for (const component of [undefined, '', 'drums', 'toString']) assert.throws(() => map.prepareRow(row({ component })), /no musical part/);
+  for (const grade of [undefined, 'ז']) assert.throws(() => map.prepareRow(row({ grade })), /no grade/);
+  for (const k of ['id', 'topic', 'how', 'ask', 'answer', 'math']) assert.throws(() => map.prepareRow(row({ [k]: '' })), new RegExp('has no ' + k));
+  assert.equal(map.prepareRow(row({ component: 'form' })).componentHe, 'מבנה שיר');
+  assert.equal(map.esc('<b a="1">&'), '&lt;b a=&quot;1&quot;&gt;&amp;');
 });
 
 test('all six musical parts are used', () => {
