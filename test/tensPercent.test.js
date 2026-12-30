@@ -41,7 +41,7 @@ test('whole tens: toms only; what is taken away is silent in its own slot; zero 
 test('the hundred chart: a row is a tom, a cell a bak; only items with nothing else to hear', () => {
   const e = ev('rowAccent', 'במספר 47 בלוח המאה: כמה עשרות נמוכות נשמעות?', 4);
   assert.equal(stage(e, 'number').filter((n) => n.worth === 10).length, 4);
-  assert.equal(spec('rowAccent', 'בלוח המאה: 1 עשרת ו־8 יחידות — איזה מספר זה?', 18).value, 18);
+  assert.equal(spec('rowAccent', 'בלוח המאה: עשרת אחת ו־8 יחידות — איזה מספר זה?', 18).value, 18);
   assert.equal(spec('rowAccent', 'בלוח המאה: 4 עשרות ו־2 יחידות — איזה מספר זה?', 42), null, 'DragPlace plays these');
   assert.equal(spec('accentTens', '80 − 20 = ?', 60, { hear: ['x'] }), null);
   assert.equal(spec('accentTens', '80 − 20 = ?', 60, { widget: 'g1' }), null);

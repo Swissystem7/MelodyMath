@@ -47,14 +47,14 @@ test('every answer is worked out here, not copied', () => {
   assert.equal(by(/^מסובבים משולש/).answer, 'כן');
   assert.equal(by(/^האוטובוס יוצא ב־3:10/).answer, (60 - 50) + 10, 'the time goes on across the hour');
   assert.equal(by(/3 שורות של 8 זמרים/).answer, 3 * 8 - 5);
-  assert.equal(by(/^קנה 3 מיתרים/).answer, 40 - 3 * 5);
+  assert.equal(by(/הוא קנה 3 מיתרים/).answer, 40 - 3 * 5);
   assert.equal(by(/אותה טבלת צלילים/).answer, 'לא');
   assert.equal(by(/זרועות באורך שונה/).answer, 'לא');
   assert.equal(by(/^35 × 100/).answer, 35 * 10 * 10);
   const ineq = by(/מ־1 ומעלה/);
   assert.equal(ineq.answer, [1, 2, 3, 4, 5, 6].filter((x) => x * 7 < 30).length, 'an inequality has several solutions');
   assert.equal(by(/ישרים באלכסון/).answer, 'כן');
-  assert.equal(by(/כמה רבעים יש ב־2 ו־3\/4/).answer, (2 * 4 + 3) + '/4', 'not 5/4: the whole is four quarters');
+  assert.equal(by(/לשבר מדומה: 2 ו־3\/4/).answer, (2 * 4 + 3) + '/4', 'not 5/4: the whole is four quarters');
   assert.equal(by(/הוסיפו 1 למונה ו־1 למכנה/).answer, 1 / 2 > 2 / 3 ? '1/2' : '2/3');
   assert.equal(by(/צלע משופעת 5/).answer, 6 * 4, 'base times height; the slanted side stays out');
   assert.equal(by(/^2\/3 × 2\/3/).answer, (2 * 2) + '/' + (3 * 3));
