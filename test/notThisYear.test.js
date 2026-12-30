@@ -40,6 +40,11 @@ test('no list that practice draws from brings them up', () => {
   });
   assert.deepEqual(hidden(B.practiceItems()), []);
   assert.deepEqual(hidden(B.regroupItems()), []);
+  // The two pools index.html borrows into practice rows draw from the bank too.
+  assert.deepEqual(hidden(B.coreFactItems()), []);
+  assert.deepEqual(hidden(B.coreFactItems('multiplication')), []);
+  assert.deepEqual(hidden(B.coreFactItems('division')), []);
+  B.GRADES.forEach((g) => assert.deepEqual(hidden(B.distributiveItems(g)), [], 'distributive ' + g));
 });
 
 test('a past mistake on a hidden exercise does not bring it back', () => {
