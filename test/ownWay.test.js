@@ -73,10 +73,21 @@ test('the numbers are the question’s own', () => {
   assert.match(textOf('מטרונום על 40, ואז על 200. פי כמה הוא מהיר יותר?'), /כמה פעמים 40 נכנס ב־200/);
 });
 
-test('large written sums and «פי כמה» between pitches have a way without music', () => {
+test('large written sums, five order-of-operations questions and «פי כמה» between pitches have a way without music', () => {
   const quiet = ways.filter(([, w]) => !w.music).map(([it]) => it);
-  assert.equal(quiet.filter((it) => it.grade === 'ד').length, 13);
-  assert.equal(quiet.filter((it) => /הרץ|Hz/.test(it.prompt)).length, quiet.length - 13);
+  assert.equal(quiet.filter((it) => it.grade === 'ד').length, 18);
+  assert.equal(quiet.filter((it) => /הרץ|Hz/.test(it.prompt)).length, quiet.length - 18);
+});
+
+test('the nine order-of-operations questions no longer share one way on 2, 3 and three times', () => {
+  const nine = items.filter((it) => /^A = 2 /.test(it.musicNote || ''));
+  assert.equal(nine.length, 9);
+  nine.forEach((it) => {
+    const { text } = ownWay(it);
+    assert.ok(!numbers(text).includes(String(it.answer)), `${it.prompt}: the way says the answer`);
+  });
+  assert.match(textOf('(2 + 3) × 4 = ?'), /4 פעמים/);
+  assert.match(textOf('2 + 3 × 4 = ?'), /^קודם הכפל/);
 });
 
 test('the bank stays as it was: the general example is kept, only the screen puts it second', () => {
