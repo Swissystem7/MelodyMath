@@ -1,7 +1,7 @@
 // MelodyMath — which screen opens: the song home, or the full practice page.
 //
 // Loaded in <head>, before the body paints, so the practice page never flashes
-// behind the song home. A link into a screen of the practice page (?topic=,
+// alone before the song home is there. Then it goes on right under it. A link into a screen of the practice page (?topic=,
 // ?screen=, #tab-…, #import=…) always opens that screen directly.
 (function (root, factory) {
   const api = factory();
@@ -25,10 +25,10 @@
   function start(win) {
     const page = win.document.documentElement;
     if (!opensHome(win.location)) return;
-    page.classList.add('sh-open');
+    page.classList.add('sh-open', 'sh-solo');
     // If the song home cannot start, the practice page is still there.
     win.addEventListener('load', function () {
-      if (!win.MM_SONG_HOME?.mounted) page.classList.remove('sh-open');
+      if (!win.MM_SONG_HOME?.mounted) page.classList.remove('sh-open', 'sh-solo');
     });
   }
 

@@ -14,8 +14,10 @@ test('a round of eight builds a song, and lands in the report of the saved child
   await page.goto('/index.html');
   await page.evaluate(() => { document.getElementById('classCode').value = 'e2e'; document.getElementById('studentName').value = 'נ-1'; document.getElementById('whoSave').click(); });
   await page.reload();
-  await expect(page.locator('#main')).toBeHidden();
+  await expect(page.locator('#main')).toBeVisible(); // the practice page goes on under the shelf
   await page.locator('#songHome .niche[data-s="addition"]').click();
+  await expect(page.locator('#main')).toBeHidden();
+  await expect(page.locator('#shMusic')).toBeVisible(); // the music of the question is open from the start
   for (let i = 0; i < 8; i++) {
     await expect(page.locator('#songHome .staff .now')).toHaveCount(1);
     const right = String(await answerNow(page));
@@ -26,7 +28,8 @@ test('a round of eight builds a song, and lands in the report of the saved child
     }
     for (const d of right) await page.locator(`#songHome .key[data-n="${d}"]`).click();
     await page.locator('#songHome #chk').click();
-    await page.waitForTimeout(1300);
+    await expect(page.locator('#songHome #hint')).toContainText('נכון!');
+    await page.locator('#songHome #chk').click(); // «הבא»
   }
   await expect(page.locator('#songHome #end h1')).toHaveText('השיר שלך מוכן!');
   const log = await page.evaluate(() => {
@@ -46,7 +49,7 @@ test('deep links skip the song home, and one tap leads back to it', async ({ pag
   await page.locator('#shBack').click();
   await expect(page.locator('#songHome #home')).toBeVisible();
   await page.locator('#songHome #more').click();
-  await page.locator('#songHome .tile', { hasText: 'שיעורים מודרכים' }).click();
+  await page.locator('#songHome #menu .tile', { hasText: 'שיעורים מודרכים' }).click();
   await expect(page.locator('#lessons')).toBeVisible();
   await page.reload();
   await expect(page.locator('#lessons')).toBeVisible();
@@ -61,4 +64,18 @@ test('settings chosen here are the settings of the practice page', async ({ page
   expect(await page.evaluate(() => loadAccess())).toEqual({ contrast: true, large: true, speak: true, quiet: true, wait: true });
   await page.goto('/index.html#all');
   await expect(page.locator('#mm-access [aria-pressed="true"]')).toHaveCount(5);
+});
+
+test('a question with a picture is answered on the picture, and the tabs of the page open under the shelf', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('mm-grade', 'א'));
+  await page.goto('/index.html');
+  await page.locator('#songHome .niche[data-s="number_line"]').click();
+  await page.locator('#shMusic .nline-tick').nth(3).click();
+  await expect(page.locator('#songHome #out')).toHaveText('3');
+  await page.locator('#songHome #x').click();
+  await page.locator('.tabs #tab-lessons').click();
+  await expect(page.locator('#lessons')).toBeInViewport();
+  await expect(page.locator('#songHome #home')).toBeAttached();
+  await page.locator('#songHome [data-game="fhCard"]').click();
+  await expect(page.locator('#fhCard')).toBeInViewport();
 });

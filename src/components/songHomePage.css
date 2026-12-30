@@ -1,26 +1,183 @@
-/* The few rules the song home needs outside its own shadow root. */
-html.sh-open, html.sh-open body { background: var(--accent); margin: 0; }
-html.sh-open body > :not(#songHome) { display: none !important; }
+/* The song home outside its own shadow root, and the practice page dressed to match it.
+   Looks only: nothing of the practice page is hidden here while the song home is open. */
+html.sh-open body { margin: 0; }
+/* biome-ignore lint/complexity/noImportantStyles: parts of the page set their own display */
+html.sh-open.sh-solo body > :not(#songHome) { display: none !important; }
 html:not(.sh-open) #songHome { display: none; }
 /* clip, not hidden: a hidden body is its own scroller, and nothing sticks in it. */
 body { overflow-x: clip; }
-/* Stays at the top of the practice page: home is always one tap away. */
-.sh-back {
-  position: sticky;
-  inset-block-start: 10px;
-  z-index: 20;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  margin-block-end: 12px;
-  padding: 8px 18px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--card);
-  font: 800 1.0625rem/1.2 "Rubik", var(--font);
-  cursor: pointer;
+
+/* ---------- the colours of the wall, given to the page's own tokens ---------- */
+:root {
+  --sh-clay: #b8431f; --sh-deep: #7c2509; --sh-sun: #f6b92b; --sh-sun2: #d18f0f; --sh-sea: #0a6672; --sh-plum: #3a1430; --sh-milk: #fffaf4;
+  --sh-hand: "Playpen Sans Hebrew", "Rubik", "Heebo", sans-serif;
+  --r-md: 18px; --r-lg: 24px; --neo-radius-sm: 16px; --neo-radius: 24px;
+  --neo-indigo: #3a1430; --neo-yellow: #f6b92b; --neo-lavender: #f3dfeb;
 }
-body.class-live .sh-back { display: none; }
-@media print { .sh-back { display: none; } }
+@media (prefers-color-scheme: light), (prefers-color-scheme: no-preference) {
+  :root {
+    --bg: #fbead7; --card: #fffaf4; --line: #ecd0b2; --ink: #3a1430; --muted: #6a4359;
+    --purple: #a33816; --pink: #a33816; --focus: #a33816; --confidence: #a33816; --bad: #a33816; --good: #1f6638;
+    --neo-outline: #3a1430; --neo-cream: #fffaf4; --neo-purple: #a33816; --neo-orange: #a33816; --neo-turquoise: #0a6672; --neo-sky: #0a6672;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #2a0d22; --card: #3d1733; --line: #6b3c5c; --ink: #fff3e6; --muted: #e2c6d6;
+    --purple: #ffb491; --pink: #ffb491; --focus: #ffb491; --confidence: #ffb491; --bad: #ffb491; --good: #8fd6a4;
+    --neo-outline: #6b3c5c; --neo-cream: #3d1733;
+  }
+}
+/* The game cards and the exercise's music stay milk in both themes, so their words keep the dark ink. */
+.mm-game, #shMusic {
+  --bg: #fbead7; --card: #fffaf4; --ink: #3a1430; --muted: #6a4359; --line: #ecd0b2; --good: #1f6638; --bad: #a33816;
+  --confidence: #a33816; --focus: #a33816; --purple: #a33816; --pink: #a33816; --accent: #a33816; --accent-soft: #f4dfd3; --surface-2: #f8efe6;
+}
+.rhythm-highway-wrap, .xylo-shelf { --card: #fffaf4; } /* dark boxes in both themes: --card is their text */
+
+/* ---------- the music of a question, inside the song home ---------- */
+#shMusic { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink); font-family: var(--font); font-size: 1.0625rem; }
+/* The musical way comes first, unless the question is about a picture: then the picture does. */
+#shMusic { display: flex; flex-direction: column; gap: 14px; }
+#shMusic > * { margin: 0; }
+#shMusic > .hidden { display: none; }
+#shMusic > #shWay { order: -1; }
+#shMusic > #shWidget { order: 1; }
+#shMusic > .mm-pad { order: 2; }
+#shMusic.pic > #shWidget { order: -2; }
+#shMusic .barchart-bar { background: var(--sh-bar, #1597a5); }
+#shMusic .barchart-col:nth-child(3n+2) { --sh-bar: #f2a93b; }
+#shMusic .barchart-col:nth-child(3n) { --sh-bar: #c8402b; }
+#shMusic button:not(.nline-tick, .bar44-cell, .g3-cell, .snd-dot, .explorer-dot-btn, [data-dp], [data-dp-at]) { min-height: 50px; border: 0; border-radius: 16px; background: var(--sh-sea); color: #fff; font: 700 1.0625rem/1.2 "Rubik", var(--font); box-shadow: 0 4px 0 #084f59; padding: 8px 16px; margin: 3px; }
+#shMusic button:not(.nline-tick, .bar44-cell, .g3-cell):active { transform: translateY(3px); box-shadow: 0 1px 0 #084f59; }
+#shMusic #shNumberPlay .np-btn { width: 56px; min-height: 56px; border-radius: 50%; background: var(--sh-sun); color: var(--sh-plum); box-shadow: 0 5px 0 var(--sh-sun2); }
+#shMusic .np-strip .music-src { flex-basis: 100%; font-size: .875rem; color: var(--muted); }
+#shMusic .music-way { padding: 14px 16px; border: 0; border-inline-start: 7px solid var(--sh-sun); border-radius: 16px; background: #fbe6cf; color: var(--ink); font-size: 1.125rem; line-height: 1.5; }
+.music-way .way-more { margin-top: 6px; font-size: 1rem; }
+.music-way .way-more summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+#shMusic .mm-pad-title { flex-basis: 100%; font-size: 1rem; color: var(--ink); }
+#shMusic .mm-pad .mm-pad-key { min-width: 52px; background: #f7dcc0; color: var(--sh-plum); box-shadow: 0 4px 0 #dcb893; }
+
+/* The number line and the 4/4 bar, wherever they are: marks that do not cover each other, cells that stay in the bar. */
+#songHome .nline-tick, #main .nline-tick { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 0; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--ink); box-shadow: none; }
+#songHome .nline-tick::before, #main .nline-tick::before { background: var(--ink); }
+#songHome .nline-tick span, #main .nline-tick span { font-size: .9375rem; font-weight: 800; }
+#songHome .nline-tick.on, #main .nline-tick.on { background: var(--sh-sun); color: var(--sh-plum); }
+#songHome .nline-rail, #main .nline-rail { margin-inline: 16px; border-color: var(--ink); }
+#songHome .bar44-cell, #main .bar44-cell { flex: 1 1 0; min-width: 0; padding: 0; border-radius: 8px; }
+#songHome .bar44-track, #main .bar44-track { border-color: var(--ink); }
+#shWidget { overflow-x: auto; }
+
+/* ---------- the strips above the page: access and the site's pages ---------- */
+body #mm-access { background: var(--sh-plum); border: 0; color: #fff; padding: 20px max(16px, calc((100vw - 1080px) / 2)) 8px; font-family: var(--font); font-size: 15px; }
+body #mm-access button { min-height: 46px; padding: 8px 14px; border: 0; border-radius: 16px; background: #5a2450; color: #fff; }
+body #mm-access button[aria-pressed="true"] { background: var(--sh-sun); color: var(--sh-plum); }
+body #mm-access button:focus-visible { outline-color: var(--sh-sun); }
+body #mm-site-nav { background: var(--sh-plum); padding: 4px max(16px, calc((100vw - 1080px) / 2)) 18px; font-family: var(--font); font-size: 15px; }
+body #mm-site-nav .mm-prod { gap: 0 10px; padding: 0 12px; }
+body #mm-site-nav .mm-prod.on { background: #5a2450; border-radius: 16px; }
+body #mm-site-nav a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-size: 15px; }
+body #mm-site-nav .mm-prod-label, #main .mm-plan-kicker { font-size: .875rem; }
+body #mm-site-nav .mm-brand { font: 900 18px/1.2 "Rubik", var(--font); }
+
+/* ---------- the page itself ---------- */
+.wrap { max-width: 1080px; }
+html.sh-open .wrap { padding-block-start: 0; }
+#main > header { position: relative; margin: 0 calc(50% - 50vw) 26px; padding: 30px max(18px, calc(50vw - 512px)) 34px; background: var(--sh-sea); border-radius: 0 0 40px 40px; color: #fff; }
+#main > header .brand { border: 0; box-shadow: none; background: #07505a; color: #fff; }
+#main > header .neo-header-stars { color: var(--sh-sun); filter: none; }
+#main > header h1 { max-width: 20em; color: #fff; font: 800 clamp(28px, 7.4vw, 46px)/1.2 var(--sh-hand); letter-spacing: 0; }
+#main > header p { color: #e6f6f7; }
+#main h2, #main h3, #main h4, #rpCard h3 { color: var(--ink); }
+#main h1, #main h2 { text-wrap: balance; }
+#main h2 { font: 800 clamp(23px, 6.2vw, 30px)/1.25 var(--sh-hand); letter-spacing: 0; }
+
+/* The page's own tabs: the bar at the bottom of the screen. */
+.tabs[role="tablist"] {
+  position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 30;
+  display: flex; flex-wrap: nowrap; gap: 8px; margin: 0; padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+  overflow-x: auto; scrollbar-width: none; border: 0; border-radius: 0; background: var(--sh-plum); box-shadow: none;
+  -webkit-mask-image: none; mask-image: none;
+}
+.tabs[role="tablist"] .tab { flex: none; min-height: 48px; padding-inline: 16px; border: 0; border-radius: 16px; background: #5a2450; color: #fff; font: 700 16px/1.1 "Rubik", var(--font); box-shadow: none; }
+.tabs[role="tablist"] .tab:hover:not(.active) { background: #6a2c58; color: #fff; }
+.tabs[role="tablist"] .tab.active { background: var(--sh-sun); color: var(--sh-plum); }
+.tabs[role="tablist"] .tab:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+body { padding-block-end: 72px; }
+html.sh-open.sh-solo body { padding-block-end: 0; }
+@media (min-width: 1080px) { .tabs[role="tablist"] { justify-content: center; } }
+.panel, .panel .card, #rmStart, #lessonsGrid, #whoBar { scroll-margin-block-start: 16px; }
+
+/* Cards: plaster niches with a coloured lip, like the shelf above. */
+#main .card, #rpCard, #main .who-bar, #main .first-run, #main .metro-bar, #main .mm-plan, #main .mm-product-banner { border: 0; border-radius: 26px; background: var(--card); color: var(--ink); box-shadow: 0 6px 0 var(--line); }
+#main .card, #rpCard { padding: 24px 20px 22px; border-block-start: 9px solid var(--sh-lip, #f2a93b); }
+#main .card:nth-of-type(4n+2) { --sh-lip: #1597a5; }
+#main .card:nth-of-type(4n+3) { --sh-lip: #e58a6a; }
+#main .card:nth-of-type(4n) { --sh-lip: #4f8f5b; }
+#main .welcome-hero { border-inline-start: 0; --sh-lip: var(--sh-clay); }
+#main .who-bar, #main .metro-bar, #main .mm-product-banner { padding: 18px; }
+#main .mm-plan { border-inline-start: 9px solid var(--sh-clay); }
+#main .mm-product-banner { background: color-mix(in srgb, var(--sh-sun) 24%, var(--card)); font-size: 1rem; }
+#main .mm-product-banner b { color: inherit; }
+#main .first-run { padding: 24px 20px; border-block-start: 9px solid #5a2f55; }
+#main .first-run .first-run { padding: 0; border: 0; box-shadow: none; }
+.onboard-now { background: color-mix(in srgb, var(--sh-sun) 24%, var(--card)); border-radius: 18px; padding: 14px 16px; }
+.tag { border: 0; background: color-mix(in srgb, var(--sh-sun) 34%, var(--card)); color: var(--ink); font-weight: 700; padding: 5px 12px; }
+/* biome-ignore lint/complexity/noImportantStyles: this bar has its own inline spacing */
+#setlistGoal.metro-bar { margin-block-end: 18px !important; padding: 18px !important; }
+.metro-bar summary { font: 800 1.1rem/1.4 "Rubik", var(--font); color: var(--ink); }
+input, select, textarea { border: 2px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); }
+.who-bar label { font-size: 1rem; color: var(--ink); }
+.who-bar .note, .metro-bar .note, .pwa-banner { font-size: .9375rem; }
+#main .feedback:empty { margin: 0; padding: 0; border: 0; }
+.a11y-tools, .quick-tools { margin: 0 0 12px; }
+
+/* Buttons: the sun key is the one to press next, milk the rest. */
+#main .primary, #main .answer-row button { min-height: 54px; border-radius: 20px; background: var(--sh-sun); color: var(--sh-plum); font: 800 1.1875rem/1.2 "Rubik", var(--font); box-shadow: 0 6px 0 var(--sh-sun2); }
+#main .primary:hover:not(:disabled), #main .answer-row button:hover:not(:disabled) { background: #ffc944; }
+#main .primary:active:not(:disabled), #main .answer-row button:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 var(--sh-sun2); }
+#main .primary:disabled { opacity: 1; background: #ead5be; color: #6a4359; box-shadow: none; }
+#main .secondary { border: 2px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink); }
+#main .secondary.primary, #main .secondary[aria-pressed="true"], #main .secondary.selected { background: var(--sh-sun); color: var(--sh-plum); border-color: var(--sh-sun2); }
+#main .choice { border: 2px solid var(--line); border-radius: 20px; }
+#main .choice.picked-good, #main .choice.picked-bad { color: #fff; }
+
+/* The grade letters: keys, like the ones by the bird. */
+.grade-pick { display: flex; flex-wrap: nowrap; gap: 6px; width: 100%; max-width: 460px; }
+#main .grade-pick button { flex: 1; min-width: 0; min-height: 52px; padding: 0; border-radius: 14px 14px 18px 18px; background: var(--sh-deep); color: #fff; font: 800 20px/1 "Rubik", var(--font); }
+#main .grade-pick button[aria-pressed="true"] { background: var(--sh-sun); color: var(--sh-plum); box-shadow: 0 5px 0 var(--sh-sun2); transform: translateY(-3px); }
+
+/* The pages of the product: doors along the wall. */
+.navcard { position: relative; border: 0; border-radius: 24px; padding: 16px; padding-inline-start: 78px; background: var(--card); box-shadow: 0 6px 0 var(--line); }
+.navcard::before { content: ""; position: absolute; inset-inline-start: 18px; inset-block: 16px; width: 44px; border-radius: 30px 30px 8px 8px; background: var(--sh-door, #f2a93b); box-shadow: inset 0 6px 0 rgba(58, 20, 48, .22); }
+.navcard:nth-child(2) { --sh-door: #1597a5; }
+.navcard:nth-child(3) { --sh-door: #5a2f55; }
+.navcard:nth-child(4) { --sh-door: #e58a6a; }
+.navcard:nth-child(5) { --sh-door: #4f8f5b; }
+.navcard strong { font: 800 1.125rem/1.3 "Rubik", var(--font); }
+
+/* The music games keep their own drawing, in the colours of the wall. */
+#main .mm-game, #rpCard { background: #fffaf4; color: #3a1430; }
+#main .mm-game h2, #main .mm-game h3, #rpCard h3 { color: #3a1430; font: 800 1.6rem/1.25 var(--sh-hand); letter-spacing: 0; }
+/* biome-ignore lint/complexity/noImportantStyles: jam.css and the inline key colours are stronger */
+#main .mm-game [aria-pressed="true"]:not(.mm-music-toggle), #rpCard [aria-pressed="true"]:not(.mm-music-toggle) { background: #0a6672 !important; border-color: #07505a !important; box-shadow: 0 4px 0 #07505a !important; }
+#main .fbp-tile, #main .fbp-tile span, #main .pm-tile span { color: #fff; }
+.jam-head .tag { background: #ffd98a; color: #3a1430; }
+#rpCard { width: min(1080px, calc(100% - 24px)); margin: 0 auto 24px; }
+body:not(.theme-high-contrast):not(.mm-contrast) #main a:not([class]) { color: var(--confidence); }
+#main > footer a { color: var(--confidence); font-weight: 700; }
+
+/* Stays at the top of the practice page when it opens alone: home is always one tap away. */
+#shBack {
+  position: sticky; inset-block-start: 10px; z-index: 20;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-block: 12px; padding: 8px 18px;
+  border: 0; border-radius: 999px; background: var(--sh-clay); color: #fff; font: 800 1.0625rem/1.2 "Rubik", var(--font); cursor: pointer;
+}
+html.sh-open #shBack, body.class-live #shBack { display: none; }
+@media print { .sh-back { display: none; } body { padding: 0; } }
+@media (min-width: 720px) {
+  #main .card, #rpCard { padding: 28px 30px; }
+  #main .primary { max-width: 440px; }
+  .more-nav { grid-template-columns: 1fr 1fr; gap: 18px; }
+}
+@media (min-width: 1000px) { .more-nav { grid-template-columns: repeat(3, 1fr); } }
