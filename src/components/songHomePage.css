@@ -57,7 +57,7 @@ body { overflow-x: clip; }
 #shMusic .mm-pad .mm-pad-key { min-width: 52px; background: #f7dcc0; color: var(--sh-plum); box-shadow: 0 4px 0 #dcb893; }
 
 /* The number line and the 4/4 bar, wherever they are: marks that do not cover each other, cells that stay in the bar. */
-#songHome .nline-tick, #main .nline-tick { display: block; width: 30px; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--ink); box-shadow: none; }
+#songHome .nline-tick, #main .nline-tick { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 0; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--ink); box-shadow: none; }
 #songHome .nline-tick::before, #main .nline-tick::before { background: var(--ink); }
 #songHome .nline-tick span, #main .nline-tick span { font-size: .9375rem; font-weight: 800; }
 #songHome .nline-tick.on, #main .nline-tick.on { background: var(--sh-sun); color: var(--sh-plum); }
