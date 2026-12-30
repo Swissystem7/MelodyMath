@@ -1,0 +1,7 @@
+# Codecov configuration.
+# Test files are not product code: a tests-only PR has no new source
+# lines to cover, so counting test/** in patch coverage blocked such
+# PRs at the gate (97%+ of nothing). Ignoring them here keeps the
+# patch check measuring the source a change actually touches.
+ignore:
+  - "test/**"
