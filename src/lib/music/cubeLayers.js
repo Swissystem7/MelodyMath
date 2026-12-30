@@ -16,8 +16,19 @@
   const busy = typeof WeakMap === 'function' ? new WeakMap() : null;
   const outs = typeof WeakMap === 'function' ? new WeakMap() : null;
   function n(s) { const v = Number(s); return Number.isInteger(v) && v > 0 ? v : null; }
+  // A box given by its three sides: a layer is length × width, the height is how many layers.
+  function sides(p) {
+    const m = /^תיבה שאורכה (\d+) ס״מ, רוחבה (\d+) ס״מ וגובהה (\d+) ס״מ\. מה נפחה/.exec(p)
+      || /^תיבה של (\d+) ס״מ על (\d+) ס״מ על (\d+) ס״מ\. כמה סמ״ק/.exec(p)
+      || /^תיבה (\d+)×(\d+)×(\d+) ס״מ\. כמה מ״ל/.exec(p);
+    const c = m ? null : /^קובייה שצלעה (\d+) ס״מ\. מה נפחה/.exec(p);
+    const s = m ? [+m[1], +m[2], +m[3]] : c ? [+c[1], +c[1], +c[1]] : null;
+    return s && s[0] * s[1] <= 100 && s[2] >= 1 && s[2] <= 10 ? s : null;
+  }
   function parse(prompt) {
     const p = String(prompt == null ? '' : prompt);
+    const box = sides(p);
+    if (box) return { layers: box[2], perLayer: box[0] * box[1], rows: box[1], total: box[0] * box[1] * box[2] };
     if (!/שכב/.test(p) || /תיבה שנייה|הוצאנו/.test(p)) return null;
     let per = null, rows = null, m;
     if ((m = p.match(/(\d+) שורות של (\d+) קוביות/)) || (m = p.match(/(\d+) שורות, ובכל שורה (\d+) קוביות/))) {
@@ -31,7 +42,9 @@
     else if ((m = p.match(/בתיבה (\d+) קוביות/)) && per && n(m[1]) % per === 0) layers = n(m[1]) / per;
     if (layers && /עוד שכבה/.test(p)) layers += 1;
     if (!per || !layers || per > 100 || layers > 10) return null;
-    return { layers: layers, perLayer: per, rows: rows, total: layers * per };
+    const out = { layers: layers, perLayer: per, rows: rows, total: layers * per };
+    if (/מכמה שכבות/.test(p)) out.asksLayers = true; // the number of layers is the answer
+    return out;
   }
   function specForItem(item) {
     if (!item || typeof item !== 'object' || item.music !== WAY) return null;
@@ -80,7 +93,7 @@
     if (!spec) return '';
     const alone = round === 'alone';
     const chips = [];
-    for (let i = 0; i < spec.layers; i++) chips.push('<span class="snd-circle snd-beat" role="img" aria-label="שכבה ' + (i + 1) + '">🧊</span>');
+    for (let i = 0; i < spec.layers && !spec.asksLayers; i++) chips.push('<span class="snd-circle snd-beat" role="img" aria-label="שכבה ' + (i + 1) + '">🧊</span>');
     return '<div class="snd-wrap cube-layers" data-round="' + (alone ? 'alone' : 'together') + '">'
       + (alone ? '<p class="cube-alone">עכשיו לבד: בלי צלילים. כמה קוביות בכל שכבה, וכמה שכבות?</p>'
         : '<button type="button" class="snd-play">▶ שכבה אחרי שכבה</button>' + (noGo ? '' : '<button type="button" class="cube-go-alone">עכשיו לבד</button>'))
