@@ -189,8 +189,10 @@
     if (!kind && fr.length === 1) {
       const f = fs[0];
       const nk = /כמה (שמיניות|רבעים|שש[־-]?עשריות|שלישים|שישיות|חצאים)/.exec(p);
-      if (nk && UNIT_WORDS[nk[1]]) {
-        const k = UNIT_WORDS[nk[1]], count = (f.n * k) / f.d;
+      // mixed → improper: the unit is the part's own denominator (1 ו־1/4 is heard in quarters)
+      const improper = /לשבר מדומה/.test(p) && fr[0].mixed;
+      if (improper || (nk && UNIT_WORDS[nk[1]])) {
+        const k = improper ? f.d : UNIT_WORDS[nk[1]], count = (f.n * k) / f.d;
         if (!Number.isInteger(count)) return null;
         kind = 'split'; notes = [{ f: f, unit: F(1, k) }];
         result = ans.d === k && ans.n === count ? { n: count, d: k } : F(count, 1);
