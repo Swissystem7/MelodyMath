@@ -376,7 +376,7 @@
       + (state.flash ? '<div class="mm-error" role="alert" data-testid="login-error">' + esc(state.flash) + '</div>' : '')
       + '<button type="submit" class="mm-btn" data-testid="login-submit">כניסה</button>'
       + '</form>'
-      + '<p class="mm-note">כניסת הדגמה בצד הלקוח בלבד — זו לא אבטחה אמיתית. הנתונים נשמרים רק בדפדפן של המכשיר הזה.</p>'
+      + '<p class="mm-fineprint">כניסת הדגמה בצד הלקוח בלבד — זו לא אבטחה אמיתית. הנתונים נשמרים רק בדפדפן של המכשיר הזה.</p>'
       + (PERSISTENT ? '' : '<p class="mm-error" role="status">הדפדפן חוסם שמירה מקומית, ולכן ההתקדמות לא תישמר אחרי רענון.</p>')
       + '</section>';
   }
@@ -456,7 +456,7 @@
       + assignmentCardHtml(tasks)
       + featuredUnitCardHtml(unit, p, st)
       + otherUnitsListHtml(acc, unit.id)
-      + '<p class="mm-note">ההתקדמות נשמרת אוטומטית במכשיר הזה.</p>'
+      + '<p class="mm-fineprint">ההתקדמות נשמרת אוטומטית במכשיר הזה.</p>'
       + '</section>';
   }
 
