@@ -1,4 +1,4 @@
-// MM-610 pilot — the coverage map: every grades 1–3 (א׳–ג׳) topic of the
+// MM-610 pilot — the coverage map: every grades 1–4 (א׳–ד׳) topic of the
 // official programme, read from src/lib/curriculum.js at run time (never
 // copied), and the pilot units and exercises that practise it.
 // test/pilotCoverage.test.js fails if any of those topics has no exercise.
@@ -6,15 +6,15 @@
 (function (root, factory) {
   const IN_NODE = typeof module === 'object' && !!module.exports;
   const deps = IN_NODE
-    ? { U: require('./unit.js'), X: require('./units.js'), X2: require('./units-extra.js'), C: require('../../src/lib/curriculum.js') }
-    : { U: root.MMPilotUnit, X: root.MMPilotUnits, X2: root.MMPilotUnitsExtra, C: root };
+    ? { U: require('./unit.js'), X: require('./units.js'), X2: require('./units-extra.js'), X3: require('./units-grade4.js'), C: require('../../src/lib/curriculum.js') }
+    : { U: root.MMPilotUnit, X: root.MMPilotUnits, X2: root.MMPilotUnitsExtra, X3: root.MMPilotUnitsGrade4, C: root };
   const api = factory(deps);
   if (IN_NODE) module.exports = api;
   else root.MMPilotCoverage = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (deps) {
   'use strict';
 
-  const GRADES = ['א', 'ב', 'ג'];
+  const GRADES = ['א', 'ב', 'ג', 'ד'];
 
   // The legacy unit ("סופרים צלילים", js/unit.js) first, then js/units.js.
   function allUnits() {
@@ -29,6 +29,8 @@
     ((deps.X && deps.X.UNITS) || []).forEach(function (u) { list.push(u); });
     // MM-610 part 2: the sub-topic units (js/units-extra.js), after the first eleven.
     ((deps.X2 && deps.X2.UNITS) || []).forEach(function (u) { list.push(u); });
+    // Grade 4: the units of js/units-grade4.js, after the grades 1–3 sets.
+    ((deps.X3 && deps.X3.UNITS) || []).forEach(function (u) { list.push(u); });
     return list;
   }
 
