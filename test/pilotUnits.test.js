@@ -25,14 +25,14 @@ function leaks(q, text) {
   if (q.kind === 'rhythm') return String(text || '').includes('1/2') || String(text || '').includes('חצי');
   return leaksNum(text, answerText(q));
 }
-const gradeRows = ['א', 'ב', 'ג', 'ד'].flatMap((g) => C.rowsForGrade(g));
+const gradeRows = ['א', 'ב', 'ג', 'ד', 'ה'].flatMap((g) => C.rowsForGrade(g));
 
-test('every grades 1–4 topic of curriculum.js is practised by at least one pilot exercise', () => {
-  assert.equal(gradeRows.length, 41, 'grades א׳–ד׳ have 41 official rows today; update this count if curriculum.js changes');
+test('every grades 1–5 topic of curriculum.js is practised by at least one pilot exercise', () => {
+  assert.equal(gradeRows.length, 53, 'grades א׳–ה׳ have 53 official rows today; update this count if curriculum.js changes');
   const m = Cov.map();
   assert.equal(m.total, gradeRows.length);
   const missing = m.rows.filter((r) => r.status !== 'covered').map((r) => r.id + ' ' + r.topic);
-  assert.deepEqual(missing, [], 'grades 1–4 topics with no pilot exercise');
+  assert.deepEqual(missing, [], 'grades 1–5 topics with no pilot exercise');
   assert.equal(m.covered, m.total);
   m.rows.forEach((r) => {
     assert.ok(r.units.length >= 1, r.id);
