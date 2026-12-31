@@ -1737,9 +1737,11 @@ function rmAdvance(){if(rmIdx<RM_DIAG.length-1){rmIdx++;rmRender()}else rmReport
 // same discipline as the song round's store), and on load the last
 // report is rebuilt and the practice offered where it stopped —
 // on the first unanswered item, never back on an answer screen.
-// A torn or expired copy is ignored in silence: the page simply
-// starts clean, exactly as it did before.
-const PLAN_STORE_KEY='mm-plan-v1',PLAN_TTL_MS=12*60*60*1000;
+// A torn or expired copy is never deleted: it is set aside under
+// mm-plan-v1-bad and the page starts clean, exactly as it did
+// before — the copy survives for diagnosis. And a save that storage
+// refuses is not silent: one quiet line on the page says so.
+const PLAN_STORE_KEY='mm-plan-v1',PLAN_BAD_KEY='mm-plan-v1-bad',PLAN_TTL_MS=12*60*60*1000,PLAN_FUTURE_SKEW_MS=5*60*1000;
 let rpInPlan=false,rpForcedId=null;
 function planSnapshotFrom(s,now){
   if(!s||!Array.isArray(s.ans)||!s.ans.length)return null;
@@ -1747,7 +1749,7 @@ function planSnapshotFrom(s,now){
 }
 function cleanPlanState(raw,now){
   if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
-  if(raw.v!==1||typeof raw.at!=='number'||now-raw.at>PLAN_TTL_MS||raw.at>now+60000)return null;
+  if(raw.v!==1||typeof raw.at!=='number'||now-raw.at>PLAN_TTL_MS||raw.at>now+PLAN_FUTURE_SKEW_MS)return null;
   if(typeof raw.grade!=='string'||!raw.grade)return null;
   if(!Array.isArray(raw.ans)||!raw.ans.length||raw.ans.length>64)return null;
   if(raw.ans.some(a=>!a||typeof a.skill!=='string'||typeof a.correct!=='boolean'))return null;
@@ -1781,7 +1783,29 @@ function planSnapshot(){
   if(!Array.isArray(rmAns)||!rmAns.length)return null;
   return planSnapshotFrom({grade:typeof selectedGrade!=='undefined'?selectedGrade:'',ans:rmAns,inPlan:rpInPlan,step:rpStep,steps:(Array.isArray(rmPlan)?rmPlan:[]).map((st,i)=>({skill:st.skill,level:st.level||1,history:st.history||[],lastId:st.lastId||null,currentId:st.current?st.current.id:null,answered:i===rpStep&&!!rpAnswered}))},Date.now());
 }
-function savePlanState(){try{const s=planSnapshot();if(!s)return;localStorage.setItem(PLAN_STORE_KEY,JSON.stringify(s));}catch(e){}}
+let planSaveFailed=false;
+function planStoredAt(){try{const raw=localStorage.getItem(PLAN_STORE_KEY);if(!raw)return null;const p=JSON.parse(raw);return p&&typeof p.at==='number'?p.at:null;}catch(e){return null;}}
+function notePlanSaveFailure(){
+  if(planSaveFailed)return;
+  planSaveFailed=true;
+  try{
+    let el=document.getElementById('planSaveNote');
+    if(!el){el=document.createElement('div');el.id='planSaveNote';el.className='hint';el.setAttribute('role','status');(document.querySelector('main')||document.body).appendChild(el);}
+    el.textContent='ההתקדמות לא נשמרת במכשיר הזה.';
+    el.hidden=false;
+  }catch(e){}
+}
+function savePlanState(){
+  try{
+    const s=planSnapshot();if(!s)return;
+    const prev=planStoredAt();
+    if(prev!==null&&prev>s.at)return;
+    localStorage.setItem(PLAN_STORE_KEY,JSON.stringify(s));
+  }catch(e){notePlanSaveFailure();}
+}
+function quarantinePlanState(raw){
+  try{localStorage.setItem(PLAN_BAD_KEY,raw);localStorage.removeItem(PLAN_STORE_KEY);return true;}catch(e){return false;}
+}
 function clearPlanState(){try{localStorage.removeItem(PLAN_STORE_KEY);}catch(e){}}
 function restorePlanState(){
   try{
@@ -1789,7 +1813,7 @@ function restorePlanState(){
     if(!raw)return;
     let saved=null;
     try{saved=cleanPlanState(JSON.parse(raw),Date.now());}catch(e){saved=null;}
-    if(!saved){clearPlanState();return;}
+    if(!saved){quarantinePlanState(raw);return;}
     if(saved.grade!==selectedGrade)return;
     rmAns=saved.ans.map(a=>({skill:a.skill,correct:a.correct}));
     rmReport();

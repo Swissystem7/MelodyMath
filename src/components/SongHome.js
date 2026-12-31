@@ -354,7 +354,7 @@
       hush();
       if (R) silence();
       cancelSpeech();
-      if (R) { endTeacherSession(); clearLive(); }
+      if (R) { endTeacherSession(); } // leaving keeps the live snapshot (owner's ruling): an accidental exit must not lose the round — it comes back as the resume card. Only finishing a round and 'start over' clear it, and both call clearLive themselves.
       R = null;
     }
     const isOpen = () => doc.documentElement.classList.contains('sh-open');

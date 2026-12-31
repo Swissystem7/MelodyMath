@@ -32,9 +32,10 @@ function extractConst(name) {
   return m[1].trim();
 }
 
-const ctx = { PLAN_TTL_MS: undefined };
+const ctx = { PLAN_TTL_MS: undefined, PLAN_FUTURE_SKEW_MS: undefined };
 vm.createContext(ctx);
 vm.runInContext(extractConst('PLAN_TTL_MS').replace(/^/, 'PLAN_TTL_MS = '), ctx);
+vm.runInContext(extractConst('PLAN_FUTURE_SKEW_MS').replace(/^/, 'PLAN_FUTURE_SKEW_MS = '), ctx);
 for (const n of ['planSnapshotFrom', 'cleanPlanState', 'planRestoreSteps']) vm.runInContext(extractFn(n), ctx);
 const { planSnapshotFrom, cleanPlanState, planRestoreSteps } = ctx;
 const TTL = ctx.PLAN_TTL_MS;
@@ -99,6 +100,105 @@ test('a restore skips a finished step, and a finished plan opens no practice', (
     steps: [{ ...state().steps[0], history: six, currentId: null }, { ...state().steps[1], history: six, currentId: null }],
   }), NOW), NOW);
   assert.equal(planRestoreSteps(allDone, 6).inPlan, false, 'nothing left to practice — the report alone comes back');
+});
+
+// ---------- the four data-loss fixes ----------
+// The review found four ways the store itself could lose the plan:
+// a failed restore deleted the record, a refused save was silent,
+// a stale tab could overwrite newer progress, and a 60-second
+// clock tolerance voided restores over a small clock shift. Each
+// fix has a test here, run against the real functions extracted
+// from index.html with stub storage and document.
+function makeStorage() {
+  const m = new Map();
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => { m.set(k, String(v)); },
+    removeItem: (k) => { m.delete(k); },
+  };
+}
+function makeDocument() {
+  const created = [];
+  return {
+    created,
+    getElementById: () => null,
+    createElement: (tag) => {
+      const el = { tagName: tag, id: '', className: '', hidden: true, textContent: '', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
+      created.push(el);
+      return el;
+    },
+    querySelector: () => null,
+    body: { appendChild: () => {} },
+  };
+}
+function makeSaveCtx() {
+  const c = { localStorage: makeStorage(), document: makeDocument(), planSnapshot: () => null };
+  vm.createContext(c);
+  for (const n of ['PLAN_STORE_KEY', 'PLAN_BAD_KEY', 'PLAN_TTL_MS', 'PLAN_FUTURE_SKEW_MS']) {
+    vm.runInContext(extractConst(n).replace(/^/, n + ' = '), c);
+  }
+  const decl = indexHtml.match(/let planSaveFailed\s*=\s*false;/);
+  assert.ok(decl, 'the in-memory save-failure flag is declared in index.html');
+  vm.runInContext(decl[0], c);
+  for (const n of ['planStoredAt', 'notePlanSaveFailure', 'savePlanState', 'quarantinePlanState', 'cleanPlanState', 'planRestoreSteps', 'restorePlanState']) {
+    vm.runInContext(extractFn(n), c);
+  }
+  return c;
+}
+
+test('a torn or expired plan state is set aside under mm-plan-v1-bad, never deleted', () => {
+  const c = makeSaveCtx();
+  const st = c.localStorage;
+  st.setItem('mm-plan-v1', '{torn json');
+  c.restorePlanState();
+  assert.equal(st.getItem('mm-plan-v1'), null, 'the live key is freed, so the page starts clean');
+  assert.equal(st.getItem('mm-plan-v1-bad'), '{torn json', 'the torn copy survives untouched');
+  const expired = JSON.stringify(planSnapshotFrom(state(), NOW - TTL - 1));
+  st.setItem('mm-plan-v1', expired);
+  c.restorePlanState();
+  assert.equal(st.getItem('mm-plan-v1'), null, 'an expired record leaves the live key too');
+  assert.equal(st.getItem('mm-plan-v1-bad'), expired, 'and it is set aside, not destroyed');
+  // When even the backup write is refused, the original stays where it was.
+  const stubborn = { getItem: () => null, setItem: () => { throw new Error('quota'); }, removeItem: () => { throw new Error('must not be reached'); } };
+  c.localStorage = stubborn;
+  assert.equal(c.quarantinePlanState('precious'), false, 'the move reports its failure');
+  const src = extractFn('restorePlanState');
+  assert.ok(src.includes('quarantinePlanState(raw)'), 'a failed restore sets the copy aside');
+  assert.ok(!src.includes('clearPlanState'), 'a failed restore never deletes');
+});
+
+test('a save that storage refuses raises the flag and shows one quiet notice', () => {
+  const c = makeSaveCtx();
+  c.localStorage = { getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); }, removeItem: () => {} };
+  c.planSnapshot = () => ({ v: 1, at: 5_000 });
+  c.savePlanState();
+  assert.equal(vm.runInContext('planSaveFailed', c), true, 'the in-memory flag is up');
+  assert.equal(c.document.created.length, 1, 'exactly one notice element is made');
+  assert.match(c.document.created[0].textContent, /ההתקדמות לא נשמרת במכשיר הזה/, 'the notice says progress is not being saved on this device');
+  assert.equal(c.document.created[0].hidden, false, 'and it is shown — quietly, in the page, no popup');
+  c.savePlanState();
+  assert.equal(c.document.created.length, 1, 'a second failure does not stack another notice');
+});
+
+test('a stale tab cannot overwrite a newer saved plan', () => {
+  const c = makeSaveCtx();
+  const st = c.localStorage;
+  const newer = JSON.stringify({ v: 1, at: 2_000, grade: 'ו', ans: [{ skill: 'fractions', correct: true }] });
+  st.setItem('mm-plan-v1', newer);
+  c.planSnapshot = () => ({ v: 1, at: 1_000, grade: 'ו', ans: [{ skill: 'fractions', correct: false }] });
+  c.savePlanState();
+  assert.equal(st.getItem('mm-plan-v1'), newer, 'the newer record is left untouched');
+  c.planSnapshot = () => ({ v: 1, at: 3_000, grade: 'ו', ans: [{ skill: 'fractions', correct: false }] });
+  c.savePlanState();
+  assert.equal(JSON.parse(st.getItem('mm-plan-v1')).at, 3_000, 'a genuinely newer snapshot still saves');
+});
+
+test('the clock tolerance is five minutes: a small clock shift does not void the plan', () => {
+  const skew = vm.runInContext('(' + extractConst('PLAN_FUTURE_SKEW_MS') + ')', vm.createContext({}));
+  assert.equal(skew, 5 * 60 * 1000, 'the tolerance constant is five minutes');
+  const good = planSnapshotFrom(state(), NOW);
+  assert.ok(cleanPlanState({ ...good, at: NOW + 4 * 60_000 }, NOW), 'four minutes ahead of the clock still restores');
+  assert.equal(cleanPlanState({ ...good, at: NOW + 6 * 60_000 }, NOW), null, 'six minutes ahead is beyond the tolerance');
 });
 
 test('the rm flow is wired to save and restore the plan', () => {

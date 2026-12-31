@@ -33,7 +33,8 @@ const HISTORY = Object.freeze({
   'melodymath-offline-v133': '8dffe6174b5b4992c9dd5dad4483768e2281a83eb6293f4a4e3ceefc3760a066',
   'melodymath-offline-v134': '5c87dca6b7261294ef597964c48b3cd6a43544583633a88d63672f2b96b71b3d',
   'melodymath-offline-v136': '5c87dca6b7261294ef597964c48b3cd6a43544583633a88d63672f2b96b71b3d',
-  'melodymath-offline-v138': '9046489df681be5e17fb3985090f192b6fa094b03cdd5544bedff9f36ed67a07'
+  'melodymath-offline-v138': '9046489df681be5e17fb3985090f192b6fa094b03cdd5544bedff9f36ed67a07',
+  'melodymath-offline-v139': '0f73cbab34c51baae4a4c2ae59b5ceba354b036b2b73c7071409f7a4518a48d8'
 });
 
 function currentManifest() {
