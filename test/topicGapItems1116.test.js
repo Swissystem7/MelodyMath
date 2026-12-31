@@ -22,7 +22,7 @@ const player = (it) => { for (const [f, m] of mods) { try { if (m.specForItem(it
 test('thirty-five items (32 on 16.11, 3 on 17.11), appended after everything that was already in the bank', () => {
   assert.equal(mine.length, 35);
   const laterLoops = (it) => it.skill === 'patterns'; // the loops sets (#1195, grades ב׳ and א׳)
-  const older = banks.allItems().filter((it) => it.research !== TAG && it.research !== 'diagnosis-topup' && !laterLoops(it)).map(num);
+  const older = banks.allItems().filter((it) => it.research !== TAG && it.research !== 'diagnosis-topup' && it.research !== 'skill-floor' && !laterLoops(it)).map(num);
   assert.ok(Math.min(...mine.map(num)) > Math.max(...older));
   const loops = banks.allItems().filter(laterLoops).map(num);
   assert.ok(loops.length && Math.min(...loops) > Math.max(...mine.map(num)), 'the loops sets (#1195) were appended after the topic-gap items');
