@@ -1,0 +1,181 @@
+/* Sequencer skin (direction C, owner-approved 2026-12-31): the app dressed as a
+   rhythm machine — black panels, one electric orange, huge type. Looks only.
+   Every rule is scoped to html.skin-seq, which the boot script in index.html
+   sets; html.skin-seq.skin-light flips the same machine to its light palette
+   for bright classrooms and projectors. No layout, logic or content changes:
+   the same screens, the same order, the same words — a different instrument. */
+
+/* ---------- the machine palette ---------- */
+html.skin-seq {
+  --bg: #0b0b0c; --card: #151517; --ink: #f4f2ec; --muted: #a7a7ae;
+  --line: #2e2e33; --purple: #ff5a00; --pink: #ff5a00; --focus: #ff5a00;
+  --confidence: #ff5a00; --bad: #ff7a1a; --good: #35c26e; --sky: #a7a7ae; --mint: #35c26e;
+  --yellow: #1d1d20; --joy: #1d1d20;
+  --accent: #ff5a00; --accent-soft: #2a1503;
+  --neo-outline: #f4f2ec; --neo-cream: #151517; --neo-lavender: #1d1d20;
+  --neo-yellow: #1d1d20; --neo-orange: #ff5a00; --neo-turquoise: #35c26e;
+  --neo-sky: #a7a7ae; --neo-purple: #ff5a00; --neo-indigo: #f4f2ec;
+  --sh-clay: #ff5a00; --sh-deep: #0b0b0c; --sh-sun: #ff5a00; --sh-sun2: #c24300;
+  --sh-sea: #101012; --sh-plum: #0b0b0c; --sh-milk: #f4f2ec;
+  --sh-hand: "Rubik", "Heebo", sans-serif;
+}
+html.skin-seq.skin-light {
+  --bg: #f2f2ef; --card: #ffffff; --ink: #101013; --muted: #5c5c63;
+  --line: #d9d9d2; --purple: #d64e00; --pink: #d64e00; --focus: #d64e00;
+  --confidence: #d64e00; --bad: #c24300; --good: #177a41; --sky: #5c5c63; --mint: #177a41;
+  --yellow: #ececea; --joy: #ececea;
+  --accent: #d64e00; --accent-soft: #ffe9db;
+  --neo-outline: #101013; --neo-cream: #ffffff; --neo-lavender: #ececea;
+  --neo-yellow: #ececea; --neo-orange: #d64e00; --neo-turquoise: #177a41;
+  --neo-sky: #5c5c63; --neo-purple: #d64e00; --neo-indigo: #101013;
+  --sh-clay: #d64e00; --sh-deep: #101013; --sh-sun: #ff5a00; --sh-sun2: #c24300;
+  --sh-sea: #101013; --sh-plum: #101013; --sh-milk: #ffffff;
+}
+
+/* the song-home wall colours follow the machine, in both colour schemes */
+@media (prefers-color-scheme: light), (prefers-color-scheme: no-preference) {
+  html.skin-seq {
+    --bg: #0b0b0c; --card: #151517; --line: #2e2e33; --ink: #f4f2ec; --muted: #a7a7ae;
+    --purple: #ff5a00; --pink: #ff5a00; --focus: #ff5a00; --confidence: #ff5a00; --bad: #ff7a1a; --good: #35c26e;
+    --neo-outline: #f4f2ec; --neo-cream: #151517; --neo-purple: #ff5a00; --neo-orange: #ff5a00; --neo-turquoise: #35c26e; --neo-sky: #a7a7ae;
+  }
+  html.skin-seq.skin-light {
+    --bg: #f2f2ef; --card: #ffffff; --line: #d9d9d2; --ink: #101013; --muted: #5c5c63;
+    --purple: #d64e00; --pink: #d64e00; --focus: #d64e00; --confidence: #d64e00; --bad: #c24300; --good: #177a41;
+    --neo-outline: #101013; --neo-cream: #ffffff; --neo-purple: #d64e00; --neo-orange: #d64e00; --neo-turquoise: #177a41; --neo-sky: #5c5c63;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  html.skin-seq {
+    --bg: #0b0b0c; --card: #151517; --line: #2e2e33; --ink: #f4f2ec; --muted: #a7a7ae;
+    --purple: #ff5a00; --pink: #ff5a00; --focus: #ff5a00; --confidence: #ff5a00; --bad: #ff7a1a; --good: #35c26e;
+    --neo-outline: #f4f2ec; --neo-cream: #151517; --neo-purple: #ff5a00; --neo-orange: #ff5a00;
+  }
+  html.skin-seq.skin-light {
+    --bg: #f2f2ef; --card: #ffffff; --line: #d9d9d2; --ink: #101013; --muted: #5c5c63;
+    --purple: #d64e00; --pink: #d64e00; --focus: #d64e00; --confidence: #d64e00; --bad: #c24300; --good: #177a41;
+    --neo-outline: #101013; --neo-cream: #ffffff; --neo-purple: #d64e00; --neo-orange: #d64e00;
+  }
+}
+
+html.skin-seq body { background: var(--bg); color: var(--ink); }
+
+/* ---------- the header: a machine badge, not a banner ---------- */
+html.skin-seq #main > header {
+  background: var(--sh-sea); border-radius: 0 0 18px 18px; color: var(--ink);
+  margin-bottom: 18px; padding-bottom: 22px;
+}
+html.skin-seq #main > header .brand {
+  background: none; border: 2px solid var(--ink); border-radius: 8px; color: var(--ink);
+  letter-spacing: .06em; font-weight: 800;
+}
+html.skin-seq #main > header .neo-header-stars { color: var(--sh-sun); }
+html.skin-seq #main > header h1 {
+  color: var(--ink); font: 900 clamp(34px, 9vw, 58px)/1.02 "Rubik", var(--font); letter-spacing: 0;
+}
+html.skin-seq #main > header p { color: var(--muted); }
+html.skin-seq #main > header .mm-demo-video-link { color: var(--muted); }
+html.skin-seq #main h2 { font: 900 clamp(24px, 6.4vw, 32px)/1.15 "Rubik", var(--font); }
+
+/* ---------- panels: dark metal, hard edges, no soft shadow ---------- */
+html.skin-seq #main .card, html.skin-seq #rpCard, html.skin-seq #main .who-bar,
+html.skin-seq #main .first-run, html.skin-seq #main .metro-bar, html.skin-seq #main .mm-plan,
+html.skin-seq #main .mm-product-banner {
+  border: 2px solid var(--line); border-radius: 14px; background: var(--card);
+  color: var(--ink); box-shadow: none;
+}
+html.skin-seq #main .card, html.skin-seq #rpCard { border-block-start: 3px solid var(--sh-clay); }
+html.skin-seq #main .card:nth-of-type(4n+2), html.skin-seq #main .card:nth-of-type(4n+3),
+html.skin-seq #main .card:nth-of-type(4n) { --sh-lip: var(--sh-clay); }
+html.skin-seq #main .mm-plan { border-inline-start: 3px solid var(--sh-clay); }
+html.skin-seq #main .mm-product-banner { background: var(--card); }
+
+/* ---------- transport keys: orange is the one to press ---------- */
+html.skin-seq #main .primary, html.skin-seq #main .answer-row button {
+  background: var(--sh-sun); color: #0b0b0c; border-radius: 10px;
+  font: 800 1.1875rem/1.2 "Rubik", var(--font); box-shadow: 0 4px 0 var(--sh-sun2);
+}
+html.skin-seq #main .primary:hover:not(:disabled), html.skin-seq #main .answer-row button:hover:not(:disabled) { background: #ff6d1f; }
+html.skin-seq #main .primary:active:not(:disabled), html.skin-seq #main .answer-row button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--sh-sun2); }
+html.skin-seq #main .primary:disabled { background: #2a2a2e; color: var(--muted); box-shadow: none; }
+html.skin-seq.skin-light #main .primary:disabled { background: #e3e3de; }
+html.skin-seq #main .secondary {
+  border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink);
+}
+html.skin-seq #main .secondary.primary, html.skin-seq #main .secondary[aria-pressed="true"],
+html.skin-seq #main .secondary.selected { background: var(--sh-sun); color: #0b0b0c; border-color: var(--sh-sun2); }
+html.skin-seq #main .choice { border: 2px solid var(--line); border-radius: 12px; }
+html.skin-seq input, html.skin-seq select, html.skin-seq textarea {
+  border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink);
+}
+html.skin-seq .tag { background: #2a1503; color: var(--sh-sun); }
+html.skin-seq.skin-light .tag { background: #ffe9db; color: var(--sh-clay); }
+
+/* ---------- grade keys ---------- */
+html.skin-seq #main .grade-pick button {
+  background: #1d1d20; color: var(--ink); border: 2px solid var(--line); border-radius: 10px;
+  font: 800 20px/1 "Rubik", var(--font); box-shadow: none;
+}
+html.skin-seq #main .grade-pick button[aria-pressed="true"] {
+  background: var(--sh-sun); color: #0b0b0c; border-color: var(--sh-sun2);
+  box-shadow: 0 4px 0 var(--sh-sun2); transform: translateY(-2px);
+}
+html.skin-seq.skin-light #main .grade-pick button { background: #fff; }
+
+/* ---------- the nav: four transport destinations + "more" ---------- */
+html.skin-seq .tabs[role="tablist"] {
+  background: #0b0b0c; border-top: 2px solid var(--line); gap: 6px;
+  flex-wrap: wrap; overflow: visible;
+}
+html.skin-seq.skin-light .tabs[role="tablist"] { background: #101013; }
+html.skin-seq .tabs[role="tablist"] .tab {
+  flex: 1 1 0; min-height: 50px; padding-inline: 6px; border: 2px solid transparent;
+  border-radius: 10px; background: #1d1d20; color: #cfcfd4;
+  font: 700 15px/1.1 "Rubik", var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html.skin-seq .tabs[role="tablist"] .tab:hover:not(.active) { background: #26262b; color: #fff; }
+html.skin-seq .tabs[role="tablist"] .tab.active { background: var(--sh-sun); color: #0b0b0c; }
+html.skin-seq .tabs[role="tablist"] .tab:focus-visible { outline: 3px solid var(--sh-sun); outline-offset: -3px; }
+/* four destinations ride the bar; the other four live under "more" */
+html.skin-seq #tab-remediation { order: 1; }
+html.skin-seq #tab-lessons { order: 2; }
+html.skin-seq #tab-classMode { order: 3; }
+html.skin-seq #tab-teacherReport { order: 4; }
+html.skin-seq .tabs[role="tablist"] .tab-more-btn { order: 5; flex: 0 0 auto; padding-inline: 14px; }
+html.skin-seq .tabs[role="tablist"] .tab-more-btn.has-active { border-color: var(--sh-sun); color: var(--sh-sun); }
+html.skin-seq #tab-practice, html.skin-seq #tab-playground,
+html.skin-seq #tab-musicGames, html.skin-seq #tab-beatMode { display: none; }
+html.skin-seq .tabs[role="tablist"].more-open #tab-practice,
+html.skin-seq .tabs[role="tablist"].more-open #tab-playground,
+html.skin-seq .tabs[role="tablist"].more-open #tab-musicGames,
+html.skin-seq .tabs[role="tablist"].more-open #tab-beatMode {
+  display: block; order: 0; flex: 1 1 40%;
+}
+
+/* ---------- the strips above the page ---------- */
+html.skin-seq body #mm-access { background: #0b0b0c; color: var(--ink); }
+html.skin-seq body #mm-access button { background: #1d1d20; color: var(--ink); border-radius: 10px; }
+html.skin-seq body #mm-access button[aria-pressed="true"] { background: var(--sh-sun); color: #0b0b0c; }
+html.skin-seq body #mm-access button:focus-visible { outline-color: var(--sh-sun); }
+html.skin-seq body #mm-site-nav { background: #0b0b0c; }
+html.skin-seq body #mm-site-nav .mm-prod.on { background: #1d1d20; border-radius: 10px; }
+html.skin-seq.skin-light body #mm-access, html.skin-seq.skin-light body #mm-site-nav { background: #101013; color: #f4f2ec; }
+html.skin-seq.skin-light body #mm-access button { background: #26262b; color: #f4f2ec; }
+
+/* the back key on the practice page */
+html.skin-seq #shBack { background: var(--sh-sun); color: #0b0b0c; border-radius: 10px; box-shadow: 0 4px 0 var(--sh-sun2); }
+
+/* the setlist strip reads as the machine's pad row: hard boxes, orange when lit */
+html.skin-seq #setlistGoal .sg-cell, html.skin-seq #setlistGoal .sg-box { border-radius: 6px; }
+
+/* ---------- the song home itself: its tokens, handed over at the host ---------- */
+html.skin-seq #songHome {
+  --clay: #141416; --clay2: #232327; --deep: #0b0b0c; --sun: #ff5a00; --sun2: #571f00;
+  --sea: #1d1d20; --sea2: #101012; --plum: #0b0b0c; --milk: #f4f2ec; --ok: #35c26e;
+  --hand: "Rubik", "Heebo", sans-serif;
+}
+html.skin-seq.skin-light #songHome {
+  --clay: #d64e00; --clay2: #a83c00; --deep: #101013; --sun: #ff5a00; --sun2: #c24300;
+  --sea: #101013; --sea2: #101013; --plum: #101013; --milk: #ffffff; --ok: #177a41;
+  --hand: "Rubik", "Heebo", sans-serif;
+}

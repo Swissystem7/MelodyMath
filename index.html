@@ -593,16 +593,17 @@ body.text-large, body.text-large button, body.text-large input, body.text-large 
 .a11y-tools { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 12px; }
 .a11y-tools button[aria-pressed="true"] { outline:2px solid var(--purple,#9a3412); }
 
-</style><link rel="stylesheet" href="src/sefirot.css"><link rel="stylesheet" href="src/theme.css"><link rel="stylesheet" href="src/components/jam.css"><link rel="stylesheet" href="src/components/songHomePage.css"><script src="src/components/songHomeBoot.js"></script>
+</style><link rel="stylesheet" href="src/sefirot.css"><link rel="stylesheet" href="src/theme.css"><link rel="stylesheet" href="src/components/jam.css"><link rel="stylesheet" href="src/components/songHomePage.css"><link rel="stylesheet" href="src/components/sequencer.css"><script data-skin-boot="1">try{document.documentElement.classList.add("skin-seq");if(sessionStorage.getItem("mm_a11y_skin")==="1")document.documentElement.classList.add("skin-light");}catch(e){document.documentElement.classList.add("skin-seq");}</script><script src="src/components/songHomeBoot.js"></script>
 <meta name="sentry-dsn" content="__SENTRY_DSN__">
 </head><body>
 <a class="mm-skip" href="#main">דלגו לתוכן</a>
-<main class="wrap" id="main" tabindex="-1"><header><div><div class="brand"><span class="neo-header-stars" aria-hidden="true">★ ★ ★</span>♫ MELODYMATH · תרגול יסודי</div><h1>תרגול מתמטיקה בעברית — לפי כיתה, בטאבלט או על דף.</h1><p>תרגילים לכל כיתה מא׳ עד ו׳, ומקצב שאפשר להפעיל כדי לתרגל לפי הקצב.</p></div><div class="tabs" role="tablist" aria-label="אזורי תרגול" aria-orientation="horizontal"><button type="button" class="tab active" role="tab" id="tab-remediation" aria-controls="remediation" aria-selected="true" tabindex="0" data-tab="remediation">תרגול לפי כיתה</button><button type="button" class="tab" role="tab" id="tab-lessons" aria-controls="lessons" aria-selected="false" tabindex="-1" data-tab="lessons">🎓 שיעורים מודרכים</button><button type="button" class="tab" role="tab" id="tab-practice" aria-controls="practice" aria-selected="false" tabindex="-1" data-tab="practice">צלילים וטמפו</button><button type="button" class="tab" role="tab" id="tab-playground" aria-controls="playground" aria-selected="false" tabindex="-1" data-tab="playground">מעבדה</button><button type="button" class="tab" role="tab" id="tab-musicGames" aria-controls="musicGames" aria-selected="false" tabindex="-1" data-tab="musicGames">🎵 משחקי מוזיקה</button><button type="button" class="tab" role="tab" id="tab-classMode" aria-controls="classMode" aria-selected="false" tabindex="-1" data-tab="classMode">מצב כיתה</button><button type="button" class="tab" role="tab" id="tab-beatMode" aria-controls="beatMode" aria-selected="false" tabindex="-1" data-tab="beatMode">על הפַּעֲמָה</button><button type="button" class="tab" role="tab" id="tab-teacherReport" aria-controls="teacherReport" aria-selected="false" tabindex="-1" data-tab="teacherReport">דוח מורה</button></div></header>
+<main class="wrap" id="main" tabindex="-1"><header><div><div class="brand"><span class="neo-header-stars" aria-hidden="true">★ ★ ★</span>♫ MELODYMATH · תרגול יסודי</div><h1>תרגול מתמטיקה בעברית — לפי כיתה, בטאבלט או על דף.</h1><p>תרגילים לכל כיתה מא׳ עד ו׳, ומקצב שאפשר להפעיל כדי לתרגל לפי הקצב.</p></div><div class="tabs" role="tablist" aria-label="אזורי תרגול" aria-orientation="horizontal"><button type="button" class="tab active" role="tab" id="tab-remediation" aria-controls="remediation" aria-selected="true" tabindex="0" data-tab="remediation">תרגול לפי כיתה</button><button type="button" class="tab" role="tab" id="tab-lessons" aria-controls="lessons" aria-selected="false" tabindex="-1" data-tab="lessons">🎓 שיעורים מודרכים</button><button type="button" class="tab" role="tab" id="tab-practice" aria-controls="practice" aria-selected="false" tabindex="-1" data-tab="practice">צלילים וטמפו</button><button type="button" class="tab" role="tab" id="tab-playground" aria-controls="playground" aria-selected="false" tabindex="-1" data-tab="playground">מעבדה</button><button type="button" class="tab" role="tab" id="tab-musicGames" aria-controls="musicGames" aria-selected="false" tabindex="-1" data-tab="musicGames">🎵 משחקי מוזיקה</button><button type="button" class="tab" role="tab" id="tab-classMode" aria-controls="classMode" aria-selected="false" tabindex="-1" data-tab="classMode">מצב כיתה</button><button type="button" class="tab" role="tab" id="tab-beatMode" aria-controls="beatMode" aria-selected="false" tabindex="-1" data-tab="beatMode">על הפַּעֲמָה</button><button type="button" class="tab" role="tab" id="tab-teacherReport" aria-controls="teacherReport" aria-selected="false" tabindex="-1" data-tab="teacherReport">דוח מורה</button><button type="button" class="tab tab-more-btn" id="tabsMoreBtn" aria-haspopup="true" aria-expanded="false">עוד ▾</button></div></header>
 
 <div class="a11y-tools no-print" role="toolbar" aria-label="נגישות">
   <button type="button" id="btn-toggle-contrast" class="secondary" aria-pressed="false">ניגודיות גבוהה</button>
   <button type="button" id="btn-toggle-font" class="secondary" aria-pressed="false">טקסט גדול</button>
   <button type="button" id="btn-toggle-mute" class="secondary" aria-pressed="false">השתק צלילים</button>
+  <button type="button" id="btn-toggle-skin" class="secondary" aria-pressed="false">מצב בהיר</button>
 </div>
 
 <section class="quick-tools no-print" aria-label="כלי הקרנה ושיתוף לכיתה">
@@ -650,15 +651,6 @@ body.text-large, body.text-large button, body.text-large input, body.text-large 
       <span id="qrImportMsg" class="who-status" role="status" aria-live="polite"></span>
     </div>
   </div>
-</div>
-<div class="who-bar" id="whoBar">
-  <label>קוד כיתה <input id="classCode" maxlength="24" autocomplete="off" placeholder="למשל שילוב-ג"></label>
-  <label>שם או קוד תלמיד/ה <input id="studentName" maxlength="24" autocomplete="off" placeholder="למשל נועה / נ-14"></label>
-  <button type="button" id="whoSave">שמירה במכשיר</button>
-  <span class="who-status" id="whoStatus" role="status" aria-live="polite"></span>
-  <ul class="roster-chips" id="rosterChips" aria-label="תלמידים בטאבלט הזה" style="list-style:none;margin:0;padding:0;"></ul>
-  <p class="pwa-banner" id="pwaStatus" role="status">פתיחה ראשונה מהקישור שומרת את הדף בטאבלט. אחר כך אפשר בלי רשת.</p>
-  <p class="note">השם והרישום נשמרים רק במכשיר הזה (localStorage). אותו קוד כיתה בטאבלט אחר לא משתף נתונים. אין חשבון ואין שרת. להחלפה בין ילדים — לחצו על השם ברשימה.</p>
 </div>
 <section id="firstRun" class="first-run no-print hidden" aria-label="הדרכה למורה בפעם הראשונה"></section>
 <details class="metro-bar no-print" id="metroBar">
@@ -750,7 +742,16 @@ body.text-large, body.text-large button, body.text-large input, body.text-large 
 <section id="practice" class="panel" role="tabpanel" aria-labelledby="tab-practice" hidden><div id="start" class="card"><span class="tag">מעבר לתוכנית · צלילים וטמפו</span><h2>תרגול מוזיקלי נפרד</h2><p>35 תרגילים על שברים מוזיקליים, יחסים בין צלילים וטמפו. זה לא בנק משרד החינוך. בחרו רמה. אחרי שתי נכונות ברצף עולים; אחרי שתי טעויות יורדים.</p><fieldset class="levels" aria-label="רמת קושי לתרגול" style="border:0;margin:0;padding:0;min-inline-size:0;"><button type="button" class="level selected" data-level="1" aria-pressed="true"><strong>בסיס</strong>קצב ושברים</button><button type="button" class="level" data-level="2" aria-pressed="false"><strong>מתקדמים</strong>יחסים וחזקות</button><button type="button" class="level" data-level="3" aria-pressed="false"><strong>אתגר</strong>פונקציות וצלילים</button><button type="button" class="level" data-level="4" aria-pressed="false"><strong>אתגר ו׳</strong>מעבר לתוכנית</button></fieldset><button type="button" id="begin" class="primary">מתחילים לנגן</button></div>
 <div id="quiz" class="card hidden"><div class="topline"><span id="counter" role="status" aria-live="polite"></span><span id="score"></span></div><div class="progress"><span id="bar"></span></div><div id="unitResumeBar" data-testid="unit-resume-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="התקדמות ביחידה"><span id="unitResumeFill" style="display:block;height:8px;width:0%"></span><span id="unitResumeText">0 מתוך 10 · 0%</span><span id="unitResumeStageText" class="tag" style="margin-right:6px">שלב 1 · חושבים</span></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;"><button type="button" id="unitSkipBtn" class="secondary" data-testid="skip-to-recommended">דילוג מבוקר לתרגיל המומלץ הבא</button><nav id="unitQuickNavPills" class="unit-quick-nav-pills" aria-label="מעבר מהיר בין יחידות" style="display:flex;gap:6px;"></nav></div><span id="meta" class="tag"></span><h2 id="prompt" class="prompt">תרגיל</h2><div id="practiceNumberPlay" class="number-play-slot"></div><div class="answer-row"><label class="sr-only" for="answer">תשובה</label><input id="answer" dir="ltr" autocomplete="off" placeholder="הקלידו תשובה (למשל 3 או 3:2)" aria-label="תשובה"><button type="button" id="check" data-tap="xylo">בדיקה</button></div><div id="feedback" class="feedback hidden" role="status" aria-live="polite"></div><button type="button" id="next" class="primary hidden">לתרגיל הבא</button><button type="button" id="finish" class="secondary hidden">סיום וסיכום</button><button type="button" id="quizCancel" class="secondary no-print">ביטול וחזרה</button></div>
 <div id="summary" class="card hidden"><span class="tag">הדרן</span><h2>סיכום האימון</h2><div id="stats" class="session"></div><p id="summaryText"></p><button type="button" id="again" class="primary">אימון חדש</button></div></section>
-<section id="classMode" class="panel" role="tabpanel" aria-labelledby="tab-classMode" hidden><div class="card" id="classGate">
+<section id="classMode" class="panel" role="tabpanel" aria-labelledby="tab-classMode" hidden><div class="who-bar" id="whoBar">
+  <label>קוד כיתה <input id="classCode" maxlength="24" autocomplete="off" placeholder="למשל שילוב-ג"></label>
+  <label>שם או קוד תלמיד/ה <input id="studentName" maxlength="24" autocomplete="off" placeholder="למשל נועה / נ-14"></label>
+  <button type="button" id="whoSave">שמירה במכשיר</button>
+  <span class="who-status" id="whoStatus" role="status" aria-live="polite"></span>
+  <ul class="roster-chips" id="rosterChips" aria-label="תלמידים בטאבלט הזה" style="list-style:none;margin:0;padding:0;"></ul>
+  <p class="pwa-banner" id="pwaStatus" role="status">פתיחה ראשונה מהקישור שומרת את הדף בטאבלט. אחר כך אפשר בלי רשת.</p>
+  <p class="note">השם והרישום נשמרים רק במכשיר הזה (localStorage). אותו קוד כיתה בטאבלט אחר לא משתף נתונים. אין חשבון ואין שרת. להחלפה בין ילדים — לחצו על השם ברשימה.</p>
+</div>
+<div class="card" id="classGate">
   <span class="tag">מפגש תרגול · 8 דקות · הכיתה שנבחרה</span>
   <h2>מצב כיתה</h2>
   <p class="note">מתרגלים בקבוצה את מה שהכיתה לומדת עכשיו — לא רק את בנק כיתה א׳. 3 מפגשים של 8 דקות בשבוע.</p>
@@ -4053,7 +4054,8 @@ try{const q=new URLSearchParams(location.search),card=q.get('screen')&&MM_BALANC
   var KEYS = {
     contrast: 'mm_a11y_contrast',
     font: 'mm_a11y_font',
-    mute: 'mm_a11y_mute'
+    mute: 'mm_a11y_mute',
+    skin: 'mm_a11y_skin'
   };
   function $(id) { return document.getElementById(id); }
   function setPressed(btn, on) {
@@ -4070,6 +4072,12 @@ try{const q=new URLSearchParams(location.search),card=q.get('screen')&&MM_BALANC
     setPressed($('btn-toggle-font'), on);
     try { sessionStorage.setItem(KEYS.font, on ? '1' : '0'); } catch (e) {}
   }
+  function applySkin(light) {
+    var root = document.documentElement;
+    if (root && root.classList) root.classList.toggle('skin-light', !!light);
+    setPressed($('btn-toggle-skin'), light);
+    try { sessionStorage.setItem(KEYS.skin, light ? '1' : '0'); } catch (e) {}
+  }
   function applyMute(on) {
     window.__mmAudioMuted = !!on;
     setPressed($('btn-toggle-mute'), on);
@@ -4082,6 +4090,7 @@ try{const q=new URLSearchParams(location.search),card=q.get('screen')&&MM_BALANC
     applyContrast(readFlag(KEYS.contrast));
     applyFont(readFlag(KEYS.font));
     applyMute(readFlag(KEYS.mute));
+    applySkin(readFlag(KEYS.skin));
     var c = $('btn-toggle-contrast');
     var f = $('btn-toggle-font');
     var m = $('btn-toggle-mute');
@@ -4094,10 +4103,43 @@ try{const q=new URLSearchParams(location.search),card=q.get('screen')&&MM_BALANC
     if (m) m.addEventListener('click', function () {
       applyMute(!window.__mmAudioMuted);
     });
+    var sk = $('btn-toggle-skin');
+    if (sk) sk.addEventListener('click', function () {
+      var root = document.documentElement;
+      applySkin(!(root && root.classList && root.classList.contains('skin-light')));
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
 </script>
 <script src="src/components/songHomeArt.js"></script><script src="src/components/SecondTry.js"></script><script src="src/lib/music/pictureSteps.js"></script><script src="src/lib/music/beatSteps.js"></script><script src="src/components/BeatStepsPad.js"></script><script src="src/components/SongHome.js"></script>
+<script>
+(function () {
+  var btn = document.getElementById('tabsMoreBtn');
+  var list = btn ? btn.closest('.tabs') : null;
+  if (!btn || !list) return;
+  var moreIds = ['tab-practice', 'tab-playground', 'tab-musicGames', 'tab-beatMode'];
+  var more = moreIds.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  function setOpen(open) {
+    list.classList.toggle('more-open', !!open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  btn.addEventListener('click', function () { setOpen(!list.classList.contains('more-open')); });
+  list.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[role="tab"]') : null;
+    if (t && t !== btn) setOpen(false);
+  });
+  document.addEventListener('click', function (e) {
+    if (list.classList.contains('more-open') && !e.target.closest('.tabs')) setOpen(false);
+  });
+  function reflect() {
+    var any = more.some(function (t) { return t.classList.contains('active'); });
+    btn.classList.toggle('has-active', any);
+    if (any) setOpen(true);
+  }
+  more.forEach(function (t) { new MutationObserver(reflect).observe(t, { attributes: true, attributeFilter: ['class'] }); });
+  reflect();
+})();
+</script>
 </body></html>

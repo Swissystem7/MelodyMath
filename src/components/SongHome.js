@@ -161,7 +161,7 @@
     { group: 'למורים ולהורים', items: [
       { art: 'tamb', name: 'מצב כיתה', sub: 'מפגש קצר על המסך, תלמיד אחרי תלמיד', tab: 'classMode', at: 'classGate' },
       { art: 'acc', name: 'דוח מורה', sub: 'לוח כיתה, מכתב להורים, דפי עבודה, תעודה', tab: 'teacherReport' },
-      { art: 'flute', name: 'קוד כיתה ושם תלמיד/ה', sub: 'כדי שהתרגול יירשם בדוח המורה', tab: 'remediation', at: 'whoBar' },
+      { art: 'flute', name: 'קוד כיתה ושם תלמיד/ה', sub: 'כדי שהתרגול יירשם בדוח המורה', tab: 'classMode', at: 'whoBar' },
       { art: 'triangle', name: 'קוד QR ושיתוף מהיר', sub: 'קישור לאתר, ייצוא וייבוא', tab: 'remediation', press: 'qrShareBtn' },
       { art: 'metro', name: 'מקצב אופציונלי', sub: 'נקישה לקצב, לא טיפול', tab: 'remediation', at: 'metroBar' },
     ] },
