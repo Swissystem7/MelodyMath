@@ -197,7 +197,7 @@ test('typing Enter on octAnswer triggers octave check', () => {
 
 test('frequency.html styles aria-pressed buttons and provides semantic footer navigation', () => {
   const latestPage = fs.readFileSync(path.join(root, 'frequency.html'), 'utf8');
-  assert.match(latestPage, /button\[aria-pressed="true"\]\{background:var\(--purple\);border-color:var\(--purple\);color:#fff\}/);
+  assert.match(latestPage, /button\[aria-pressed="true"\]\{background:var\(--purple\);border-color:var\(--purple\);color:var\(--on-accent\)\}/);
   assert.match(latestPage, /footer\{text-align:center/);
   assert.match(latestPage, /footer a:focus-visible/);
   assert.match(latestPage, /<footer>[\s\S]*href="index\.html"[\s\S]*חזרה לתרגול[\s\S]*<\/footer>/);
