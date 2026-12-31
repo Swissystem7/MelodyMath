@@ -78,10 +78,58 @@
     return out;
   }
 
+  // A live round, saved so a reload (or a screen that went to sleep) does
+  // not lose the child's place. Twelve hours: long enough for a school
+  // day and homework, short enough that tomorrow starts a fresh song.
+  const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+
+  // The round as it can be stored: the items by id, where the child is,
+  // the notes already won, and whether the current question is still
+  // open ('ask') or already answered ('done').
+  function liveFromRound(R, grade, now) {
+    if (!R || !Array.isArray(R.q) || !R.q.length) return null;
+    const it = R.q[R.i] || {};
+    return {
+      v: 1, at: now, grade, skill: R.s, key: R.key,
+      ids: R.q.map((x) => x.id), i: R.i, notes: R.notes.slice(),
+      phase: R.lock ? 'done' : 'ask', given: R.lock ? String(R.first || '') : '',
+      level: it.level || 1,
+    };
+  }
+
+  // A stored round, checked the way cleanStore checks the store: any
+  // doubt — old, torn, written by another version — and it is nothing.
+  function cleanLive(raw, now) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    if (raw.v !== 1 || typeof raw.at !== 'number' || now - raw.at > SESSION_TTL_MS || raw.at > now + 60000) return null;
+    if (!GRADE_LETTERS.includes(raw.grade) || typeof raw.skill !== 'string' || !raw.skill) return null;
+    if (!Array.isArray(raw.ids) || raw.ids.length !== ROUND || raw.ids.some((x) => typeof x !== 'string')) return null;
+    if (!Number.isInteger(raw.i) || raw.i < 0 || raw.i >= ROUND) return null;
+    if (raw.phase !== 'ask' && raw.phase !== 'done') return null;
+    if (!Array.isArray(raw.notes) || raw.notes.length !== raw.i + (raw.phase === 'done' ? 1 : 0)) return null;
+    if (raw.notes.some((n) => n !== null && (!Number.isInteger(n) || n < 0 || n > 9))) return null;
+    if (!Number.isInteger(raw.level) || raw.level < 1 || raw.level > 3) return null;
+    return { v: 1, at: raw.at, grade: raw.grade, skill: raw.skill, key: raw.key, ids: raw.ids.slice(), i: raw.i, notes: raw.notes.slice(), phase: raw.phase, given: String(raw.given || ''), level: raw.level };
+  }
+
+  // The round back from its stored form. Every id must still be an item
+  // of the bank (ids are positional; a new deploy can move them), or the
+  // whole round is dropped rather than resumed onto wrong questions.
+  function roundFromLive(live, byId) {
+    if (!live) return null;
+    const q = [];
+    for (const id of live.ids) {
+      const it = byId[id];
+      if (!it) return null;
+      q.push(it);
+    }
+    return { q, i: live.i, notes: live.notes.slice(), phase: live.phase, given: live.given };
+  }
+
   function cleanStore(raw) {
     const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
     const map = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
-    return { got: map(src.got), last: map(src.last), hist: map(src.hist) };
+    return { got: map(src.got), last: map(src.last), hist: map(src.hist), live: cleanLive(src.live, Date.now()) };
   }
 
   // ---------- the rest of the app, reached from here ----------
@@ -138,6 +186,7 @@
         <div class="grades" role="group" aria-label="כיתה"><span aria-hidden="true">כיתה</span><div id="grades"></div></div></div>
       <button type="button" class="hero" id="go"><span class="arch"><svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" id="heroArt"></svg></span><span class="cta"><b id="goT"></b><small id="goS"></small><i aria-hidden="true"></i></span></button>
     </div>
+    <div id="resume" class="resume" hidden><h2>ממשיכים מאיפה שעצרנו</h2><p id="resumeT"></p><div class="endb"><button type="button" class="a" id="resumeGo">ממשיכים</button><button type="button" class="b" id="resumeNew">להתחיל מחדש</button></div></div>
     <h2 class="shelfT" id="shelfT"></h2>
     <ul id="niches" class="niches"></ul>
     <h2 class="shelfT">משחקי מוזיקה</h2>
@@ -216,6 +265,8 @@
     let store = cleanStore(null);
     try { store = cleanStore(JSON.parse(win.localStorage.getItem(STORE_KEY) || '{}')); } catch (e) { /* private mode */ }
     const save = () => { try { win.localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* private mode */ } };
+    const saveLive = () => { if (!R || R.restoring) return; store.live = liveFromRound(R, selectedGrade, Date.now()); save(); };
+    const clearLive = () => { if (store.live) { store.live = null; save(); } };
     const got = (skill) => Number(store.got[`${selectedGrade}:${skill}`]) || 0;
 
     // ---------- settings: the same ones the practice page uses ----------
@@ -291,7 +342,7 @@
       hush();
       if (R) silence();
       cancelSpeech();
-      if (R) endTeacherSession();
+      if (R) { endTeacherSession(); clearLive(); }
       R = null;
     }
     const isOpen = () => doc.documentElement.classList.contains('sh-open');
@@ -388,12 +439,44 @@
         return `<li><button type="button" class="niche" data-s="${s}" style="--n:${a};--nd:${b}"><span class="box">${svg(artOf(s))}</span><b>${esc(nameOf(s))}</b><span class="dots" ${k ? `role="img" aria-label="${k} מתוך ${ROUND} צלילים"` : 'aria-hidden="true"'}>${Array.from({ length: ROUND }, (_, j) => `<i class="${j < k ? 'on' : ''}"></i>`).join('')}</span></button></li>`;
       }).join('');
       $('#niches').querySelectorAll('button').forEach((b) => { b.onclick = () => start(b.dataset.s); });
+      paintResume();
       const name = who.name;
       $('#who').innerHTML = name
         ? `התרגול נרשם בדוח של <b>${esc(name)}</b>. <button type="button">להחליף תלמיד</button>`
         : 'רוצים לראות את התרגול בדוח המורה? <button type="button">לבחור שם תלמיד</button>';
       $('#who button').onclick = () => goTo('remediation', 'whoBar');
       paintSettings();
+    }
+
+    // ---------- resuming a round ----------
+    // The card is only ever painted; nothing resumes until it is pressed.
+    function paintResume() {
+      const live = store.live;
+      const ok = !!live && live.grade === selectedGrade && skillsOf(practiceForGrade(selectedGrade)).includes(live.skill);
+      $('#resume').hidden = !ok;
+      if (!ok) return;
+      const notes = live.notes.filter((n) => n !== null && n !== undefined).length;
+      const lvl = typeof levelHe === 'function' ? levelHe(live.level) : live.level;
+      $('#resumeT').textContent = `${nameOf(live.skill)} · שאלה ${live.i + 1} מתוך ${ROUND} · רמה ${live.level} (${lvl}) · ${notes} צלילים בשיר`;
+    }
+    function restoreLive() {
+      const live = store.live;
+      if (!live || live.grade !== selectedGrade) return;
+      const byId = {};
+      poolForSkill(live.skill).forEach((it) => { byId[it.id] = it; });
+      const back = roundFromLive(live, byId);
+      if (!back) { clearLive(); paintResume(); return; }
+      if (win.history.state?.sh !== 'play') win.history.pushState({ sh: 'play' }, '');
+      R = { s: live.skill, key: live.key, q: back.q, i: back.i, notes: back.notes.slice(), val: '', miss: 0, first: '', lock: false, phrase: null, restoring: true };
+      show('play');
+      ask();
+      if (back.phase === 'done') {
+        put(back.given);
+        settle(R.q[R.i], back.given, back.notes[R.i] !== null);
+      }
+      delete R.restoring;
+      saveLive();
+      $('#x').focus({ preventScroll: true });
     }
 
     // ---------- a round ----------
@@ -409,6 +492,7 @@
       store.last[selectedGrade] = skill;
       save();
       R = { s: skill, key, q, i: 0, notes: [], val: '', miss: 0, first: '', lock: false, phrase: null };
+      saveLive();
       show('play');
       ask();
       $('#x').focus({ preventScroll: true });
@@ -437,6 +521,7 @@
         if (!quiet()) speakHebrew(it.prompt);
       }
       paintAnswer();
+      saveLive();
       // Grade א׳: the beats of the question itself, in its card (BeatStepsPad.js). The exercise's own music stays under it.
       const beats = !!win.MM_BEAT_STEPS?.mount($('#card'), it, { round: R.q, at: R.i });
       paintMusic(it, beats);
@@ -575,6 +660,7 @@
       $('#chk').disabled = false;
       $('#chk').textContent = R.i < ROUND - 1 ? 'הבא' : 'סיום';
       $('#chk').focus({ preventScroll: true });
+      saveLive();
     }
     function next() {
       timers.forEach(clearTimeout);
@@ -591,6 +677,7 @@
     function finish() {
       const n = R.notes.filter((x) => x !== null).length, skill = R.s;
       endTeacherSession();
+      clearLive();
       store.got[R.key] = Math.max(n, got(skill));
       save();
       $('#end').innerHTML = `<svg class="endbird" viewBox="10 0 224 216" aria-hidden="true">${ART.bird}</svg><h1 tabindex="-1">${n ? 'השיר שלך מוכן!' : 'נגמר הסיבוב'}</h1><p>${n === ROUND ? 'שמונה צלילים מתוך שמונה.' : `${n} צלילים מתוך ${ROUND}.`}</p>${R.phrase ? `<p class="fresh">משפט חדש נכנס ל„השיר שלי”: ${esc(R.phrase.name)}</p>` : ''}<div class="song" aria-hidden="true">${R.notes.map((x) => (x === null ? '<i class="rest">·</i>' : `<i style="--h:${34 + KEY.indexOf(x) * 6.6}%;--c:${COL[x]};--t:${ink(x)}">${x}</i>`)).join('')}</div><div class="endb"><button type="button" class="a" id="again">לשמוע שוב</button><button type="button" class="b" id="round">עוד סיבוב</button><button type="button" class="b" id="out2">לכל הכלים</button></div>`;
@@ -639,6 +726,8 @@
     $('#snd').onclick = () => { flip('quiet'); tone(5); };
     $('#big').onclick = () => { if (!prefs().large && doc.body.classList.contains('text-large')) doc.getElementById('btn-toggle-font')?.click(); else flip('large'); paintSettings(); };
     $('#x').onclick = leave;
+    $('#resumeGo').onclick = restoreLive;
+    $('#resumeNew').onclick = () => { clearLive(); paintResume(); };
     $('#keys').innerHTML = `${KEY.map((n, i) => `<button type="button" class="key" data-n="${n}" style="--c:${COL[n]};--t:${ink(n)};--h:${i < 5 ? 74 - i * 2 : 64 - (i - 5) * 2}px">${n}</button>`).join('')}`;
     $('#keys').querySelectorAll('.key').forEach((b) => { b.onclick = () => press(Number(b.dataset.n)); });
     $('#chk').onclick = () => { if (R?.lock) next(); else check(); };
@@ -683,6 +772,6 @@
     return true;
   }
 
-  const api = { ROUND, AREAS, GAMES, PLACES, PAGES, SETTINGS, INSTRUMENT_KEYS: KEY, optionsOf, wayToAnswer, skillsOf, pickRound, cleanStore, promptHtml, mount, mounted: false };
+  const api = { ROUND, AREAS, GAMES, PLACES, PAGES, SETTINGS, INSTRUMENT_KEYS: KEY, optionsOf, wayToAnswer, skillsOf, pickRound, cleanStore, liveFromRound, cleanLive, roundFromLive, SESSION_TTL_MS, promptHtml, mount, mounted: false };
   return api;
 });

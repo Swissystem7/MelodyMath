@@ -110,7 +110,7 @@ test('prompts are escaped, sums read left to right, and counted drums are drawn'
 });
 
 test('a broken saved value starts clean instead of throwing', () => {
-  for (const raw of [null, 'x', [], { got: 3, last: [], hist: null }]) assert.deepEqual(home.cleanStore(raw), { got: {}, last: {}, hist: {} });
+  for (const raw of [null, 'x', [], { got: 3, last: [], hist: null }]) assert.deepEqual(home.cleanStore(raw), { got: {}, last: {}, hist: {}, live: null });
 });
 
 test('the song home works offline: nothing external, every file precached', () => {

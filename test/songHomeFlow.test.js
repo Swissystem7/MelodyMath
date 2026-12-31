@@ -669,3 +669,113 @@ test('grade א׳: as many beats sound as are played, a shape is walked around, a
   assert.equal(still.card.querySelectorAll('.done').length, 1);
   assert.equal(played.length, 0);
 });
+
+// ---------- the live round, saved and resumed ----------
+// The round writes its `live` snapshot into the same store at the three
+// moments that change it — a round opens, a question is presented, an
+// answer settles — and clears it when the round ends or is left on
+// purpose. A reload paints the offer card on home; only its button
+// resumes. (The stored form itself is locked in songSession.test.js.)
+const banksForSeed = require('../src/lib/banks.js');
+function seedLive(over = {}) {
+  const items = banksForSeed.itemsForGrade('ב').filter((it) => it.skill === 'multiplication').slice(0, 8);
+  const live = { v: 1, at: Date.now(), grade: 'ב', skill: 'multiplication', key: 'ב:multiplication', ids: items.map((it) => it.id), i: 2, notes: [3, null], phase: 'ask', given: '', level: items[2].level, ...over };
+  return { items, saved: { 'mm-song-v1': JSON.stringify({ got: {}, last: {}, hist: {}, live }) } };
+}
+const storedLive = (env) => JSON.parse(env.data['mm-song-v1']).live;
+
+test('a round writes its live snapshot as it goes: open, question, settled answer', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const env = page({ name: 'נועה' });
+  env.$('.niche[data-s="multiplication"]').click();
+  let live = storedLive(env);
+  assert.equal(live.skill, 'multiplication', 'written when the round opens');
+  assert.equal(live.i, 0);
+  assert.equal(live.phase, 'ask', 'the first question is presented');
+  assert.equal(live.ids.length, 8);
+  const it = env.current();
+  assert.equal(live.ids[0], it.id, 'the snapshot names the very item on screen');
+  type(env, it.answer);
+  env.$('#chk').click();
+  live = storedLive(env);
+  assert.equal(live.phase, 'done', 'written again when the answer settles');
+  assert.equal(live.notes.length, 1, 'the note the answer won is in the snapshot');
+  assert.equal(live.given, String(it.answer), 'and the answer the child gave');
+  env.$('#chk').click();
+  live = storedLive(env);
+  assert.equal(live.i, 1, 'advancing writes the next question');
+  assert.equal(live.phase, 'ask');
+});
+
+test('finishing a round and leaving a round both clear the snapshot', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const env = page({ grade: 'א', noAudio: true });
+  env.$('.niche[data-s="addition"]').click();
+  assert.ok(storedLive(env), 'a round is live');
+  env.$('#x').click();
+  assert.equal(storedLive(env), null, 'leaving on purpose clears it — no card after a deliberate exit');
+  assert.equal(env.$('#resume').hidden, true);
+  env.$('.niche[data-s="addition"]').click();
+  for (let i = 0; i < 8; i++) {
+    const it = env.current();
+    type(env, it.answer);
+    env.$('#chk').click();
+    env.$('#chk').click();
+  }
+  assert.equal(env.view(), 'end');
+  assert.equal(storedLive(env), null, 'a finished round clears it too');
+});
+
+test('a saved round is offered on home, and only the button resumes it — onto the same item', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { items, saved } = seedLive();
+  const env = page({ saved });
+  assert.equal(env.view(), 'home');
+  assert.equal(env.$('#resume').hidden, false, 'the card is painted');
+  assert.match(env.$('#resumeT').textContent, /כפל/);
+  assert.match(env.$('#resumeT').textContent, /שאלה 3 מתוך 8/);
+  assert.match(env.$('#resumeT').textContent, /1 צלילים בשיר/, 'one note won, one rest');
+  assert.equal(env.$('#play').hidden, true, 'nothing resumes on its own');
+  env.$('#resumeGo').click();
+  assert.equal(env.view(), 'play');
+  assert.equal(env.current().id, items[2].id, 'resumed onto the same item');
+  assert.equal(env.$('#staff').getAttribute('aria-label'), '1 צלילים בשיר, שאלה 3 מתוך 8');
+  const it = env.current();
+  type(env, it.answer);
+  env.$('#chk').click();
+  assert.equal(storedLive(env).notes.length, 3, 'the resumed round keeps writing where it left off');
+});
+
+test('a round saved mid-answer resumes onto its own answer screen', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { items, saved } = seedLive({ i: 1, notes: [5, 2], phase: 'done', given: null });
+  saved['mm-song-v1'] = JSON.stringify({ got: {}, last: {}, hist: {}, live: { ...JSON.parse(saved['mm-song-v1']).live, given: String(items[1].answer) } });
+  const env = page({ saved });
+  env.$('#resumeGo').click();
+  assert.equal(env.view(), 'play');
+  assert.equal(env.$('#chk').textContent, 'הבא', 'the answer screen, not a fresh question');
+  assert.equal(env.$('#out').textContent, String(items[1].answer));
+  env.$('#chk').click();
+  assert.equal(env.current().id, items[2].id, 'and from there the round walks on');
+});
+
+test('starting over from the card clears the snapshot and hides the card', () => {
+  const { saved } = seedLive();
+  const env = page({ saved });
+  assert.equal(env.$('#resume').hidden, false);
+  env.$('#resumeNew').click();
+  assert.equal(storedLive(env), null);
+  assert.equal(env.$('#resume').hidden, true);
+  assert.equal(env.view(), 'home');
+});
+
+test('an expired or moved snapshot is never offered', () => {
+  const old = seedLive({ at: Date.now() - 13 * 60 * 60 * 1000 });
+  assert.equal(page({ saved: old.saved }).$('#resume').hidden, true, 'older than twelve hours: no card');
+  const moved = seedLive();
+  moved.saved['mm-song-v1'] = JSON.stringify({ got: {}, last: {}, hist: {}, live: { ...JSON.parse(moved.saved['mm-song-v1']).live, ids: [...moved.items.slice(0, 7).map((it) => it.id), 'א-counting-999999'] } });
+  const env = page({ saved: moved.saved });
+  env.$('#resumeGo').click();
+  assert.equal(env.view(), 'home', 'an item the bank no longer holds drops the round instead of resuming it');
+  assert.equal(storedLive(env), null, 'and the torn snapshot is cleared');
+});
