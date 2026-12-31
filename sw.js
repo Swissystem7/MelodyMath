@@ -227,6 +227,7 @@ const ASSETS = [
   './pilot/js/unit.js?v=20261119',
   './pilot/js/units.js?v=20261119',
   './pilot/js/units-extra.js?v=20261119',
+  './pilot/js/units-grade4.js?v=20261119',
   './pilot/js/checks.js?v=20261119',
   './pilot/js/coverage.js?v=20261119',
   './pilot/js/score.js?v=20261119',
