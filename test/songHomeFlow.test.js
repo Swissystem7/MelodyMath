@@ -615,7 +615,12 @@ test('grade א׳: beats open the round, fade, come back after a mistake, and a t
   solve();
 
   // 3: closed. A mistake opens the beats, and the text hint is kept for the second press on «רמז».
-  const third = env.current(), told = env.win.MM_BEAT_STEPS.tip(third) ?? third.hint; // a hint that is the answer waits
+  const third = env.current();
+  // A hint that is the answer waits for the second press, and what that press
+  // shows is a fixed line — written out here on purpose. Deriving it from
+  // MM_BEAT_STEPS.tip() would compare the code to itself: a wrong hint would
+  // pass. If the designed line ever changes, this test must be updated by hand.
+  const told = 'תופפו, וספרו בקול כל נקישה.';
   assert.equal(shut(), true);
   type(env, third.answer === 98 ? 99 : 98);
   env.$('#chk').click();

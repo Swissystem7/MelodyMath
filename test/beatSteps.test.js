@@ -46,12 +46,26 @@ test('two sides of an equals sign, or two rows compared, end where they should',
 });
 
 test('the beats do not give the answer away', () => {
-  // Every clock says the same sentence, so its 1 (where the count starts) tells nothing about the hour.
-  assert.equal(new Set(planned.filter((x) => x.spec.kind === 'clock').map((x) => x.spec.say)).size, 1);
+  // Two kinds name a number in their spoken rule — a GIVEN, never the answer,
+  // and each is pinned to its exact wording so no other number can slip in:
+  // the clock counts up from 1 (the start of the count, in the instruction;
+  // the hour itself is never said), and a jump restates its step size, which
+  // the question itself gives (the landing point is never said). Checked
+  // against the display, 2026-12-31: those are the only templates there are.
+  const CLOCK_SAY = 'תּוֹפְפוּ מִ־1 עַד הַמַּחוֹג הַקָּצָר. מָה הַשָּׁעָה?';
+  const jumpSay = (by) => (by === 1 ? 'כָּל תֹּף הוּא קְפִיצָה אַחַת. לְאָן הִגַּעְתֶּם?' : `כָּל תֹּף הוּא קְפִיצָה שֶׁל ${by}. לְאָן הִגַּעְתֶּם?`);
   for (const { it, spec } of planned) {
-    const said = spec.say.match(/\d+/g) || [];
-    assert.ok(said.every((n) => n === '10' || (spec.kind === 'clock' && n === '1') || (spec.kind === 'jump' && Number(n) === spec.by)), spec.say);
-    if (spec.kind === 'jump' && !(it.prompt.match(/\d+/g) || []).includes(String(it.answer))) assert.ok(!said.includes(String(it.answer)), `${it.prompt}: ${spec.say}`);
+    if (spec.kind === 'clock') assert.equal(spec.say, CLOCK_SAY, it.prompt);
+    else if (spec.kind === 'jump') {
+      assert.equal(spec.say, jumpSay(spec.by), it.prompt);
+      // The step size may coincide with the answer only when the question itself names it.
+      const said = spec.say.match(/\d+/g) || [];
+      if (!(it.prompt.match(/\d+/g) || []).includes(String(it.answer))) assert.ok(!said.includes(String(it.answer)), `${it.prompt}: ${spec.say}`);
+    }
+    else {
+      const said = spec.say.match(/\d+/g) || [];
+      assert.ok(said.every((n) => n === '10'), spec.say);
+    }
     assert.ok(spec.say.split(/\s+/).length <= 9, `short enough for a child who is learning to read: ${spec.say}`);
     if (spec.count === 'hole') assert.ok(!cellsOf(spec).some((c) => c.label === String(it.answer)), it.prompt);
   }
