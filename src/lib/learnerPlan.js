@@ -72,9 +72,9 @@
     'ג': { addition: 'עד רבבה', subtraction: 'עד רבבה', multiplication: 'לוח כפל', division: 'שארית', place: '10,000', words: 'השוואה כפליות', geo: 'זווית', measure: 'שטח מלבן', data: 'איסוף, ארגון', patterns: 'דגמים ולופים' },
     // ד׳–ו׳ diagnose geometry, measurement and data too (banks.GRADE_SKILLS).
     // Without a row here those answers landed on no topic and fell out of the plan.
-    'ד': { fractions: '1/2, 1/4, 1/8', geo: 'מקבילים', measure: 'יחידות אורך', patterns: 'דגמים ולופים' },
-    'ה': { fractions: 'הרחבה, צמצום', dec: 'עשרוניים', data: 'דיאגרמות' },
-    'ו': { fractions: 'כפל וחילוק שברים', percent: 'אחוזים', dec: 'עשרוניים', data: 'ממוצע', geo: 'מעגל' },
+    'ד': { fractions: '1/2, 1/4, 1/8', geo: 'מקבילים', measure: 'יחידות אורך', patterns: 'דגמים ולופים', place: 'מספרים עד מיליון', addition: 'אלגוריתמים במאונך', subtraction: 'אלגוריתמים במאונך', multiplication: 'אלגוריתמים במאונך', division: 'אלגוריתמים במאונך', data: 'טבלאות ודיאגרמות' },
+    'ה': { fractions: 'הרחבה, צמצום', dec: 'עשרוניים', data: 'דיאגרמות', place: 'מספרים גדולים ממיליון', addition: 'ארבע פעולות', subtraction: 'ארבע פעולות', multiplication: 'ארבע פעולות', division: 'פירוק לגורמים', geo: 'משולשים' },
+    'ו': { fractions: 'כפל וחילוק שברים', percent: 'אחוזים', dec: 'עשרוניים', data: 'ממוצע', geo: 'מעגל', place: 'מספרים טבעיים ו־0', multiplication: 'כפל וחילוק שברים', division: 'כפל וחילוק שברים', measure: 'נפח' },
   };
   function hookFor(topic) {
     const text = String(topic || '');

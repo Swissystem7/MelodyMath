@@ -45,7 +45,11 @@ test('perimeter leads on to the circle: mm-cur-47 builds to mm-cur-54', () => {
 
 test('ids of the items that were already there stay put', () => {
   assert.deepEqual(banks.diagnosticItems('ה').map((it) => it.id),
-    ['ה-fractions-432', 'ה-fractions-434', 'ה-decimals-445', 'ה-decimals-447', 'ה-data-632', 'ה-data-633']);
+    ['ה-fractions-432', 'ה-fractions-434', 'ה-decimals-445', 'ה-decimals-447', 'ה-data-632', 'ה-data-633',
+     'ה-place_value-946', 'ה-place_value-949', 'ה-addition-955', 'ה-addition-956', 'ה-subtraction-957', 'ה-subtraction-958',
+     'ה-multiplication-960', 'ה-multiplication-963', 'ה-division-966', 'ה-division-967', 'ה-geometry-1020', 'ה-geometry-1022']);
+  // The first six are the pre-expansion diagnosis, unchanged; the rest are
+  // the skills the grade teaches that the diagnosis never reached.
   const all = banks.itemsForGrade('ה');
   // The research-gap items (14.11.2026) were appended after these, so they
   // moved no id either.
