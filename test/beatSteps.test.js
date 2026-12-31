@@ -46,9 +46,12 @@ test('two sides of an equals sign, or two rows compared, end where they should',
 });
 
 test('the beats do not give the answer away', () => {
+  // Every clock says the same sentence, so its 1 (where the count starts) tells nothing about the hour.
+  assert.equal(new Set(planned.filter((x) => x.spec.kind === 'clock').map((x) => x.spec.say)).size, 1);
   for (const { it, spec } of planned) {
     const said = spec.say.match(/\d+/g) || [];
     assert.ok(said.every((n) => n === '10' || (spec.kind === 'clock' && n === '1') || (spec.kind === 'jump' && Number(n) === spec.by)), spec.say);
+    if (spec.kind === 'jump' && !(it.prompt.match(/\d+/g) || []).includes(String(it.answer))) assert.ok(!said.includes(String(it.answer)), `${it.prompt}: ${spec.say}`);
     assert.ok(spec.say.split(/\s+/).length <= 9, `short enough for a child who is learning to read: ${spec.say}`);
     if (spec.count === 'hole') assert.ok(!cellsOf(spec).some((c) => c.label === String(it.answer)), it.prompt);
   }
@@ -146,7 +149,7 @@ test('a bank hint that already says the answer is told apart from one that shows
   assert.equal(tells(item('למחומש יש כמה צלעות?')), true);
   assert.equal(tells(item('6 + 5 = ?')), false);
   assert.equal(tip(item('6 + 5 = ?')), null);
-  assert.ok(tip(item('29, ואז המספר הבא?')));
+  assert.equal(tip(item('29, ואז המספר הבא?')), 'תופפו, וספרו בקול כל נקישה.');
 });
 
 test('a pattern is read aloud and answered with its signs, never with the keypad code', () => {
