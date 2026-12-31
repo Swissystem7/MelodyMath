@@ -368,7 +368,7 @@
 
   function viewLogin() {
     return '<section class="mm-view" data-testid="view-login" aria-labelledby="login-title">'
-      + '<div class="mm-hero"><h1 id="login-title">MelodyMath</h1><p>הדגמת פיילוט · כיתות א׳–ג׳</p></div>'
+      + '<div class="mm-hero"><h1 id="login-title">MelodyMath</h1><p>הדגמת פיילוט · כיתות א׳–ו׳</p></div>'
       + '<form class="mm-card" data-testid="login-form" novalidate>'
       + '<h2>כניסה לחשבון הדגמה</h2>'
       + '<label class="mm-field">שם משתמש<input name="username" data-testid="login-username" autocomplete="off" autocapitalize="none" spellcheck="false" dir="ltr" required></label>'
@@ -451,7 +451,7 @@
     const st = unitStatus(p, unit);
     const tasks = store.assignmentsFor(acc.id);
     return '<section class="mm-view" data-testid="view-student-home">'
-      + topbar('שלום, ' + acc.displayName, 'כיתה ' + (acc.grade || 'א׳–ג׳'))
+      + topbar('שלום, ' + acc.displayName, 'כיתה ' + (acc.grade || 'א׳–ו׳'))
       + '<h2 class="sr-only">המשימות שלי</h2>'
       + assignmentCardHtml(tasks)
       + featuredUnitCardHtml(unit, p, st)
@@ -1116,6 +1116,10 @@
       }).join('') + '</tbody></table></div>';
   }
 
+  function teacherAssignments() {
+    return teacherAssignmentsRenderer();
+  }
+
   function topicOf(unit, tid) { return U.topicsOf(unit).filter(function (t) { return t.id === tid; })[0] || {}; }
 
   function curriculumIdsHtml(unit, topicId) {
@@ -1547,8 +1551,8 @@
     const m = COV.map();
     const byGrade = {};
     m.rows.forEach(function (r) { (byGrade[r.grade] = byGrade[r.grade] || []).push(r); });
-    return '<div class="mm-card" data-testid="coverage-map"><h2>מפת כיסוי: כל נושאי כיתות א׳–ג׳</h2>'
-      + '<p class="mm-sub" data-testid="coverage-summary" data-covered="' + m.covered + '" data-total="' + m.total + '"><strong>' + m.covered + ' מתוך ' + m.total + '</strong> הנושאים של כיתות א׳–ג׳ בתוכנית משרד החינוך מתורגלים בהדגמה, בכל תרגיל עם מוזיקה ועם הסבר «למה». הרשימה נקראת מ־<span class="ltr">src/lib/curriculum.js</span>. תרגול בהדגמה לא אומר שהנושא כולו נלמד. לחיצה על תרגיל פותחת אותו בתצוגה מקדימה.</p>'
+    return '<div class="mm-card" data-testid="coverage-map"><h2>מפת כיסוי: כל נושאי כיתות א׳–ו׳</h2>'
+      + '<p class="mm-sub" data-testid="coverage-summary" data-covered="' + m.covered + '" data-total="' + m.total + '"><strong>' + m.covered + ' מתוך ' + m.total + '</strong> הנושאים של כיתות א׳–ו׳ בתוכנית משרד החינוך מתורגלים בהדגמה, בכל תרגיל עם מוזיקה ועם הסבר «למה». הרשימה נקראת מ־<span class="ltr">src/lib/curriculum.js</span>. תרגול בהדגמה לא אומר שהנושא כולו נלמד. לחיצה על תרגיל פותחת אותו בתצוגה מקדימה.</p>'
       + Object.keys(byGrade).map(function (g) {
         return '<h3 class="mm-cov-grade">כיתה ' + esc(g) + '׳</h3><ul class="mm-cov-list">' + byGrade[g].map(function (r) {
           const ok = r.status === 'covered';
@@ -2145,6 +2149,3 @@
     });
   }
 })();
-  function teacherAssignments() {
-    return teacherAssignmentsRenderer();
-  }

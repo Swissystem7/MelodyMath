@@ -6,7 +6,7 @@
    one missing URL must not stop the service worker from installing.
    Without a network a page comes from the saved copy, or else ./index.html.
    Scope is this file's directory (/MelodyMath/ on GitHub Pages). */
-const CACHE = 'melodymath-offline-v125';
+const CACHE = 'melodymath-offline-v126';
 const ASSETS = [
   './',
   './index.html',
@@ -36,6 +36,7 @@ const ASSETS = [
   './src/lib/teacherStore.js',
   './src/lib/qrSync.js',
   './src/lib/curriculum/grade6.js',
+  './src/lib/curriculum/grade6.js?v=20261119',
   './src/lib/curriculum/programYear.js',
   './src/lib/curriculum/musicMap.js',
   './src/lib/curriculum/grade1.js',

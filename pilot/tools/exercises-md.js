@@ -46,10 +46,11 @@ const esc = (s) => String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/\|
 const out = [];
 out.push('# MM-610 — יחידות ותרגילי הפיילוט');
 out.push('');
-out.push('נוצר אוטומטית מ־`pilot/js/unit.js`, `pilot/js/units.js` ו־`pilot/js/checks.js` על ידי `node pilot/tools/exercises-md.js`. אין כאן נתונים אישיים.');
+out.push('נוצר אוטומטית מקובצי היחידות והבדיקות שב־`pilot/js/` על ידי `node pilot/tools/exercises-md.js`. אין כאן נתונים אישיים.');
 out.push('');
 const map = Cov.map();
-out.push('**כיסוי:** ' + map.covered + ' מתוך ' + map.total + ' נושאי כיתות א׳–ג׳ בתוכנית (src/lib/curriculum.js). ' + Cov.allUnits().length + ' יחידות, ' + Cov.allUnits().reduce((n, u) => n + u.questions.length, 0) + ' תרגילים.');
+const gradeRange = map.rows[0].grade + '׳–' + map.rows[map.rows.length - 1].grade + '׳';
+out.push('**כיסוי:** ' + map.covered + ' מתוך ' + map.total + ' נושאי כיתות ' + gradeRange + ' בתוכנית (src/lib/curriculum.js). ' + Cov.allUnits().length + ' יחידות, ' + Cov.allUnits().reduce((n, u) => n + u.questions.length, 0) + ' תרגילים.');
 out.push('');
 Cov.allUnits().forEach((u) => {
   const ids = [...new Set(u.topics.flatMap((t) => t.curr || []).concat(u.questions.flatMap((q) => q.curr || [])))];
