@@ -89,9 +89,10 @@
   const shape = (name, corners) => ({ kind: 'shape', shape: name, corners, sides: SIDES[name], rows: [row(beats(SIDES[name], 'c', 'play'))], say: corners ? 'תּוֹפְפוּ עַל כָּל פִּנָּה. כַּמָּה פִּנּוֹת?' : 'תּוֹפְפוּ עַל כָּל צֶלַע. כַּמָּה צְלָעוֹת?', count: 'all', value: SIDES[name] });
 
   // Whole tens are the same story with a drum of ten: 20 + 60 is 2 drums and 6 drums.
-  function unitOf(...n) { return n.every((x) => x % 10 === 0) && Math.max(...n) > 20 ? 10 : 1; }
-  function inTens(make, ...n) {
-    const unit = unitOf(...n), spec = make(...n.map((x) => x / unit), unit);
+  // Up to 20 every beat is 1, unless the exercise asks for drums of ten (item.tens).
+  function unitOf(from, ...n) { return n.every((x) => x % 10 === 0) && Math.max(...n) > from ? 10 : 1; }
+  function inTens(item, make, ...n) {
+    const unit = unitOf(item && item.tens ? 10 : 20, ...n), spec = make(...n.map((x) => x / unit), unit);
     if (unit === 10) spec.rows.forEach((r) => { r.cells.forEach((c) => { Object.assign(c, TEN); }); });
     return spec;
   }
@@ -127,8 +128,8 @@
       const names = [...p.matchAll(/ל([א-ת]{2,6}) (?:יש )?(\d+)/g)].sort((a, b) => b[2] - a[2]).map((x) => x[1]);
       return compare(Math.max(...n), Math.min(...n), names.length === 2 && names[0] !== names[1] ? names : null);
     }
-    if (STORY.remove.test(standard)) return inTens(away, n[0], n[1]);
-    if (STORY.collect.test(standard)) return inTens((a, b, u) => together([a, b], u), n[0], n[1]);
+    if (STORY.remove.test(standard)) return inTens(null, away, n[0], n[1]);
+    if (STORY.collect.test(standard)) return inTens(null, (a, b, u) => together([a, b], u), n[0], n[1]);
     return null;
   }
 
@@ -136,10 +137,10 @@
     const p = String(item.prompt).replace(/[−–]/g, '-').trim();
     let m;
     // plain sums
-    if ((m = /^(\d+) \+ (\d+) = \?$/.exec(p))) return inTens((a, b, u) => together([a, b], u), +m[1], +m[2]);
+    if ((m = /^(\d+) \+ (\d+) = \?$/.exec(p))) return inTens(item, (a, b, u) => together([a, b], u), +m[1], +m[2]);
     if ((m = /^☐ = (\d+) \+ (\d+)$/.exec(p))) return together([+m[1], +m[2]], 1);
     if (/^\d+( \+ \d+){2,3} = \?$/.test(p)) return together(nums(p), 1);
-    if ((m = /^(\d+) - (\d+) = \?$/.exec(p) || /^☐ = (\d+) - (\d+)$/.exec(p))) return inTens(away, +m[1], +m[2]);
+    if ((m = /^(\d+) - (\d+) = \?$/.exec(p) || /^☐ = (\d+) - (\d+)$/.exec(p))) return inTens(item, away, +m[1], +m[2]);
     if ((m = /^(\d+) = (\d+) - ☐$/.exec(p))) return awayUntil(+m[2], +m[1]);
     if ((m = /^(\d+) = ☐ - (\d+)$/.exec(p))) return together([+m[1], +m[2]], 1);
     if ((m = /^(\d+) = (\d+) \+ ☐$/.exec(p) || /^(\d+) = ☐ \+ (\d+)$/.exec(p))) return fill(+m[1], +m[2], 1);
@@ -179,7 +180,7 @@
     const spec = (item.widget && !item.g1) || /דגם|סדרה/.test(item.prompt) ? PICTURES.read(item) : read(item);
     if (!spec || spec.value !== item.answer) return null;
     if (spec.rows.some((r) => r.cells.length > MAX_CELLS) || !spec.rows.some((r) => r.cells.some((c) => c.does))) return null;
-    return { ...spec, equation: spec.picture ? spec.equation : equation(item, spec) };
+    return { ...spec, say: item.say || spec.say, equation: spec.picture ? spec.equation : equation(item, spec) };
   }
 
   // The same thing on paper, once it is solved: the exercise in ordinary notation.

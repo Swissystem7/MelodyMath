@@ -57,6 +57,8 @@ async function stubAudio(page) {
 async function openDemo(page, baseURL) {
   const blocked = await isolate(page, baseURL);
   await stubAudio(page);
+  // These specs read the full version of the demo unit; a child opens the short one (js/short.js).
+  await page.addInitScript(() => { try { localStorage.setItem('mmPilot.v1.fullText', '1'); } catch (_e) { /* private mode */ } });
   await page.goto(PAGE);
   await expect(page.locator('html')).toHaveAttribute('data-ready', '1');
   return blocked;

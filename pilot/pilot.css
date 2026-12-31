@@ -728,3 +728,44 @@ span.mm-key-dot.mm-note--removed { font-size: 0; }
     padding: 6px !important;
   }
 }
+
+/* Comparison mode: the box itself is as large as a finger */
+[data-control-mode] {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  vertical-align: middle;
+}
+
+/* The short version of the demo unit (js/short.js): the exercise, its beats, the answer and the keys on one phone screen. */
+.mm-kid { gap: 10px; }
+.mm-kid .mm-topbar__title h1 { font-size: 20px; }
+.mm-kid .mm-icon-btn, .mm-kid .mm-badge { height: 44px; min-width: 44px; }
+.mm-kid__card { padding: 12px 14px; text-align: center; }
+.mm-kid .mm-question { margin: 0 0 6px; font-size: 40px; }
+.mm-kid__pad { min-height: 150px; }
+.mm-kid .bs { --num: var(--mm-font); --bs-a: var(--mm-rust); --bs-b: var(--mm-teal); --bs-c: #7a3f9b; }
+.mm-kid .bs button { border: 0; background-color: var(--mm-white); color: inherit; font-family: inherit; cursor: pointer; }
+.mm-kid .bs .bs-drum { background-color: var(--mm-rust-bg); font-size: 34px; }
+.mm-kid .bs .bs-play { padding-top: 6px; }
+.mm-kid .bs-say, .mm-kid__say p { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.5; }
+.mm-kid__say { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.mm-kid__read {
+  flex: none; width: 48px; height: 48px; border-radius: 50%; border: var(--mm-border);
+  background: var(--mm-white); font-size: 22px; line-height: 1; cursor: pointer;
+}
+.mm-kid .mm-fb { font-size: 22px; text-align: center; padding: 8px 12px; }
+.mm-kid__answer { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+.mm-kid__answer .mm-answer { margin: 0; min-height: 56px; }
+.mm-kid .mm-keypad { grid-template-columns: repeat(6, 1fr); gap: 7px; }
+.mm-kid .mm-keypad, .mm-kid .mm-choices { margin-top: 4px; }
+.mm-kid .mm-key { min-height: 52px; }
+.mm-kid__more { margin: 0; text-align: center; font-weight: 700; }
+.mm-kid .bs i.bs-c.mute { cursor: pointer; }
+.mm-kid .mm-keypad + .mm-kid__more, .mm-kid .mm-choices + .mm-kid__more { margin-top: 28px; }
+/* The length of each sound, drawn: a quarter, a half, the whole bar. */
+.mm-kid .mm-choice::after { content: ''; display: block; width: 80%; height: 10px; margin-top: 4px; border: 2px solid var(--mm-ink); border-radius: 4px;
+  background: linear-gradient(var(--mm-orange, #ff8c3f) 0 0) left / var(--mm-kid-part, 100%) 100% no-repeat var(--mm-white); }
+.mm-kid .mm-choice[data-choice="quarter"] { --mm-kid-part: 25%; }
+.mm-kid .mm-choice[data-choice="half"] { --mm-kid-part: 50%; }
+.mm-kid__more .mm-btn { width: auto; min-height: 44px; font-size: 15px; box-shadow: none; }

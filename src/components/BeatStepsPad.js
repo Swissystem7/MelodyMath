@@ -56,11 +56,17 @@
     return `<svg class="bs-poly ${spec.corners ? 'corners' : ''}" viewBox="-6 -4 112 108" aria-hidden="true"><polygon points="${pts.join(' ')}"/>${marks}</svg>`;
   }
   // Bars of ten: the eye sees a full ten, and what goes past it starts a new bar.
+  // A whole ten that is added keeps a line of its own: in 6 + 10 the ten is seen as one full bar.
+  function barsOf(cells) {
+    const from = cells.findIndex((c) => c.g === 'b'), ten = from > 0 && from < 10 && cells.length - from === 10 && cells.slice(from).every((c) => c.g === 'b');
+    const bars = ten ? [cells.slice(0, from)] : [];
+    for (let k = ten ? from : 0; k < cells.length; k += 10) bars.push(cells.slice(k, k + 10));
+    return bars;
+  }
   function stripHtml(spec) {
     let i = 0;
     return spec.rows.map((r) => {
-      const bars = [];
-      for (let k = 0; k < r.cells.length; k += 10) bars.push(r.cells.slice(k, k + 10));
+      const bars = barsOf(r.cells);
       const who = r.coin ? `<b class="bs-who coin">${r.coin} ₪</b>` : r.who ? `<b class="bs-who">${r.who}</b>` : '';
       return `<span class="bs-row${who ? ' has-who' : ''}">${who}<span class="bs-bars">${bars.map((bar) => `<span class="bs-bar">${bar.map((c) => `<i class="bs-c g-${c.g}${c.ten ? ' ten' : ''}${c.does ? ` ${c.does}` : ''}${c.label ? ' num' : ''}" data-i="${i++}">${c.label || (c.ten ? '10' : !c.does && c.n ? c.n : '')}</i>`).join('')}</span>`).join('')}</span></span>`;
     }).join('');
@@ -72,7 +78,7 @@
     now = null;
     if (!spec || !card) return null;
     const doc = card.ownerDocument, home = card.getRootNode();
-    if (home.querySelector && !home.querySelector(`link[href="${CSS}"]`)) {
+    if (home.querySelector && !home.querySelector('link[href*="beatSteps.css"]')) {
       const css = doc.createElement('link');
       css.rel = 'stylesheet';
       css.href = CSS;
@@ -90,7 +96,7 @@
     const pad = { item, spec, box, cells, misses: 0, tens: 0, used: false, gone: false, timer: 0, shut: () => box.classList.contains('shut') };
     now = pad;
     const alive = () => !pad.gone && box.isConnected !== false;
-    const pace = cells.some((c) => c.hits > 2) ? 620 : cells.length > 10 ? 250 : 330;
+    const pace = item.pace || (cells.some((c) => c.hits > 2) ? 620 : cells.length > 10 ? 250 : 330);
     const heard = cells.filter((c) => !c.silent);
     // What plays when the child is done: the whole phrase, or only the beats that were asked about.
     const phrase = spec.count === 'tapped' && todo.some((c) => c.does === 'pick') ? todo : heard;
@@ -150,12 +156,13 @@
       hit(c, c.does === 'mute');
     }
     // The drum: the next beat that is missing. Beats are silenced from the end, like taking away.
-    function tap() {
+    // A marked beat can also be touched itself.
+    function tap(touched) {
       if (!alive()) return;
       const left = todo.filter((c) => !c.done);
       if (!left.length) { if (!pad.busy) again(); return; }
       if (!box.classList.contains('wait')) { clearTimeout(pad.timer); ready(); }
-      const c = left[0].does === 'mute' ? left[left.length - 1] : left[0];
+      const c = left.includes(touched) && touched.does !== 'play' ? touched : left[0].does === 'mute' ? left[left.length - 1] : left[0];
       mark(c);
       size();
       if (left.length === 1) { box.classList.remove('wait'); box.classList.add('full'); if (phrase.length > todo.length) pad.timer = setTimeout(() => { if (alive()) again(); }, 700); }
@@ -223,7 +230,8 @@
       round[spot] = alone;
     };
 
-    box.querySelector('.bs-drum').onclick = tap;
+    box.querySelector('.bs-drum').onclick = () => tap();
+    box.querySelector('.bs-strip').onclick = (e) => { const c = todo.find((x) => x.el === e.target && !x.done); if (c) tap(c); };
     box.querySelector('.bs-again').onclick = start;
     const read = box.querySelector('.bs-read');
     read.hidden = quiet() || typeof speakHebrew !== 'function';
