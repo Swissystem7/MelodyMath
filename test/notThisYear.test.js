@@ -17,7 +17,7 @@ test('35 exercises, each a real one, and none is gone from the bank', () => {
   assert.equal(N.ids().length, 35);
   assert.equal(new Set(N.ids()).size, 35);
   N.ids().forEach((id) => assert.ok(all.some((it) => it.id === id), id));
-  assert.equal(all.length, 1409); // 1399 + the 10 grade-3 loops items (#1195)
+  assert.equal(all.length, 1419); // 1409 + the 10 grade-4 loops items (#1195)
   assert.equal(hidden(B.GRADES.flatMap((g) => B.itemsForGrade(g))).length, 35);
   assert.equal(N.whyOf('ה-decimals-1005'), 'later');
   assert.equal(N.whyOf('ד-data-945'), 'middle');

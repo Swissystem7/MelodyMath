@@ -50,6 +50,15 @@
   const EQ_SIGN = Object.freeze({ also: ['knuth2006'] });
   const EQ_EXTRA = Object.freeze({ optional: true, also: ['knuth2006'] });
   const music = {
+    // Loops (#1195): the repeating unit is the bar. One primary way
+    // (repeatedBars, M2 — a new standard gets exactly one): a steady
+    // drum loops the unit, a cymbal marks the end of each cycle, and
+    // the child counts the unit and completes it when it breaks.
+    PATTERN: [
+      ['repeatedBars', 'תוף במקצב אחיד מנגן את הלופ שוב ושוב, ומצילה מסמנת את סוף כל מחזור — הילד סופר את הנקישות ביחידה שחוזרת ומשלים אותה כשהיא נשברת.', 'das2023', 'A'],
+      ['melodyAb', 'דגם AB בצליל: נמוך, גבוה, נמוך, גבוה… שירו אותו והמשיכו — הצליל הבא הוא מה שהלופ מכתיב.', 'azaryahuPatterns', 'D', EXTRA],
+      ['mirrorPattern', 'סדרו את צלילי הלופ בשורה וצרו יחידה סימטרית; הפכו אותה ובדקו אם המוזיקה משתנה.', 'azaryahuPatterns', 'D', EXTRA],
+    ],
     FRAC_BAR: [
       ['noteValues', 'תיבה של 4/4 היא השלם: חצי תו ממלא חצי תיבה, רבע — רבע, שמינית — שמינית. נגנו ומנו.', 'courey2012', 'D'],
       ['fillBar', 'מלאו תיבה בתווים עד שהיא בדיוק שלמה, ואז כתבו איזה חלק מהתיבה כל תו תופס.', 'azaryahu2020', 'D'],

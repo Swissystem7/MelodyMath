@@ -79,6 +79,7 @@
     'mm-cur-30': [['mm-cur-21'], 'collecting and charting data', ['M2', 'M3']],
     // ד׳
     'mm-cur-31': [['mm-cur-3', 'mm-cur-14', 'mm-cur-22', 'mm-cur-23', 'mm-cur-24', 'mm-cur-25', 'g3-loops-patterns'], 'the א׳-ב׳ equality balance, then place value to a million', ['M2', 'M3']],
+    'g4-loops-patterns': [['g3-loops-patterns', 'mm-cur-31'], 'the repeating unit as a bar, with a stop condition and cumulative counting over larger counts', ['M2']],
     'mm-cur-32': [['mm-cur-25', 'mm-cur-18'], 'note values as parts of a 4/4 bar', ['M3']],
     'mm-cur-33': [['mm-cur-32', 'mm-cur-16'], 'fractions of a quantity, equal names', ['M3']],
     'mm-cur-34': [['mm-cur-27', 'mm-cur-28', 'mm-cur-20'], 'quadrilaterals and surface area', ['M2', 'M6']],
@@ -88,7 +89,7 @@
     // ה׳
     'mm-cur-38': [['mm-cur-31'], 'numbers beyond a million', ['M2']],
     'mm-cur-39': [['mm-cur-31'], 'four operations, rounding', ['M2', 'M3']],
-    'mm-cur-40': [['mm-cur-31', 'mm-cur-24'], 'factors and common multiples', ['M2']],
+    'mm-cur-40': [['mm-cur-31', 'mm-cur-24', 'g4-loops-patterns'], 'factors and common multiples', ['M2']],
     'mm-cur-42': [['mm-cur-32'], 'fraction models and the number line', ['M3']],
     'mm-cur-41': [['mm-cur-42', 'mm-cur-33', 'mm-cur-40'], 'equivalent fractions', ['M3']],
     'mm-cur-43': [['mm-cur-33', 'mm-cur-42'], 'fraction of a quantity', ['M3']],
