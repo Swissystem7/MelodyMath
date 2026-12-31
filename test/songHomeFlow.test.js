@@ -712,14 +712,16 @@ test('a round writes its live snapshot as it goes: open, question, settled answe
   assert.equal(live.phase, 'ask');
 });
 
-test('finishing a round and leaving a round both clear the snapshot', (t) => {
+test('finishing a round clears the snapshot; leaving mid-round keeps it and offers the card', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const env = page({ grade: 'א', noAudio: true });
   env.$('.niche[data-s="addition"]').click();
   assert.ok(storedLive(env), 'a round is live');
   env.$('#x').click();
-  assert.equal(storedLive(env), null, 'leaving on purpose clears it — no card after a deliberate exit');
-  assert.equal(env.$('#resume').hidden, true);
+  assert.ok(storedLive(env), 'leaving mid-round keeps the snapshot — an accidental exit must not lose the round');
+  assert.equal(env.$('#resume').hidden, false, 'the resume card is offered after the exit');
+  env.$('#resumeNew').click();
+  assert.equal(storedLive(env), null, 'choosing to start over is what clears it');
   env.$('.niche[data-s="addition"]').click();
   for (let i = 0; i < 8; i++) {
     const it = env.current();
