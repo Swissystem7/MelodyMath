@@ -126,6 +126,18 @@
     return { q, i: live.i, notes: live.notes.slice(), phase: live.phase, given: live.given };
   }
 
+  // Where a resume lands: the first question the child has not
+  // answered. A snapshot taken on the answer screen ('done') lands
+  // on the NEXT question — the child does not meet yesterday's
+  // feedback again and wonder whether to answer it twice. Null
+  // when nothing is left to land on.
+  function landingOf(live) {
+    if (!live || !Array.isArray(live.ids)) return null;
+    const index = live.phase === 'done' ? live.i + 1 : live.i;
+    if (index >= live.ids.length) return null;
+    return { index, question: index + 1 };
+  }
+
   function cleanStore(raw) {
     const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
     const map = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
@@ -452,12 +464,13 @@
     // The card is only ever painted; nothing resumes until it is pressed.
     function paintResume() {
       const live = store.live;
-      const ok = !!live && live.grade === selectedGrade && skillsOf(practiceForGrade(selectedGrade)).includes(live.skill);
+      const land = landingOf(live);
+      const ok = !!live && !!land && live.grade === selectedGrade && skillsOf(practiceForGrade(selectedGrade)).includes(live.skill);
       $('#resume').hidden = !ok;
       if (!ok) return;
       const notes = live.notes.filter((n) => n !== null && n !== undefined).length;
       const lvl = typeof levelHe === 'function' ? levelHe(live.level) : live.level;
-      $('#resumeT').textContent = `${nameOf(live.skill)} · שאלה ${live.i + 1} מתוך ${ROUND} · רמה ${live.level} (${lvl}) · ${notes} צלילים בשיר`;
+      $('#resumeT').textContent = `${nameOf(live.skill)} · ממשיכים משאלה ${land.question} מתוך ${ROUND} · רמה ${live.level} (${lvl}) · ${notes} צלילים בשיר`;
     }
     function restoreLive() {
       const live = store.live;
@@ -465,15 +478,12 @@
       const byId = {};
       poolForSkill(live.skill).forEach((it) => { byId[it.id] = it; });
       const back = roundFromLive(live, byId);
-      if (!back) { clearLive(); paintResume(); return; }
+      const land = landingOf(live);
+      if (!back || !land) { clearLive(); paintResume(); return; }
       if (win.history.state?.sh !== 'play') win.history.pushState({ sh: 'play' }, '');
-      R = { s: live.skill, key: live.key, q: back.q, i: back.i, notes: back.notes.slice(), val: '', miss: 0, first: '', lock: false, phrase: null, restoring: true };
+      R = { s: live.skill, key: live.key, q: back.q, i: land.index, notes: back.notes.slice(), val: '', miss: 0, first: '', lock: false, phrase: null, restoring: true };
       show('play');
       ask();
-      if (back.phase === 'done') {
-        put(back.given);
-        settle(R.q[R.i], back.given, back.notes[R.i] !== null);
-      }
       delete R.restoring;
       saveLive();
       $('#x').focus({ preventScroll: true });
@@ -772,6 +782,6 @@
     return true;
   }
 
-  const api = { ROUND, AREAS, GAMES, PLACES, PAGES, SETTINGS, INSTRUMENT_KEYS: KEY, optionsOf, wayToAnswer, skillsOf, pickRound, cleanStore, liveFromRound, cleanLive, roundFromLive, SESSION_TTL_MS, promptHtml, mount, mounted: false };
+  const api = { ROUND, AREAS, GAMES, PLACES, PAGES, SETTINGS, INSTRUMENT_KEYS: KEY, optionsOf, wayToAnswer, skillsOf, pickRound, cleanStore, liveFromRound, cleanLive, roundFromLive, landingOf, SESSION_TTL_MS, promptHtml, mount, mounted: false };
   return api;
 });
