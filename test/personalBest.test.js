@@ -182,4 +182,4 @@ test('topic order is unchanged: curriculum rows and progression links', () => {
   assert.equal(crypto.createHash('sha256').update(ids + '|' + links).digest('hex').slice(0, 16), ORDER_SHA);
 });
 const STREAK_SHA = '5c1abeacab72f074';
-const ORDER_SHA = 'cdbe41c1ae5536d0'; // recomputed for the grade-ג׳ loops row (#1195)
+const ORDER_SHA = '6b7857a8ab8a52d7'; // recomputed for the grade-ד׳ loops row (#1195)
