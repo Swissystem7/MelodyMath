@@ -131,7 +131,10 @@ html.skin-seq.skin-light .tabs[role="tablist"] { background: #101013; }
 html.skin-seq .tabs[role="tablist"] .tab {
   flex: 1 1 0; min-height: 50px; padding-inline: 6px; border: 2px solid transparent;
   border-radius: 10px; background: #1d1d20; color: #cfcfd4;
-  font: 700 15px/1.1 "Rubik", var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  /* Labels wrap to a second line instead of clipping: at 390px each tab
+     gets ~66px while "שיעורים מודרכים" needs ~102px at 15px, so nowrap
+     cut every long label mid-word with no way to read it. */
+  font: 700 15px/1.15 "Rubik", var(--font); white-space: normal; overflow: visible;
 }
 html.skin-seq .tabs[role="tablist"] .tab:hover:not(.active) { background: #26262b; color: #fff; }
 html.skin-seq .tabs[role="tablist"] .tab.active { background: var(--sh-sun); color: #0b0b0c; }
