@@ -84,3 +84,21 @@ test('the video link is pale on the teal header', () => {
 test('the practice links of program.html keep their text in high contrast', () => {
   assert.match(read('src/lib/print.css'), /body\.mm-contrast \.links a\.go\{color:#fff!important\}/);
 });
+
+const mixOver = (fg, bg, pct) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(fg.slice(i, i + 2), 16) * pct + parseInt(bg.slice(i, i + 2), 16) * (1 - pct)).toString(16).padStart(2, '0')).join('');
+
+test('the grade tag of the two rhythm games is readable in the light theme and in high contrast', () => {
+  for (const page of ['clap-party.html', 'rhythm-fill.html']) {
+    const css = read(page);
+    const tint = mixOver('#6946e8', '#ffffff', 0.12);
+    const tag = css.match(/\.tag\{[^}]*color:(#\w{6})/);
+    assert.ok(tag, page + ': the tag names its ink');
+    assert.ok(ratio(tag[1], tint) >= 4.5, `${page}: ${tag[1]} on its own tint ${tint} — the light-theme chip measured 3.62 with the brand violet`);
+    const hc = css.match(/@media \(prefers-contrast: more\)\{\.tag\{color:(#\w{6})\}\}/);
+    assert.ok(hc, page + ': a high-contrast rule for the tag');
+    assert.ok(ratio(hc[1], tint) >= 4.5, page + ': high contrast on the light tint');
+    const hcDark = css.match(/prefers-color-scheme: dark\) and \(prefers-contrast: more\)\{\.tag\{color:(#\w{6})\}\}/);
+    assert.ok(hcDark, page + ': a dark high-contrast rule for the tag');
+    assert.ok(ratio(hcDark[1], '#322d3e') >= 4.5, page + ': dark high contrast on the dark tint');
+  }
+});

@@ -21,11 +21,13 @@
   .wrap{max-width:760px;margin:auto;padding:16px 12px 40px}
   h1{font-size:clamp(1.5rem,5vw,2.2rem);margin:8px 0 2px}
   .lead{color:var(--muted);margin:0 0 6px}
-  .tag{display:inline-block;background:color-mix(in srgb, var(--purple) 12%, var(--card));color:var(--purple);border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:700}
+  .tag{display:inline-block;background:color-mix(in srgb, var(--purple) 12%, var(--card));color:#4522b8;border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:700}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 14px;margin:14px 0}
   .hud{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:700;margin:4px 0 2px}
   .hud .score{color:var(--purple)}
   @media (prefers-color-scheme: dark){.tag,.hud .score{color:#b7a9ff}}
+  @media (prefers-contrast: more){.tag{color:#1f1e1d}}
+  @media (prefers-color-scheme: dark) and (prefers-contrast: more){.tag{color:#ffffff}}
   .prompt{font-size:1.1rem;font-weight:700;margin:8px 0;min-height:1.7em}
   .bars{display:grid;gap:10px;margin:10px 0}
   .bar-row{display:flex;align-items:center;gap:10px}
