@@ -148,7 +148,7 @@
   };
 
   const GRADE_SKILLS = {
-    'א': ['counting', 'addition', 'subtraction', 'number_line', 'word_problems', 'measurement', 'geometry', 'data'],
+    'א': ['counting', 'addition', 'subtraction', 'number_line', 'word_problems', 'measurement', 'geometry', 'data', 'patterns'],
     'ב': ['addition', 'subtraction', 'multiplication', 'division', 'place_value', 'word_problems', 'geometry', 'measurement', 'data', 'patterns'],
     // ג׳ and ד׳ carry measurement items (minutes and area; unit changes and
     // the calendar). The skill has to be listed here too, or the diagnostic —
@@ -2596,6 +2596,22 @@
     : (typeof globalThis !== 'undefined' ? globalThis.MM_LOOPS_GRADE2 : null);
   if (LOOPS_G2 && typeof LOOPS_G2.getItems === 'function') {
     LOOPS_G2.getItems().forEach((s) => {
+      RAW.push(I(s.grade, 'patterns', s.prompt, s.answer, s.hint, {
+        standard: ST.PATTERN, level: s.level, kind: s.kind, pattern: s.pattern,
+      }));
+    });
+    musicForLate();
+  }
+
+  // Grade-1 loops set (#1195): the same registration as the grade-2 set
+  // above, for exercises/loopsGrade1.js. The grade-א׳ pattern row
+  // (mm-cur-6) and its ways (grade1 PATTERN) already exist, so the set
+  // only adds items; musicForLate() stamps the grade-א׳ way per level.
+  const LOOPS_G1 = (typeof module === 'object' && module.exports)
+    ? require('./exercises/loopsGrade1')
+    : (typeof globalThis !== 'undefined' ? globalThis.MM_LOOPS_GRADE1 : null);
+  if (LOOPS_G1 && typeof LOOPS_G1.getItems === 'function') {
+    LOOPS_G1.getItems().forEach((s) => {
       RAW.push(I(s.grade, 'patterns', s.prompt, s.answer, s.hint, {
         standard: ST.PATTERN, level: s.level, kind: s.kind, pattern: s.pattern,
       }));

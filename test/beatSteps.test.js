@@ -14,7 +14,7 @@ const by = (prompt) => plan(home.find((it) => it.prompt.replace(/[−–]/g, '-'
 test('every counting, adding, taking-away and story question of grade א׳ has beats, but for a few', () => {
   assert.ok(planned.length >= 172, `${planned.length} of ${home.length}`);
   // Number lines, rulers, clocks, charts and patterns have a picture of their own.
-  const own = /geometry|counting|number_line|measurement|data/;
+  const own = /geometry|counting|number_line|measurement|data|patterns/;
   const without = home.filter((it) => !plan(it)).map((it) => it.skill);
   assert.ok(without.filter((s) => !own.test(s)).length <= 1, without.join());
 });
