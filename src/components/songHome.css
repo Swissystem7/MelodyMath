@@ -47,6 +47,9 @@
 .staff .slot{position:absolute;bottom:7px;width:10px;height:10px;border-radius:50%;background:var(--sea2)}.staff .slot.now{background:var(--sun);box-shadow:0 0 0 5px rgba(246,185,43,.3)}
 @keyframes drop{from{transform:translateY(90px) scale(2);opacity:0}}
 .scene{display:grid;align-content:start;gap:14px;padding:6px 14px 22px;width:100%;max-width:1240px;margin:auto}
+.resume{background:var(--milk);color:var(--plum);border-radius:26px;box-shadow:0 8px 0 var(--sea2);padding:18px 20px;margin:18px 0;text-align:center}
+.resume h2{margin:0 0 6px}
+.resume p{margin:0 0 12px;font-weight:600}
 .card,.music{width:100%;background:var(--milk);color:var(--plum);box-shadow:0 8px 0 var(--sea2)}
 .card{border-radius:120px 120px 26px 26px;padding:44px 20px 10px;margin-top:40px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
 .music{border-radius:26px;padding:16px;min-width:0}
