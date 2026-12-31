@@ -25,14 +25,14 @@ function leaks(q, text) {
   if (q.kind === 'rhythm') return String(text || '').includes('1/2') || String(text || '').includes('חצי');
   return leaksNum(text, answerText(q));
 }
-const gradeRows = ['א', 'ב', 'ג'].flatMap((g) => C.rowsForGrade(g));
+const gradeRows = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'].flatMap((g) => C.rowsForGrade(g));
 
-test('every grades 1–3 topic of curriculum.js is practised by at least one pilot exercise', () => {
-  assert.equal(gradeRows.length, 31, 'grades א׳–ג׳ have 31 official rows today; update this count if curriculum.js changes');
+test('every grades 1–6 topic of curriculum.js is practised by at least one pilot exercise', () => {
+  assert.equal(gradeRows.length, 62, 'grades א׳–ו׳ have 62 official rows today; update this count if curriculum.js changes');
   const m = Cov.map();
   assert.equal(m.total, gradeRows.length);
   const missing = m.rows.filter((r) => r.status !== 'covered').map((r) => r.id + ' ' + r.topic);
-  assert.deepEqual(missing, [], 'grades 1–3 topics with no pilot exercise');
+  assert.deepEqual(missing, [], 'grades 1–6 topics with no pilot exercise');
   assert.equal(m.covered, m.total);
   m.rows.forEach((r) => {
     assert.ok(r.units.length >= 1, r.id);
@@ -186,7 +186,7 @@ test('topic report and stars work for a new unit', () => {
   u.questions.forEach((q) => { r[q.id] = { tries: 1, correct: true, firstTry: true }; });
   r.tm5 = { tries: 2, correct: false, revealed: true, firstTry: false };
   r.tm6 = { tries: 2, correct: true, firstTry: false };
-  assert.deepEqual(U.topicReport(r, u).map((t) => [t.topic, t.status]), [['mult', 'ok'], ['table', 'ok'], ['compare', 'gap']]);
+  assert.deepEqual(U.topicReport(r, u).map((t) => [t.topic, t.status]), [['mult', 'ok'], ['table', 'ok'], ['loops3', 'ok'], ['compare', 'gap']]); // loops3 joined the unit with the grade-3 loops set (#1195)
   assert.equal(U.stars(r, u), 2);
   assert.equal(U.stars({}, u), 1);
   const est = u.questions[0];

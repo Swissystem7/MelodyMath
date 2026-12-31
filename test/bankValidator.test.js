@@ -13,10 +13,17 @@ const assert = require('node:assert/strict');
 const banks = require('../src/lib/banks');
 const adaptive = require('../src/lib/adaptive');
 const tapTempoMean = require('../src/lib/exercises/tapTempoMean');
-// The grade-2 loops set lands with #1196; validate it whenever it is
-// present, without failing this file before that PR merges.
+// The loops sets land with #1196 (grade 2) and its grade-1 sibling;
+// validate them whenever present, without failing this file before
+// those PRs merge.
 let loopsGrade2 = null;
 try { loopsGrade2 = require('../src/lib/exercises/loopsGrade2'); } catch (e) { loopsGrade2 = null; }
+let loopsGrade1 = null;
+try { loopsGrade1 = require('../src/lib/exercises/loopsGrade1'); } catch (e) { loopsGrade1 = null; }
+let loopsGrade3 = null;
+try { loopsGrade3 = require('../src/lib/exercises/loopsGrade3'); } catch (e) { loopsGrade3 = null; }
+let loopsGrade4 = null;
+try { loopsGrade4 = require('../src/lib/exercises/loopsGrade4'); } catch (e) { loopsGrade4 = null; }
 
 const GRADES = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
 
@@ -69,6 +76,24 @@ test('the standalone sets pass too (tap tempo numbers, loops booleans)', () => {
   }
   if (loopsGrade2) {
     for (const it of loopsGrade2.getItems()) {
+      const v = validateItem(it);
+      assert.ok(v.valid, it.id + ': ' + (v.reason || ''));
+    }
+  }
+  if (loopsGrade1) {
+    for (const it of loopsGrade1.getItems()) {
+      const v = validateItem(it);
+      assert.ok(v.valid, it.id + ': ' + (v.reason || ''));
+    }
+  }
+  if (loopsGrade3) {
+    for (const it of loopsGrade3.getItems()) {
+      const v = validateItem(it);
+      assert.ok(v.valid, it.id + ': ' + (v.reason || ''));
+    }
+  }
+  if (loopsGrade4) {
+    for (const it of loopsGrade4.getItems()) {
       const v = validateItem(it);
       assert.ok(v.valid, it.id + ': ' + (v.reason || ''));
     }

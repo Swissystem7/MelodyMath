@@ -64,16 +64,17 @@
     word_problems: 'words', 'שאלות מילוליות': 'words', place_value: 'place', 'מבנה עשרוני': 'place',
     geometry: 'geo', 'גאומטריה': 'geo', measurement: 'measure', 'מדידה': 'measure',
     data: 'data', 'נתונים': 'data', decimals: 'dec', 'שברים עשרוניים': 'dec', percent: 'percent', 'אחוזים': 'percent',
+    patterns: 'patterns', 'לופים ודגמים חוזרים': 'patterns',
   };
   const FRAG = {
-    'א': { counting: 'ספירה עד 100', addition: 'בתחום 10', subtraction: 'בתחום 10', number_line: 'ישר המספרים', words: 'מצבי חיבור', geo: 'מצולעים', measure: 'מדידת אורך', data: 'דיאגרמת' },
-    'ב': { place: '1,000', addition: 'דו־ספרתי', subtraction: 'דו־ספרתי', multiplication: 'כפולות 2', division: 'חילוק לחלקים', geo: 'מצולעים', measure: 'ס״מ', data: 'טבלה', words: 'דו־ספרתי' },
-    'ג': { addition: 'עד רבבה', subtraction: 'עד רבבה', multiplication: 'לוח כפל', division: 'שארית', place: '10,000', words: 'השוואה כפליות', geo: 'זווית', measure: 'שטח מלבן', data: 'איסוף, ארגון' },
+    'א': { counting: 'ספירה עד 100', addition: 'בתחום 10', subtraction: 'בתחום 10', number_line: 'ישר המספרים', words: 'מצבי חיבור', geo: 'מצולעים', measure: 'מדידת אורך', data: 'דיאגרמת', patterns: 'סדרות דגמים' },
+    'ב': { place: '1,000', addition: 'דו־ספרתי', subtraction: 'דו־ספרתי', multiplication: 'כפולות 2', division: 'חילוק לחלקים', geo: 'מצולעים', measure: 'ס״מ', data: 'טבלה', words: 'דו־ספרתי', patterns: 'דגמים ולופים' },
+    'ג': { addition: 'עד רבבה', subtraction: 'עד רבבה', multiplication: 'לוח כפל', division: 'שארית', place: '10,000', words: 'השוואה כפליות', geo: 'זווית', measure: 'שטח מלבן', data: 'איסוף, ארגון', patterns: 'דגמים ולופים' },
     // ד׳–ו׳ diagnose geometry, measurement and data too (banks.GRADE_SKILLS).
     // Without a row here those answers landed on no topic and fell out of the plan.
-    'ד': { fractions: '1/2, 1/4, 1/8', geo: 'מקבילים', measure: 'יחידות אורך' },
-    'ה': { fractions: 'הרחבה, צמצום', dec: 'עשרוניים', data: 'דיאגרמות' },
-    'ו': { fractions: 'כפל וחילוק שברים', percent: 'אחוזים', dec: 'עשרוניים', data: 'ממוצע', geo: 'מעגל' },
+    'ד': { fractions: '1/2, 1/4, 1/8', geo: 'מקבילים', measure: 'יחידות אורך', patterns: 'דגמים ולופים', place: 'מספרים עד מיליון', addition: 'אלגוריתמים במאונך', subtraction: 'אלגוריתמים במאונך', multiplication: 'אלגוריתמים במאונך', division: 'אלגוריתמים במאונך', data: 'טבלאות ודיאגרמות' },
+    'ה': { fractions: 'הרחבה, צמצום', dec: 'עשרוניים', data: 'דיאגרמות', place: 'מספרים גדולים ממיליון', addition: 'ארבע פעולות', subtraction: 'ארבע פעולות', multiplication: 'ארבע פעולות', division: 'פירוק לגורמים', geo: 'משולשים' },
+    'ו': { fractions: 'כפל וחילוק שברים', percent: 'אחוזים', dec: 'עשרוניים', data: 'ממוצע', geo: 'מעגל', place: 'מספרים טבעיים ו־0', multiplication: 'כפל וחילוק שברים', division: 'כפל וחילוק שברים', measure: 'נפח' },
   };
   function hookFor(topic) {
     const text = String(topic || '');

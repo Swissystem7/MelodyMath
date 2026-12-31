@@ -33,7 +33,7 @@ test('what the 2006 documents do not have is marked «לפי התוכנית הח
 
 test('Roman numerals are review in grade ו: the 2006 grade ה document teaches them', () => {
   const roman = all.filter((it) => /בשיטה הרומית/.test(it.prompt));
-  assert.equal(roman.length, 4);
+  assert.equal(roman.length, 6);
   roman.forEach((it) => { assert.equal(status(it.id), 'earlier', it.id); assert.match(Y.yearOf(it).where, /^ה׳: /); });
 });
 

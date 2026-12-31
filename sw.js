@@ -6,7 +6,7 @@
    one missing URL must not stop the service worker from installing.
    Without a network a page comes from the saved copy, or else ./index.html.
    Scope is this file's directory (/MelodyMath/ on GitHub Pages). */
-const CACHE = 'melodymath-offline-v118';
+const CACHE = 'melodymath-offline-v130';
 const ASSETS = [
   './',
   './index.html',
@@ -36,6 +36,7 @@ const ASSETS = [
   './src/lib/teacherStore.js',
   './src/lib/qrSync.js',
   './src/lib/curriculum/grade6.js',
+  './src/lib/curriculum/grade6.js?v=20261119',
   './src/lib/curriculum/programYear.js',
   './src/lib/curriculum/musicMap.js',
   './src/lib/curriculum/grade1.js',
@@ -184,6 +185,10 @@ const ASSETS = [
   './src/lib/exercises/variety.js',
   './src/lib/exercises/interactiveExplorers.js',
   './src/lib/exercises/explorerBank.js',
+  './src/lib/exercises/loopsGrade2.js',
+  './src/lib/exercises/loopsGrade1.js',
+  './src/lib/exercises/loopsGrade3.js',
+  './src/lib/exercises/loopsGrade4.js',
   './src/components/songHomeBoot.js',
   './src/components/songHomeArt.js',
   './src/components/SongHome.js',
@@ -223,6 +228,9 @@ const ASSETS = [
   './pilot/js/unit.js?v=20261119',
   './pilot/js/units.js?v=20261119',
   './pilot/js/units-extra.js?v=20261119',
+  './pilot/js/units-grade4.js?v=20261119',
+  './pilot/js/units-grade5.js?v=20261119',
+  './pilot/js/units-grade6.js?v=20261119',
   './pilot/js/checks.js?v=20261119',
   './pilot/js/coverage.js?v=20261119',
   './pilot/js/score.js?v=20261119',

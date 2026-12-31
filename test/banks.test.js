@@ -25,7 +25,7 @@ test('grade א has 8 approximate number-line items with tolerance 4 (#466)', () 
     assert.equal(it.widget, 'numberLine');
     assert.equal(it.line.mark, undefined, it.id + ' must not mark the answer');
   });
-  assert.equal(banks.diagnosticItems('א').length, 16);
+  assert.equal(banks.diagnosticItems('א').length, 18); // 16 + 2 for the patterns skill (#1195)
 });
 
 test('every shipped item is tagged with grade, strand and a specific standard', () => {
@@ -56,12 +56,12 @@ test('banks are split per grade — not one א–ד dump', () => {
   // geometry and data. The old four are still there and still first.
   assert.deepEqual(banks.skillsForGrade('א'), [
     'counting', 'addition', 'subtraction', 'number_line',
-    'word_problems', 'measurement', 'geometry', 'data',
+    'word_problems', 'measurement', 'geometry', 'data', 'patterns',
   ]);
   assert.ok(banks.skillsForGrade('ב').includes('division'));
   assert.ok(!banks.skillsForGrade('א').includes('multiplication'));
   assert.ok(!banks.skillsForGrade('ב').includes('basic_fractions'));
-  assert.deepEqual(banks.skillsForGrade('ד'), ['basic_fractions', 'geometry', 'measurement']);
+  assert.deepEqual(banks.skillsForGrade('ד'), ['basic_fractions', 'geometry', 'measurement', 'patterns', 'place_value', 'addition', 'subtraction', 'multiplication', 'division', 'fractions', 'data']); // expanded so the diagnostic reaches every skill the grade teaches
 });
 
 test('an untagged stub does not ship', () => {
