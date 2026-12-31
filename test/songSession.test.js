@@ -90,3 +90,14 @@ test('nothing resumes on its own: the restore runs only from the resume button',
 test('the diagnosis is not in this file: the rm flow keeps its own state', () => {
   assert.ok(!/rmReport|rmDiagnose|RM_DIAG/.test(src), 'SongHome never touches the diagnosis');
 });
+
+test('a resume lands on the first unanswered question, never back on the answer screen', () => {
+  const ask = home.cleanLive(home.liveFromRound(round({ i: 2, notes: [3, null], lock: false }), 'א', NOW), NOW);
+  assert.deepEqual(home.landingOf(ask), { index: 2, question: 3 }, 'an open question is landed on as itself');
+  const done = home.cleanLive(home.liveFromRound(round({ i: 1, notes: [3, null], lock: true, first: '7' }), 'א', NOW), NOW);
+  assert.equal(done.phase, 'done');
+  assert.deepEqual(home.landingOf(done), { index: 2, question: 3 }, 'an answered question lands on the NEXT one');
+  const lastDone = home.cleanLive(home.liveFromRound(round({ i: 7, notes: [1, 2, 3, 4, 5, 6, 7, 8], lock: true, first: '1' }), 'א', NOW), NOW);
+  assert.equal(home.landingOf(lastDone), null, 'nothing left to land on');
+  assert.equal(home.landingOf(null), null);
+});
