@@ -746,17 +746,16 @@ test('a saved round is offered on home, and only the button resumes it — onto 
   assert.equal(storedLive(env).notes.length, 3, 'the resumed round keeps writing where it left off');
 });
 
-test('a round saved mid-answer resumes onto its own answer screen', (t) => {
+test('a round saved on the answer screen resumes on the NEXT question, and the card says so', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const { items, saved } = seedLive({ i: 1, notes: [5, 2], phase: 'done', given: null });
   saved['mm-song-v1'] = JSON.stringify({ got: {}, last: {}, hist: {}, live: { ...JSON.parse(saved['mm-song-v1']).live, given: String(items[1].answer) } });
   const env = page({ saved });
+  assert.match(env.$('#resumeT').textContent, /ממשיכים משאלה 3 מתוך 8/, 'the card names the question the child will land on');
   env.$('#resumeGo').click();
   assert.equal(env.view(), 'play');
-  assert.equal(env.$('#chk').textContent, 'הבא', 'the answer screen, not a fresh question');
-  assert.equal(env.$('#out').textContent, String(items[1].answer));
-  env.$('#chk').click();
-  assert.equal(env.current().id, items[2].id, 'and from there the round walks on');
+  assert.equal(env.current().id, items[2].id, 'the next unanswered question, not the answered one again');
+  assert.equal(env.$('#staff').getAttribute('aria-label'), '2 צלילים בשיר, שאלה 3 מתוך 8', 'the notes the child already won are kept');
 });
 
 test('starting over from the card clears the snapshot and hides the card', () => {

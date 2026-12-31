@@ -125,7 +125,7 @@ body {
 }
 .mm-field textarea { min-height: 80px; resize: vertical; }
 .mm-error { background: var(--mm-rust-bg); border: 3px solid var(--mm-rust); border-radius: 16px; padding: 10px 12px; font-weight: 700; color: var(--mm-rust-ink); }
-.mm-note { font-size: 13px; color: var(--mm-ink-soft); text-align: center; }
+.mm-fineprint { font-size: 13px; color: var(--mm-ink-soft); text-align: center; }
 
 /* student home */
 .mm-task { display: flex; flex-direction: column; gap: 10px; }
