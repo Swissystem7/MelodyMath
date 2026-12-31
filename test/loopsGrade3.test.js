@@ -12,7 +12,7 @@ const items = loops.getItems();
 const KINDS = ['identify', 'count', 'missing', 'complete'];
 
 test('schema: ten items in the shared set schema', () => {
-  assert.equal(items.length, 10);
+  assert.equal(items.length, 13);
   const ids = new Set();
   for (const it of items) {
     assert.match(it.id, /^g3-loop-\d{2}$/, it.id);
@@ -115,7 +115,7 @@ test('edge cases: one per answer type', () => {
 test('wiring: the set is reachable through banks.js', () => {
   const banks = require('../src/lib/banks');
   const inBank = banks.allItems().filter((it) => it.grade === 'ג' && it.skill === 'patterns');
-  assert.equal(inBank.length, 10, 'all ten loops items ship in the bank');
+  assert.equal(inBank.length, 13, 'all thirteen loops items ship in the bank');
   // the bank copies carry the set's prompts and answers, in order
   assert.deepEqual(inBank.map((it) => it.prompt), items.map((it) => it.prompt));
   assert.deepEqual(inBank.map((it) => String(it.answer)), items.map((it) => String(it.answer)));
@@ -125,6 +125,6 @@ test('wiring: the set is reachable through banks.js', () => {
     assert.equal(adaptive.isCorrect(typeof it.answer === 'boolean' ? (it.answer ? 'כן' : 'לא') : it.answer, it.answer, it), true, it.id);
   }
   // practice can actually reach them under the grade-3 patterns skill
-  assert.equal(banks.practiceItems(['patterns'], 'ג').length, 10);
+  assert.equal(banks.practiceItems(['patterns'], 'ג').length, 13);
   assert.ok(banks.skillsForGrade('ג').includes('patterns'));
 });
