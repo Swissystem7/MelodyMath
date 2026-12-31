@@ -22,8 +22,8 @@ test('every grade-4 topic of curriculum.js is covered by a pilot unit', () => {
     assert.ok(r.units.length >= 1, r.id);
   });
   assert.equal(C.rowsForGrade('ד').length, 8);
-  // Grade ו׳ is not in the pilot yet — the map stays honest about it.
-  assert.equal(m.rows.filter((r) => r.grade === 'ו').length, 0);
+  // Every grade is in the pilot now — the map carries all six.
+  assert.ok(m.rows.some((r) => r.grade === 'ו'));
 });
 
 test('a child who finishes a grade-4 unit gets a topic report with a status per topic', () => {
