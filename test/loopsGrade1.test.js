@@ -11,7 +11,7 @@ const items = loops.getItems();
 const KINDS = ['identify', 'count', 'missing', 'complete'];
 
 test('schema: ten items in the shared set schema', () => {
-  assert.equal(items.length, 10);
+  assert.equal(items.length, 13);
   const ids = new Set();
   for (const it of items) {
     assert.match(it.id, /^g1-loop-\d{2}$/, it.id);
@@ -47,6 +47,13 @@ test('math: every answer recomputes from the item data', () => {
     }
     if (it.kind === 'count' && it.repeats != null && it.token == null) {
       assert.equal(Number(it.answer), it.pattern.length * it.repeats, it.id + ' total');
+    }
+    if (it.kind === 'count' && it.untilCount != null) {
+      // counting under a stop condition: the repetitions are however
+      // many units it takes for the stop token to sound untilCount times
+      const perUnit = loops.countToken(it.pattern, it.until);
+      assert.ok(perUnit > 0 && it.untilCount % perUnit === 0, it.id + ' stop count tiles the unit');
+      assert.equal(Number(it.answer), it.pattern.length * (it.untilCount / perUnit), it.id + ' total under the condition');
     }
     if (it.kind === 'count' && it.total != null) {
       assert.equal(it.total % it.pattern.length, 0, it.id + ' total tiles the loop');
@@ -95,7 +102,7 @@ test('edge cases: one per answer type', () => {
 test('wiring: the set is reachable through banks.js', () => {
   const banks = require('../src/lib/banks');
   const inBank = banks.allItems().filter((it) => it.grade === 'א' && it.skill === 'patterns');
-  assert.equal(inBank.length, 10, 'all ten loops items ship in the bank');
+  assert.equal(inBank.length, 13, 'all thirteen loops items ship in the bank');
   // the bank copies carry the set's prompts and answers, in order
   assert.deepEqual(inBank.map((it) => it.prompt), items.map((it) => it.prompt));
   assert.deepEqual(inBank.map((it) => String(it.answer)), items.map((it) => String(it.answer)));
@@ -107,7 +114,7 @@ test('wiring: the set is reachable through banks.js', () => {
   }
   // practice can actually reach them under the grade-1 patterns skill,
   // and the grade-1 curriculum row (mm-cur-6) claims them
-  assert.equal(banks.practiceItems(['patterns'], 'א').length, 10);
+  assert.equal(banks.practiceItems(['patterns'], 'א').length, 13);
   assert.ok(banks.skillsForGrade('א').includes('patterns'));
   const cur = require('../src/lib/curriculum');
   assert.equal(cur.sectionForItem(inBank[0]).topic, 'סדרות דגמים צורניים + יצירת סדרה');

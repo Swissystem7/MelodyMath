@@ -102,7 +102,24 @@
       sequence: ['סול', 'לה', 'סול', 'לה', 'סול', 'לה', null],
       prompt: 'מה האיבר הבא בלופ? סול, לה, סול, לה, סול, לה, ?',
       answer: 'סול',
-      hint: 'הלופ הוא סול, לה — אחרי לה מתחילים שוב מסול.' }
+      hint: 'הלופ הוא סול, לה — אחרי לה מתחילים שוב מסול.' },
+    { id: 'g2-loop-11', grade: 'ב', strand: 'numbers', standard: 'G2_LOOPS', skill: 'loops', kind: 'missing', level: 1,
+      pattern: ['דו', 'מי'],
+      sequence: ['דו', 'מי', null, 'מי', 'דו', 'מי'],
+      prompt: 'איזה צליל חסר באמצע? דו, מי, ?, מי, דו, מי. דו או מי?',
+      answer: 'דו',
+      hint: 'הלופ הוא דו, מי — במקום השלישי מתחילה חזרה חדשה: דו.' },
+    { id: 'g2-loop-12', grade: 'ב', strand: 'numbers', standard: 'G2_LOOPS', skill: 'loops', kind: 'count', level: 2,
+      pattern: ['תוף', 'מחיאה', 'מחיאה'], until: 'תוף', untilCount: 3,
+      prompt: 'הלופ תוף, מחיאה, מחיאה חוזר עד שנשמעים 3 תופים. כמה קולות בסך הכול?',
+      answer: '9',
+      hint: 'בכל חזרה תוף אחד — 3 תופים הם 3 חזרות של 3 קולות: 9.' },
+    { id: 'g2-loop-13', grade: 'ב', strand: 'numbers', standard: 'G2_LOOPS', skill: 'loops', kind: 'identify', level: 3,
+      pattern: ['תוף', 'מחיאה'], repeats: 3,
+      sequence: ['תוף', 'מחיאה', 'תוף', 'מחיאה', 'תוף', 'מחיאה'],
+      prompt: 'מהו אורך הלופ הקצר ביותר שמרכיב את הרצף? תוף, מחיאה, תוף, מחיאה, תוף, מחיאה',
+      answer: '2',
+      hint: 'כבר זוג אחד, תוף ומחיאה, חוזר ומרכיב את כל הרצף.' }
   ];
 
   function getItems() {

@@ -1,7 +1,7 @@
 // MelodyMath — Grade 1 Loops Set (Issue #1195, grade-א׳ sibling of the
 // grade-2 set in loopsGrade2.js).
 // A loop is a short pattern of sounds, shapes or colours that repeats
-// exactly. Ten items in the same schema as the existing exercise sets
+// exactly. Thirteen items in the same schema as the existing exercise sets
 // (id / grade / strand / standard / skill / level / prompt / hint /
 // answer, plus the set's own data fields): identifying a loop, counting
 // its unit and repetitions, finding the missing element of a sequence,
@@ -106,7 +106,24 @@
       sequence: ['סול', 'מי', 'סול', 'מי', 'סול', 'מי', null],
       prompt: 'מה האיבר הבא בלופ? סול, מי, סול, מי, סול, מי, ?',
       answer: 'סול',
-      hint: 'הלופ הוא סול, מי — אחרי מי חוזרים להתחלה: סול.' }
+      hint: 'הלופ הוא סול, מי — אחרי מי חוזרים להתחלה: סול.' },
+    { id: 'g1-loop-11', grade: 'א', strand: 'numbers', standard: 'G1_LOOPS', skill: 'loops', kind: 'count', level: 1,
+      pattern: ['מחיאה', 'צעד'], until: 'מחיאה', untilCount: 3,
+      prompt: 'הלופ מחיאה, צעד חוזר עד שנשמעות 3 מחיאות. כמה קולות בסך הכול?',
+      answer: '6',
+      hint: 'בכל חזרה מחיאה אחת — 3 מחיאות הן 3 חזרות של 2 קולות: 6.' },
+    { id: 'g1-loop-12', grade: 'א', strand: 'numbers', standard: 'G1_LOOPS', skill: 'loops', kind: 'missing', level: 2,
+      pattern: ['דו', 'רה', 'מי'],
+      sequence: ['דו', 'רה', 'מי', 'דו', null, 'מי'],
+      prompt: 'איזה צליל חסר באמצע הלופ? דו, רה, מי, דו, ?, מי. דו, רה או מי?',
+      answer: 'רה',
+      hint: 'הלופ הוא דו, רה, מי — במקום החמישי חוזרים לאיבר השני: רה.' },
+    { id: 'g1-loop-13', grade: 'א', strand: 'numbers', standard: 'G1_LOOPS', skill: 'loops', kind: 'complete', level: 3,
+      pattern: ['פעמון', 'תוף'],
+      sequence: ['פעמון', 'תוף', 'פעמון', 'תוף', 'פעמון', null],
+      prompt: 'מה האיבר במקום השישי? פעמון, תוף, פעמון, תוף, פעמון, ?. פעמון או תוף?',
+      answer: 'תוף',
+      hint: 'המקומות הזוגיים הם תמיד תוף — והמקום השישי זוגי.' }
   ];
 
   function getItems() {
