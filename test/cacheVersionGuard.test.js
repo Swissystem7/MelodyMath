@@ -1,0 +1,48 @@
+// The sw.js header states the rule: "CACHE is the version. Activate deletes
+// every other cache, so bumping it drops a bad copy at once." While the name
+// stays, an existing user keeps the files their cache already holds — so if
+// the precache list changes, or any file on it changes, under an unchanged
+// CACHE name, the change never reaches them. (That is exactly what happened
+// with the grade-4 pilot units: units-grade4.js shipped under v122.)
+//
+// This test locks the rule. HISTORY pins, for each CACHE name, the hash of
+// the precache manifest (the ASSETS list plus the bytes of every file on
+// it) as it stood when that name was introduced. When the manifest moves,
+// the test fails until CACHE is bumped AND a new history line is added.
+// Never edit an existing history line — a name must mean one manifest.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+
+const ROOT = path.join(__dirname, '..');
+
+const HISTORY = Object.freeze({
+  'melodymath-offline-v122': 'c20d4a985d400a6f5fa04322937f6e9849d510375d845abd6cedc13205c70ce8',
+  'melodymath-offline-v123': '42399ea8c41d84ef6128f70436ff7aeb5d343058aca9b4b8405cf366827d3d17'
+});
+
+function currentManifest() {
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const cache = (sw.match(/const CACHE = '([^']+)'/) || [])[1];
+  const block = sw.slice(sw.indexOf('const ASSETS = ['), sw.indexOf('];', sw.indexOf('const ASSETS = [')));
+  const urls = [...block.matchAll(/'(\.\/[^']*)'/g)].map((m) => m[1]);
+  const pairs = urls.map((url) => {
+    const p = url.split('?')[0];
+    if (p === './' || p.endsWith('/')) return [url, null];
+    const file = path.join(ROOT, p.slice(2));
+    assert.ok(fs.existsSync(file), 'sw.js precaches a file that does not exist: ' + url);
+    return [url, crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')];
+  });
+  return { cache, count: urls.length, hash: crypto.createHash('sha256').update(JSON.stringify(pairs)).digest('hex') };
+}
+
+test('a changed precache manifest requires a new CACHE version', () => {
+  const m = currentManifest();
+  assert.match(m.cache, /^melodymath-offline-v\d+$/, 'CACHE name keeps the versioned shape');
+  assert.ok(m.count > 100, 'the precache list was parsed (' + m.count + ' entries)');
+  assert.equal(HISTORY[m.cache], m.hash,
+    'the precache manifest changed under ' + m.cache + ' (now ' + m.hash + '). ' +
+    'Existing users would keep the old files. Bump CACHE in sw.js and add a history line for the new name — do not edit an existing line.');
+});
