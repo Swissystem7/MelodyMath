@@ -24,7 +24,7 @@ test('every exercise has a written way, except the three that are asked without 
 test('no exercise is left with a multiplication or division way on other numbers', () => {
   const fixed = items.filter((it) => /^(?:מוטיב של|כמה משפטים של|תוף אחד מכה|חלקו) \d/.test(it.musicNote || ''));
   const other = fixed.filter((it) => !numbers(it.musicNote).every((n) => numbers(it.prompt + ' ' + it.answer).includes(n)));
-  assert.equal(other.length, 133);
+  assert.equal(other.length, 137);
   assert.deepEqual(other.filter((it) => !ownWay(it)).map((it) => it.id), []);
 });
 
@@ -75,8 +75,8 @@ test('the numbers are the question’s own', () => {
 
 test('large written sums, five order-of-operations questions and «פי כמה» between pitches have a way without music', () => {
   const quiet = ways.filter(([, w]) => !w.music).map(([it]) => it);
-  assert.equal(quiet.filter((it) => it.grade === 'ד').length, 18);
-  assert.equal(quiet.filter((it) => /הרץ|Hz/.test(it.prompt)).length, quiet.length - 18);
+  assert.equal(quiet.filter((it) => it.grade === 'ד').length, 22);
+  assert.equal(quiet.filter((it) => /הרץ|Hz/.test(it.prompt)).length, quiet.length - 22);
 });
 
 test('the nine order-of-operations questions no longer share one way on 2, 3 and three times', () => {

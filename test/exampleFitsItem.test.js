@@ -17,7 +17,7 @@ const render = new Function('mathHtml', 'MM_OWN_WAY', `${line}; return musicWayH
 const numbers = (s) => String(s).match(/\d+(?:\.\d+)?/g) || [];
 const foreign = (it) => numbers(it.musicNote).some((n) => !numbers(it.prompt + ' ' + it.answer).includes(n));
 
-for (const [grade, hiddenCount, shownCount] of [['ב', 55, 0], ['ג', 70, 0], ['ד', 20, 2]]) {
+for (const [grade, hiddenCount, shownCount] of [['ב', 55, 0], ['ג', 70, 0], ['ד', 24, 2]]) {
   test(`grade ${grade}: a foreign-number example is not shown, the item's own way is`, () => {
     const items = banks.itemsForGrade(grade);
     let hidden = 0;
