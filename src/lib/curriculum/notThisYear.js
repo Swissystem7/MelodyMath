@@ -1,17 +1,16 @@
 // MelodyMath — exercises a class does not learn this school year (תשפ״ז).
 //
-// DRAFT rebuilt 30.12.2026 — NOT YET APPROVED by the owner, do not ship as-is.
-// Every entry below carries the Ministry document that places its topic in a
-// different grade (or outside elementary school). The previous list of 61 was
-// rebuilt item by item: 35 stay, 26 came off (they are core material for
-// their grade, or review of an earlier grade). Full audit, with a quote per
-// cluster: workspace/nty-review/report.md.
+// The hiding is OFF: every exercise comes up in daily practice, class mode
+// and worksheets. The owner has not decided to hide any (28.12.2026: do not
+// take exercises down). The list below stays as a record.
 //
-// These do not come up in daily practice, class mode or worksheets. They are
-// NOT deleted: allItems() and itemsForGrade() still hold them, and opening
-// their topic from the programme page (?topic=…) shows them.
+// Every entry carries the Ministry document that places its topic in a
+// different grade (or outside elementary school). Rebuilt 30.12.2026: of a
+// first list of 61, 35 stay. Full audit, with a quote per cluster: report.md.
 //
-// To undo everything: set HIDE to false. When a grade moves to the new
+// To hide them: set HIDE to true. Nothing is deleted either way: allItems()
+// and itemsForGrade() always hold the whole bank, and opening a topic from the
+// programme page (?topic=…) shows all of it. When a grade moves to the new
 // programme, re-check its lines against the new programme's documents.
 (function (root, factory) {
   const api = factory();
@@ -19,7 +18,7 @@
   else root.MM_NOT_THIS_YEAR = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const HIDE = true;
+  const HIDE = false;
   const LIST = [
     // The right angle is introduced in grade ב׳ of the new programme
     // ("זווית ישרה (היכרות, זיהוי במצולעים ובעצמים מחיי היום־יום)"); grade א׳
@@ -68,11 +67,12 @@
   ];
   const why = new Map();
   LIST.forEach((row) => row.ids.forEach((id) => why.set(row.grade + '-' + id, row.why)));
-  return {
+  const api = {
     HIDE: HIDE,
     LIST: LIST,
     ids: () => Array.from(why.keys()),
     whyOf: (id) => why.get(id) || null,
-    isHidden: (item) => HIDE && !!item && why.has(item.id),
+    isHidden: (item) => api.HIDE && !!item && why.has(item.id),
   };
+  return api;
 });

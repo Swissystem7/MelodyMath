@@ -1,10 +1,13 @@
-// Exercises a class does not learn this year stay in the bank and out of daily
-// practice (src/lib/curriculum/notThisYear.js).
+// The switch that keeps the exercises a class does not learn this year out of
+// daily practice (src/lib/curriculum/notThisYear.js). It ships OFF
+// (test/allInPractice.test.js); this file turns it on, before the bank loads,
+// and checks that it would hide exactly the list.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const N = require('../src/lib/curriculum/notThisYear');
+N.HIDE = true;
 const B = require('../src/lib/banks');
 const W = require('../src/lib/worksheets');
 const FJ = require('../src/components/FamilyJam');
@@ -105,6 +108,7 @@ test('in the browser, as plain scripts, the bank finds the list', () => {
   const root = vm.createContext({ console });
   const run = (f) => vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), root, { filename: path.join(__dirname, '..', f) });
   ['notThisYear', 'grade6', 'grade1', 'grade4', 'grade5', 'grade3', 'grade2'].forEach((f) => run('src/lib/curriculum/' + f + '.js'));
+  root.MM_NOT_THIS_YEAR.HIDE = true;
   run('src/lib/exercises/explorerBank.js');
   run('src/lib/banks.js');
   assert.equal(root.MM_NOT_THIS_YEAR.ids().length, 35);
