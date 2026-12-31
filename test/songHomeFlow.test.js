@@ -779,3 +779,31 @@ test('an expired or moved snapshot is never offered', () => {
   assert.equal(env.view(), 'home', 'an item the bank no longer holds drops the round instead of resuming it');
   assert.equal(storedLive(env), null, 'and the torn snapshot is cleared');
 });
+
+test('grade א׳: a pattern is answered with a picture, and the answer shows the sign and not its keypad number', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const pass = (ms) => { for (let i = 0; i < ms; i += 50) t.mock.timers.tick(50); };
+  const env = page({ grade: 'א' });
+  globalThis.MM_BEAT_STEPS = env.win.MM_BEAT_STEPS = require('../src/components/BeatStepsPad.js');
+  t.after(() => { delete globalThis.MM_BEAT_STEPS; });
+  const { plan } = require('../src/lib/music/beatSteps.js');
+  const { sign } = require('../src/lib/music/pictureSteps.js');
+  // One question, so the shuffle has nothing to change: drum, bell, drum, bell, drum, and then?
+  const it = globalThis.itemsForGrade('א').find((x) => plan(x)?.count === 'sign');
+  globalThis.poolForSkill = () => [it];
+  env.$('.niche[data-s="counting"]').click();
+  const spec = plan(it), right = spec.choices.find((c) => c.code === spec.value), wrong = spec.choices.find((c) => c.code !== spec.value);
+  const picks = () => env.root.querySelectorAll('.bs-pick button'), pick = (c) => picks().find((b) => b.dataset.code === String(c.code)).click();
+  assert.equal(picks().length, spec.choices.length);
+  pick(wrong);
+  assert.equal(env.$('#out').textContent, wrong.name);
+  pick(right); // the first pick is taken back
+  assert.equal(env.$('#out').textContent, right.name);
+  assert.deepEqual(picks().filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.code), [String(right.code)]);
+  env.$('#chk').click();
+  pass(300);
+  assert.equal(rows()[0].correct, true);
+  assert.equal(env.$('#out').textContent, right.name);
+  assert.ok(env.root.querySelectorAll('i.bs-c').every((c) => c.textContent !== '?'), 'the sign stands in the empty place');
+  assert.ok(sign(right.name));
+});

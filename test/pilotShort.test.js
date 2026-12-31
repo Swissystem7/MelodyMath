@@ -61,3 +61,36 @@ test('the full version still shows all its words: the thinking step, what is hea
   assert.match(Short.toFull(), /data-act="full-text"/);
   assert.match(Short.toShort(), /data-act="short-text"/);
 });
+
+test('the beats of an exercise stay as the child left them when the page is drawn again', (t) => {
+  const said = [], mounted = [];
+  const part = () => ({ textContent: '', hidden: true, onclick: null });
+  t.after(() => { for (const k of ['document', 'MM_BEAT_PLAN', 'MM_BEAT_STEPS', 'speakHebrew']) delete globalThis[k]; });
+  assert.equal(Short.beatsFor({}), false, 'without the beats the full version is shown');
+  globalThis.document = { createElement: () => { const parts = { '.bs-read': part(), '.bs-say': part() }; return { querySelector: (s) => parts[s] }; } };
+  globalThis.MM_BEAT_PLAN = { plan };
+  globalThis.MM_BEAT_STEPS = { mount: (box, item) => { mounted.push(item.id); }, spoken: (q) => q };
+  globalThis.speakHebrew = (text) => said.push(text);
+  const redraw = (spot = { boxes: [], appendChild(b) { this.boxes.push(b); } }) => ({ spot, querySelector: () => spot });
+  const first = Short.itemOf('q1', '4 + 3 = ?', 7);
+  assert.equal(Short.beatsFor(first), true);
+
+  const one = redraw(), two = redraw();
+  Short.mountPad(one, first);
+  Short.mountPad(two, first); // a key was pressed
+  assert.equal(two.spot.boxes[0], one.spot.boxes[0], 'the same strip');
+  assert.deepEqual(mounted, ['pilot-q1']);
+  assert.equal(two.spot.boxes[0].querySelector('.bs-read').hidden, false, 'reading aloud works with the music off too');
+
+  const lesson = redraw();
+  Short.mountPad(lesson, Short.itemOf('lesson', '3 + 2 = ?', 5), Short.SAY.lesson);
+  assert.equal(lesson.spot.boxes[0].querySelector('.bs-say').textContent, Short.SAY.lesson);
+  lesson.spot.boxes[0].querySelector('.bs-read').onclick();
+  assert.deepEqual(said, [Short.SAY.lesson]);
+
+  Short.mountPad({ querySelector: () => null }, first); // another screen
+  const again = redraw();
+  Short.mountPad(again, first);
+  assert.notEqual(again.spot.boxes[0], one.spot.boxes[0], 'coming back starts the strip from the beginning');
+  Short.drop();
+});
