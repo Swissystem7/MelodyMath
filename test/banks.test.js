@@ -61,7 +61,7 @@ test('banks are split per grade — not one א–ד dump', () => {
   assert.ok(banks.skillsForGrade('ב').includes('division'));
   assert.ok(!banks.skillsForGrade('א').includes('multiplication'));
   assert.ok(!banks.skillsForGrade('ב').includes('basic_fractions'));
-  assert.deepEqual(banks.skillsForGrade('ד'), ['basic_fractions', 'geometry', 'measurement', 'patterns']); // patterns joined with the grade-4 loops set (#1195)
+  assert.deepEqual(banks.skillsForGrade('ד'), ['basic_fractions', 'geometry', 'measurement', 'patterns', 'place_value', 'addition', 'subtraction', 'multiplication', 'division', 'fractions', 'data']); // expanded so the diagnostic reaches every skill the grade teaches
 });
 
 test('an untagged stub does not ship', () => {

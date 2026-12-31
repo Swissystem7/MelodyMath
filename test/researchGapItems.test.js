@@ -13,7 +13,7 @@ test('seventeen gap items, each in its grade and standard, appended after everyt
   const ids = gap.map((it) => +it.id.split('-').pop());
   const laterVolume = (it) => it.grade === 'ד' && it.standard === banks.ST.MASS_VOL && /סמ״ק|חסרים ל־750|ליטר ו־250|3,000 מ״ל/.test(it.prompt);
   const laterLoops = (it) => it.skill === 'patterns'; // the loops sets (#1195, grades ב׳ and א׳)
-  const others = banks.allItems().filter((it) => !it.research && !laterVolume(it) && !laterLoops(it)).map((it) => +it.id.split('-').pop());
+  const others = banks.allItems().filter((it) => !it.research && !laterVolume(it) && !laterLoops(it)).map((it) => +it.id.split('-').pop()); // the diagnosis top-up batch carries its own research tag, so !it.research already leaves it out
   const vol = banks.allItems().filter(laterVolume).map((it) => +it.id.split('-').pop());
   const loops = banks.allItems().filter(laterLoops).map((it) => +it.id.split('-').pop());
   assert.ok(Math.min(...ids) > Math.max(...others), 'the gap items stayed after everything that was already in the bank');

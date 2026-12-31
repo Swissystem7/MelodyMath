@@ -100,7 +100,7 @@ test('the do-re-mi chart is a bar chart and its items read it right', () => {
 });
 
 test('grade ה׳ now has data, and the diagnostic asks two levels of every skill', () => {
-  assert.deepEqual(banks.skillsForGrade('ה'), ['fractions', 'decimals', 'data']);
+  assert.deepEqual(banks.skillsForGrade('ה'), ['fractions', 'decimals', 'data', 'place_value', 'addition', 'subtraction', 'multiplication', 'division', 'geometry']); // expanded so the diagnostic reaches every skill the grade teaches
   ['fractions', 'decimals', 'data'].forEach((skill) => {
     const levels = banks.diagnosticItems('ה').filter((x) => x.skill === skill).map((x) => x.level);
     assert.deepEqual(levels, [1, 2], skill);

@@ -154,9 +154,9 @@
     // the calendar). The skill has to be listed here too, or the diagnostic —
     // and with it the personal practice plan it feeds — never reaches them.
     'ג': ['addition', 'subtraction', 'multiplication', 'division', 'place_value', 'word_problems', 'geometry', 'measurement', 'data', 'patterns'],
-    'ד': ['basic_fractions', 'geometry', 'measurement', 'patterns'],
-    'ה': ['fractions', 'decimals', 'data'],
-    'ו': ['fractions', 'decimals', 'percent', 'geometry'],
+    'ד': ['basic_fractions', 'geometry', 'measurement', 'patterns', 'place_value', 'addition', 'subtraction', 'multiplication', 'division', 'fractions', 'data'],
+    'ה': ['fractions', 'decimals', 'data', 'place_value', 'addition', 'subtraction', 'multiplication', 'division', 'geometry'],
+    'ו': ['fractions', 'decimals', 'percent', 'geometry', 'place_value', 'multiplication', 'division', 'measurement', 'data'],
   };
 
   // Teaching order of the gaps (RM_ORDER): place value comes before addition
@@ -2648,6 +2648,34 @@
     });
     musicForLate();
   }
+
+  // Upper-grade diagnosis top-up: GRADE_SKILLS now lists every skill
+  // grades ד׳–ו׳ teach, and coverageByGrade requires each listed skill
+  // to hold 8+ items with 2+ per level. Four skills were below that
+  // floor (ד׳ subtraction 7, ה׳ addition 2, ה׳ subtraction 4, ו׳
+  // multiplication 5); these items bring them to it, in the same
+  // formats as their sets. Appended at the end of RAW on purpose:
+  // item ids are positional (grade-skill-index), so inserting items
+  // mid-bank would renumber every later item. The research tag marks
+  // the batch for the append-order tests, like the gap batches.
+  const DIAG_TOPUP = [
+    G4('subtraction', '600,000 − 150,000 = ?' + NO_COMMA, 450000, '6 מאות אלפים פחות 150 אלף', 1, ST.ADD_SUB_MILLION),
+    G5('addition', '700,000 + 180,000 = ?' + NO_COMMA, 880000, '7 מאות אלפים ועוד 180 אלף', 1, ST.OPS_MILLION),
+    G5('addition', '25,000 + 35,000 = ?' + NO_COMMA, 60000, '25 אלף ועוד 35 אלף הם 60 אלף', 1, ST.OPS_MILLION),
+    G5('addition', 'חשבו במאונך: 529,384 + 268,457' + NO_COMMA, 797841, 'מחברים טור־טור מימין לשמאל ומעבירים', 2, ST.OPS_MILLION, V(529384, 268457, '+')),
+    G5('addition', 'השלימו: ☐ + 145,000 = 400,000' + NO_COMMA, 255000, 'פעולה הפוכה: 400,000 פחות 145,000', 2, ST.OPS_MILLION),
+    G5('addition', 'השלימו: 5,000 + 3,698 = 4,999 + ☐' + NO_COMMA, 3699, 'הקטינו את המחובר הראשון ב־1 והגדילו את השני ב־1 — הסכום לא השתנה', 3, ST.OPS_MILLION),
+    G5('addition', 'במפעל ייצרו 486,750 בקבוקים בינואר ו־397,480 בפברואר. כמה בקבוקים ייצרו בשני החודשים?' + NO_COMMA, 884230, '486,750 ועוד 397,480', 3, ST.OPS_MILLION),
+    G5('subtraction', '750,000 − 250,000 = ?' + NO_COMMA, 500000, '75 עשרות אלפים פחות 25 עשרות אלפים', 1, ST.OPS_MILLION),
+    G5('subtraction', 'חשבו במאונך: 652,310 − 284,975' + NO_COMMA, 367335, 'פורטים מהאלפים ומהמאות', 2, ST.OPS_MILLION, V(652310, 284975, '-')),
+    G5('subtraction', 'השלימו: 6,000 − 3,478 = 5,999 − ☐' + NO_COMMA, 3477, 'מקטינים את המחוסר ואת המחסר באותו מספר — ההפרש לא השתנה', 3, ST.OPS_MILLION),
+    G5('subtraction', 'השלימו: ☐ − 27,500 = 132,500' + NO_COMMA, 160000, 'פעולה הפוכה: 132,500 ועוד 27,500', 3, ST.OPS_MILLION),
+    I('ו', 'multiplication', '6 × (13 + 7) − 40 = ?', 80, 'קודם הסוגריים: 13 ועוד 7 הם 20, ואז 6 כפול 20 פחות 40', { standard: 'פעולות החשבון וסדר הפעולות במספרים טבעיים', level: 2 }),
+    I('ו', 'multiplication', '15 × 24 = 360. כמה זה 15 × 25?', 375, 'עוד פעם אחת 15', { standard: 'פעולות החשבון וסדר הפעולות במספרים טבעיים', level: 3 }),
+    I('ו', 'multiplication', 'אולם מכיל 28 שורות של 34 כיסאות. כמה כיסאות באולם?' + NO_COMMA, 952, '28 כפול 34', { standard: 'פעולות החשבון וסדר הפעולות במספרים טבעיים', level: 3 }),
+  ];
+  DIAG_TOPUP.forEach((raw) => { raw.research = 'diagnosis-topup'; RAW.push(raw); });
+  musicForLate();
 
   RAW.forEach((raw) => {
     const s = raw.music && !raw.musicSrc && ACTIVITY_SOURCES[raw.music];

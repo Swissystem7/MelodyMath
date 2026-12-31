@@ -155,7 +155,7 @@ test('the diagnostic and personal practice reach measurement in every grade א׳
     assert.ok(diag.every((it) => it.grade === g), g);
     assert.equal(banks.practiceItems(['measurement'], g).length, banks.rowsOf('measurement', g).length, g);
   });
-  assert.equal(banks.coverage().measurement.grade, 'א׳–ד׳');
+  assert.equal(banks.coverage().measurement.grade, 'א׳–ו׳'); // measurement joined grade ו׳ when its diagnosis opened to the upper grades
 });
 
 test('the ruler and clock items of א׳–ב׳ keep their ids', () => {
