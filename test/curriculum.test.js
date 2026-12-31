@@ -78,7 +78,7 @@ test('grade א diagrams, grade ב cube volume and grade ג charts exist before t
 
 test('grade ג has no partial topic left, and the multiplication table row is backed by every 10×10 fact (#412)', () => {
   const banks = require('../src/lib/banks');
-  assert.deepEqual(cur.summaryForGrade('ג'), { grade: 'ג', total: 9, covered: 9, partial: 0, gap: 0 });
+  assert.deepEqual(cur.summaryForGrade('ג'), { grade: 'ג', total: 10, covered: 10, partial: 0, gap: 0 });
   assert.ok(cur.rowsForGrade('ג').some((r) => /לוח כפל 10×10/.test(r.topic) && r.status === cur.COVERED));
 
   const facts = new Set();

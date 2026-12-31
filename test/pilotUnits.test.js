@@ -28,7 +28,7 @@ function leaks(q, text) {
 const gradeRows = ['א', 'ב', 'ג'].flatMap((g) => C.rowsForGrade(g));
 
 test('every grades 1–3 topic of curriculum.js is practised by at least one pilot exercise', () => {
-  assert.equal(gradeRows.length, 32, 'grades א׳–ג׳ have 32 official rows today; update this count if curriculum.js changes');
+  assert.equal(gradeRows.length, 33, 'grades א׳–ג׳ have 33 official rows today; update this count if curriculum.js changes');
   const m = Cov.map();
   assert.equal(m.total, gradeRows.length);
   const missing = m.rows.filter((r) => r.status !== 'covered').map((r) => r.id + ' ' + r.topic);
@@ -186,7 +186,7 @@ test('topic report and stars work for a new unit', () => {
   u.questions.forEach((q) => { r[q.id] = { tries: 1, correct: true, firstTry: true }; });
   r.tm5 = { tries: 2, correct: false, revealed: true, firstTry: false };
   r.tm6 = { tries: 2, correct: true, firstTry: false };
-  assert.deepEqual(U.topicReport(r, u).map((t) => [t.topic, t.status]), [['mult', 'ok'], ['table', 'ok'], ['compare', 'gap']]);
+  assert.deepEqual(U.topicReport(r, u).map((t) => [t.topic, t.status]), [['mult', 'ok'], ['table', 'ok'], ['loops3', 'ok'], ['compare', 'gap']]); // loops3 joined the unit with the grade-3 loops set (#1195)
   assert.equal(U.stars(r, u), 2);
   assert.equal(U.stars({}, u), 1);
   const est = u.questions[0];
