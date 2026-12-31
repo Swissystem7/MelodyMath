@@ -50,6 +50,15 @@
   const EXTRA = Object.freeze({ optional: true });
   const WEAK = Object.freeze({ optional: true, evidence: 'weak' });
   const music = {
+    // Loops (#1195): the repeating unit is the bar. One primary way
+    // (repeatedBars, M2 — a new standard gets exactly one): a steady
+    // drum loops the unit, a cymbal marks the end of each cycle, and
+    // the child counts the unit and completes it when it breaks.
+    PATTERN: [
+      ['repeatedBars', 'תוף במקצב אחיד מנגן את הלופ שוב ושוב, ומצילה מסמנת את סוף כל מחזור — הילד סופר את הנקישות ביחידה שחוזרת ומשלים אותה כשהיא נשברת.', 'das2023', 'A'],
+      ['melodyAb', 'דגם AB בצליל: נמוך, גבוה, נמוך, גבוה… שירו אותו והמשיכו — הצליל הבא הוא מה שהלופ מכתיב.', 'azaryahuPatterns', 'D', EXTRA],
+      ['mirrorPattern', 'סדרו את צלילי הלופ בשורה וצרו יחידה סימטרית; הפכו אותה ובדקו אם המוזיקה משתנה.', 'azaryahuPatterns', 'D', EXTRA],
+    ],
     MUL_C: [
       ['repeatedBars', 'מוטיב של 3 פְעָמוֹת שחוזר 4 פעמים: 12 פְעָמוֹת — כפל כחזרה של משפט. נגנו וספרו.', 'das2023', 'A'],
       ['accentSkip', 'הדגישו כל פַּעֲמָה רביעית ואמרו רק את המודגשות: 4, 8, 12… — לוח הכפל של 4 באוזן.', 'das2023', 'A', EXTRA],

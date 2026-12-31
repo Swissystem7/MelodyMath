@@ -9,9 +9,9 @@ const prog = require('../src/lib/curriculum/progression');
 const bridges = require('../src/lib/curriculum/bridges');
 
 test('bridges module exports all 104 bridges matching progression BUILDS_TO links', () => {
-  assert.equal(bridges.RAW_BRIDGES.length, 107); // 104 + the 3 loops links (#1195)
-  assert.equal(Object.keys(bridges.BRIDGES).length, 107);
-  assert.equal(Object.keys(prog.BRIDGES).length, 107);
+  assert.equal(bridges.RAW_BRIDGES.length, 110); // 107 + the 3 grade-3 loops links (#1195)
+  assert.equal(Object.keys(bridges.BRIDGES).length, 110);
+  assert.equal(Object.keys(prog.BRIDGES).length, 110);
 });
 
 test('every topic with buildsTo has a bridge for each outgoing link', () => {
@@ -35,7 +35,7 @@ test('every topic with buildsTo has a bridge for each outgoing link', () => {
       assert.ok(typeof bridge.hint === 'string' && bridge.hint.length > 3, 'bridge hint must be a non-empty string');
     }
   }
-  assert.equal(linkCount, 107, 'Total traversed buildsTo links must be exactly 107');
+  assert.equal(linkCount, 110, 'Total traversed buildsTo links must be exactly 110');
 });
 
 test('bridgesEnteringTopic returns all bridges whose prerequisite target is toId', () => {

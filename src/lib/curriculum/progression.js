@@ -70,6 +70,7 @@
     'mm-cur-22': [['mm-cur-13'], 'place value to 10,000', ['M2']],
     'mm-cur-23': [['mm-cur-22', 'mm-cur-14'], 'regrouping to 10,000', ['M2']],
     'mm-cur-24': [['mm-cur-15', 'g2-loops-patterns'], 'bars × beats for the full table', ['M2']],
+    'g3-loops-patterns': [['g2-loops-patterns', 'mm-cur-24'], 'the repeating unit as a bar, with a stop condition and cumulative counting', ['M2']],
     'mm-cur-25': [['mm-cur-16', 'mm-cur-24', 'mm-cur-22'], 'beats left outside the bar: remainder as part of a bar', ['M2']],
     'mm-cur-26': [['mm-cur-24', 'mm-cur-23'], 'how many times as fast', ['M2']],
     'mm-cur-27': [['mm-cur-17'], 'kinds of angles', ['M3', 'M6']],
@@ -77,7 +78,7 @@
     'mm-cur-29': [['mm-cur-19', 'mm-cur-25'], 'shekels as 100 agorot', ['M2']],
     'mm-cur-30': [['mm-cur-21'], 'collecting and charting data', ['M2', 'M3']],
     // ד׳
-    'mm-cur-31': [['mm-cur-3', 'mm-cur-14', 'mm-cur-22', 'mm-cur-23', 'mm-cur-24', 'mm-cur-25'], 'the א׳-ב׳ equality balance, then place value to a million', ['M2', 'M3']],
+    'mm-cur-31': [['mm-cur-3', 'mm-cur-14', 'mm-cur-22', 'mm-cur-23', 'mm-cur-24', 'mm-cur-25', 'g3-loops-patterns'], 'the א׳-ב׳ equality balance, then place value to a million', ['M2', 'M3']],
     'mm-cur-32': [['mm-cur-25', 'mm-cur-18'], 'note values as parts of a 4/4 bar', ['M3']],
     'mm-cur-33': [['mm-cur-32', 'mm-cur-16'], 'fractions of a quantity, equal names', ['M3']],
     'mm-cur-34': [['mm-cur-27', 'mm-cur-28', 'mm-cur-20'], 'quadrilaterals and surface area', ['M2', 'M6']],

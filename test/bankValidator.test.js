@@ -20,6 +20,8 @@ let loopsGrade2 = null;
 try { loopsGrade2 = require('../src/lib/exercises/loopsGrade2'); } catch (e) { loopsGrade2 = null; }
 let loopsGrade1 = null;
 try { loopsGrade1 = require('../src/lib/exercises/loopsGrade1'); } catch (e) { loopsGrade1 = null; }
+let loopsGrade3 = null;
+try { loopsGrade3 = require('../src/lib/exercises/loopsGrade3'); } catch (e) { loopsGrade3 = null; }
 
 const GRADES = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
 
@@ -78,6 +80,12 @@ test('the standalone sets pass too (tap tempo numbers, loops booleans)', () => {
   }
   if (loopsGrade1) {
     for (const it of loopsGrade1.getItems()) {
+      const v = validateItem(it);
+      assert.ok(v.valid, it.id + ': ' + (v.reason || ''));
+    }
+  }
+  if (loopsGrade3) {
+    for (const it of loopsGrade3.getItems()) {
       const v = validateItem(it);
       assert.ok(v.valid, it.id + ': ' + (v.reason || ''));
     }

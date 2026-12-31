@@ -123,6 +123,9 @@
     // Grade-ב׳ patterns in the תשפ״ז programme (the Ministry concentration
     // for the new programme, grade-ב׳ table, algebra-readiness strand).
     'דגמים ולופים: זיהוי והרחבת קבוצות שוות, כפל כחזרה מחזורית וחקר תבניות קצב': 'זיהוי חוקיות בסדרות מספריות',
+    // Grade-ג׳ patterns: the grade-3 loops set (#1195) — a loop with a
+    // stop condition and cumulative counting.
+    'דגמים ולופים: לופים עם תנאי, ספירה מצטברת וחקר תבניות קצב': 'זיהוי חוקיות בסדרות מספריות',
     'פירוק והרכבה של מצולעים; זווית ישרה': 'מצולעים נתונים לכאלה שיש בהם זווית ישרה',
     'ס״מ, היקף, חצאי שעות': 'קריאת שעון מחוגים בשעות שלמות ובחצאי שעות',
     'נפח תיבות — מנייה של קוביות': 'חישוב מספר הקוביות המרכיבות תיבה',
@@ -199,6 +202,7 @@
       ['זווית שטוחה/קהה/ישרה/חדה; מיון משולשים', 13],
       ['שטח מלבן; שעות ודקות', 19],
       ['איסוף, ארגון, דיאגרמות', 19],
+      ['דגמים ולופים: לופים עם תנאי, ספירה מצטברת וחקר תבניות קצב', 19],
     ],
     'ד': [
       ['מספרים עד מיליון; אלגוריתמים במאונך; סדר פעולות', 1],
@@ -309,6 +313,7 @@
       'השוואה כפלית — פי כמה': 'שאלות השוואה',
       'שאלת השוואה כפלית — פי כמה': 'שאלות השוואה',
       'שאלות מילוליות דו־שלביות': 'שאלות השוואה',
+      'סדרות דגמים צורניים וצליליים': 'דגמים ולופים',
       'זווית חדה, ישרה, קהה ושטוחה': 'זווית שטוחה',
       'מיון משולשים לפי זוויות ולפי צלעות': 'זווית שטוחה',
       'שטח מלבן ביחידות ריבועיות': 'שטח מלבן',
@@ -392,6 +397,9 @@
   // Grade-ב׳ loops row (#1195): appended last so no existing row's
   // positional topicId moves; OFFICIAL_ORDER carries its teaching place.
   MATRIX.push({ topicId: 'g2-loops-patterns', grade: 'ב', strand: 'numbers', topic: 'דגמים ולופים: זיהוי והרחבת קבוצות שוות, כפל כחזרה מחזורית וחקר תבניות קצב', status: COVERED, note: 'סט הלופים של #1195: יחידה שחוזרת (זיהוי, ספירה, איבר חסר, השלמה) — היחידה היא תיבה במקצב (grade2Music, PATTERN)' });
+  // Grade-ג׳ loops row (#1195): appended last so no existing row's
+  // positional topicId moves; OFFICIAL_ORDER carries its teaching place.
+  MATRIX.push({ topicId: 'g3-loops-patterns', grade: 'ג', strand: 'numbers', topic: 'דגמים ולופים: לופים עם תנאי, ספירה מצטברת וחקר תבניות קצב', status: COVERED, note: 'סט הלופים של #1195 לכיתה ג׳: יחידה של 3–5 (זיהוי, לופ עם תנאי, ספירה מצטברת, איבר חסר, השלמה) — היחידה היא תיבה במקצב (grade3Music, PATTERN)' });
 
   function gradeNumber(grade) {
     return ['א', 'ב', 'ג', 'ד', 'ה', 'ו'].indexOf(grade) + 1;

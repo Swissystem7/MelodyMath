@@ -153,7 +153,7 @@
     // ג׳ and ד׳ carry measurement items (minutes and area; unit changes and
     // the calendar). The skill has to be listed here too, or the diagnostic —
     // and with it the personal practice plan it feeds — never reaches them.
-    'ג': ['addition', 'subtraction', 'multiplication', 'division', 'place_value', 'word_problems', 'geometry', 'measurement', 'data'],
+    'ג': ['addition', 'subtraction', 'multiplication', 'division', 'place_value', 'word_problems', 'geometry', 'measurement', 'data', 'patterns'],
     'ד': ['basic_fractions', 'geometry', 'measurement'],
     'ה': ['fractions', 'decimals', 'data'],
     'ו': ['fractions', 'decimals', 'percent', 'geometry'],
@@ -2612,6 +2612,21 @@
     : (typeof globalThis !== 'undefined' ? globalThis.MM_LOOPS_GRADE1 : null);
   if (LOOPS_G1 && typeof LOOPS_G1.getItems === 'function') {
     LOOPS_G1.getItems().forEach((s) => {
+      RAW.push(I(s.grade, 'patterns', s.prompt, s.answer, s.hint, {
+        standard: ST.PATTERN, level: s.level, kind: s.kind, pattern: s.pattern,
+      }));
+    });
+    musicForLate();
+  }
+
+  // Grade-3 loops set (#1195): the same registration as the grade-2
+  // set above, for exercises/loopsGrade3.js — units of three to five,
+  // a loop with a stop condition and cumulative counting.
+  const LOOPS_G3 = (typeof module === 'object' && module.exports)
+    ? require('./exercises/loopsGrade3')
+    : (typeof globalThis !== 'undefined' ? globalThis.MM_LOOPS_GRADE3 : null);
+  if (LOOPS_G3 && typeof LOOPS_G3.getItems === 'function') {
+    LOOPS_G3.getItems().forEach((s) => {
       RAW.push(I(s.grade, 'patterns', s.prompt, s.answer, s.hint, {
         standard: ST.PATTERN, level: s.level, kind: s.kind, pattern: s.pattern,
       }));
