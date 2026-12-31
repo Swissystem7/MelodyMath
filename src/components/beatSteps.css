@@ -48,7 +48,48 @@ i.bs-c.hit{transform:scale(1.28)}
 .bs-poly.corners polygon{stroke:color-mix(in srgb,var(--ink) 38%,transparent);stroke-width:3}
 .bs-poly line.done{stroke:var(--c);stroke-width:9}.bs-poly circle.done{fill:var(--c)}
 /* the card makes room for the beats on a phone */
-.card:has(.bs:not(.shut)){padding-top:50px;gap:5px}
-.card:has(.bs:not(.shut)) .ans output{height:54px;line-height:54px;font-size:36px}
+.card:has(.bs:not(.shut),.bs.has-pic){padding-top:34px;gap:5px}
+.card:has(.bs:not(.shut),.bs.has-pic) .who{width:76px;height:76px;top:-46px}.card:has(.bs:not(.shut),.bs.has-pic) .who svg{width:60px;height:60px}
+/* a pattern is answered with its own buttons, so the number keys step aside */
+.card:has(.bs-pick) .ans{display:none}.scene:has(.bs-pick)+.dock .keys{display:none}
+.card:has(.bs:not(.shut),.bs.has-pic) .ans output{height:54px;line-height:54px;font-size:36px}
+@media(max-width:699px){
+.card:has(.bs:not(.shut),.bs.has-pic){margin-top:32px;padding:20px 16px 8px;gap:2px}.card:has(.bs:not(.shut),.bs.has-pic) .who{width:58px;height:58px;top:-40px}.card:has(.bs:not(.shut),.bs.has-pic) .who svg{width:46px;height:46px}
+.card:has(.bs:not(.shut),.bs.has-pic) .ans output{height:46px;line-height:46px;font-size:32px}
+.card:has(.bs:not(.shut),.bs.has-pic){border-radius:104px 104px 24px 24px}.card:has(.has-pic) .q{max-width:15.5em;font-size:calc(clamp(18px,5.1vw,24px)*var(--k,1));line-height:1.25}.has-pic:not(.shut) .bs-say{font-size:calc(16px*var(--k,1));line-height:1.4}.has-pic .bs-drum{width:54px;height:54px}.has-pic .bs-drum svg{width:40px;height:40px}
+}
 @media(min-width:700px){.bs-bar{grid-template-columns:repeat(10,28px)}.bs-many .bs-bar{grid-template-columns:repeat(10,28px)}.bs-many i.bs-c{width:28px;height:28px}.bs-row:has(.ten) .bs-bar{grid-template-columns:repeat(10,38px)}.bs-drum{width:84px;height:84px}.bs-drum svg{width:62px;height:62px}}
 @media(prefers-reduced-motion:reduce){i.bs-c,.bs-drum{animation:none!important;transition:none!important}}
+/* a question with a picture: the picture stays when the beats are closed */
+.bs.shut.has-pic>.bs-play{display:flex}.bs.shut.has-pic .bs-drum,.bs.shut .bs-hops{display:none}
+.bs-pic{display:block;max-width:100%;overflow:visible}.bs-pic text{font:800 15px var(--num,inherit);text-anchor:middle;fill:var(--ink)}
+.bs-pic .bs-c{fill:color-mix(in srgb,var(--c) 26%,transparent);stroke:var(--c);stroke-width:2}.bs-pic .bs-c.done{fill:var(--c)}
+.bs-ruler .tick{stroke:var(--ink);stroke-width:2}.bs-ruler text{font-size:13px}
+.bs-face{width:150px;height:150px}.bs-face .face{fill:#fff;stroke:var(--ink);stroke-width:4}.bs-face .far circle{fill:color-mix(in srgb,var(--c) 26%,transparent);stroke:var(--c);stroke-width:1.5}.bs.shut .bs-face .far circle,.bs.shut .bs-face .bs-c circle{fill:none;stroke:none}.bs-face text{stroke:none;fill:#2a1526}
+.bs-face .bs-c{stroke-width:1.5}.bs-face .bs-c.done text{fill:#fff}.bs-face .long{stroke:#2a1526;stroke-width:4;stroke-linecap:round}.bs-face .short{stroke:var(--a);stroke-width:9;stroke-linecap:round}.bs-face .mid{fill:#2a1526}
+.bs-length .bs-play,.bs-jump .bs-play,.bs-pattern .bs-play{flex-wrap:wrap}.bs-jump .bs-strip{justify-items:center}
+.bs-hops{display:grid;grid-template-columns:repeat(11,28px);grid-auto-flow:row dense;justify-items:center}.bs-hops i.bs-c{width:24px;height:24px;line-height:18px;font-size:11px}
+.bs-line{display:flex;border-top:4px solid var(--ink);margin-top:6px}.bs-line b{width:28px;padding-top:9px;font:800 16px/1.2 var(--num,inherit);position:relative;text-align:center}
+.bs-line b::before{content:"";position:absolute;top:-8px;left:calc(50% - 1px);width:2px;height:12px;background:var(--ink)}
+.bs-line b.here::after{content:"";position:absolute;top:-13px;left:calc(50% - 9px);width:18px;height:18px;border-radius:50%;background:var(--a);transition:none}
+.bs-line b.here{color:var(--a);font-size:19px}
+.bs-table{display:grid;gap:7px}.bs-one{display:flex;align-items:center;gap:8px}.bs-one .bs-who{width:58px;font-size:24px;line-height:1.05;text-align:center}.bs-who small{display:block;font-size:12px;font-weight:700}
+.bs-marks{display:flex;gap:2px}.bs-table i.bs-c{width:27px;height:27px;line-height:25px;border:0;border-radius:7px;background:none;font-size:19px;outline:0;color:inherit}.bs-table i.bs-c.done{background:color-mix(in srgb,var(--v) 34%,transparent);outline:3px solid var(--v)}
+.bs-table.cols{display:flex;align-items:flex-end;gap:14px}.cols .bs-one{flex-direction:column-reverse;gap:4px}.cols .bs-marks{flex-direction:column-reverse;gap:5px}.bs-table.cols i.bs-c{width:44px;height:14px;background:var(--v);border-radius:4px}.bs-table.cols i.bs-c.done{outline:2px solid var(--ink)}
+.bs-table.cols{--a:#1579a8;--b:#c02f2a;--c:#3d7f3d}.bs:not(.shut) .bs-one.ask .bs-who{box-shadow:0 0 0 3px var(--a);border-radius:10px}
+.bs-units{display:grid;gap:4px;justify-content:center;direction:rtl}.bs-unit{display:flex;gap:4px}.bs.shut .bs-units{display:none}
+.bs-units i.bs-c{width:36px;height:36px;border-radius:9px;background:color-mix(in srgb,var(--c) 12%,transparent);border:2px solid transparent;color:inherit;font-size:22px;line-height:31px}.bs-units i.bs-c:first-child{border-color:var(--c)}.bs-units i.bs-c.play:not(.done){border:3px dashed var(--c);font-size:19px}.bs-units i.bs-c.done{outline:3px solid var(--c)}
+.bs-tone{width:28px;height:28px}.bs-tone path{stroke:currentColor;stroke-width:1.5;opacity:.45}.bs-tone circle,.bs-tone rect{fill:currentColor}
+.bs-pick{display:flex;gap:10px;justify-content:center;direction:rtl;margin-top:4px}.bs-pick button{min-width:62px;min-height:52px;border-radius:14px;font-size:26px;line-height:1.1;box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--ink) 30%,transparent);color:inherit}.bs-pick small{display:block;font-size:13px;font-weight:700}
+.bs-pick button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--a);background:color-mix(in srgb,var(--a) 15%,transparent)}
+.bs-say small{display:block;font-size:calc(15px*var(--k,1));font-weight:600}
+/* ten beats in one big drum: its rim has ten parts */
+i.bs-c.ten{border:0;line-height:38px;background:radial-gradient(circle,var(--v) 0 61%,transparent 62%),repeating-conic-gradient(var(--v) 0 28deg,transparent 28deg 36deg)}
+i.bs-c.ten.play:not(.done){background:radial-gradient(circle,var(--bs-paper,#fffaf4) 0 61%,transparent 62%),repeating-conic-gradient(var(--v) 0 28deg,transparent 28deg 36deg)}
+/* a ten to silence is dashed like every beat to silence; a silenced one is empty and crossed out ("10 ✕" would read as times) */
+i.bs-c.ten.mute:not(.off){border:3px dashed var(--ink);line-height:32px;background:color-mix(in srgb,var(--v) 30%,transparent);background-clip:padding-box}
+i.bs-c.ten.off{border:3px solid color-mix(in srgb,var(--ink) 35%,transparent);line-height:32px;background:linear-gradient(135deg,transparent 47%,var(--ink) 47% 53%,transparent 53%)}
+i.bs-c.ten.off::after{content:none}
+/* the drum of ten: green like its circles, with a 10 on it */
+.bs-play .bs-drum{position:relative}.bs.big .bs-drum{background:color-mix(in srgb,#14776b 22%,transparent);box-shadow:inset 0 0 0 6px #14776b;transform:scale(1.12)}.bs.big .bs-drum::after{content:"10";position:absolute;inset-inline-end:-6px;top:-8px;min-width:28px;padding:3px 5px;border-radius:14px;background:#14776b;color:#fff;font:900 15px/1.2 var(--num,inherit)}
+.song i.wide{font-size:13px;letter-spacing:-.02em}

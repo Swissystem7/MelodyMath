@@ -330,6 +330,15 @@
   }
 
   // ---------------------------------------------------------------- state
+  // js/short.js: the short version of the demo unit. Without it the full version is shown, as before.
+  const KID = G.MMPilotShort || null;
+  let fullText = !!KID && KID.readFull(safeStorage());
+  // A child who chose the quiet mode in the app gets a quiet unit too.
+  const quietChild = (function () { try { return !!KID && typeof loadAccess === 'function' && !!loadAccess().quiet; } catch (_e) { return false; } })();
+  if (quietChild) M.setMuted(true);
+  function soundBack() { return quietChild ? KID.quietSign() : M.isMuted() ? KID.soundOff() : ''; }
+  function shortOn() { return !!KID && KID.has(UNIT) && !fullText; }
+
   const state = { view: 'login', account: null, typed: '', choice: null, qState: 'idle', audio: null, lessonStatus: '', flash: '', whyOpen: false };
 
   function go(view) {
@@ -653,7 +662,30 @@
   }
 
   // ---------------------------------------------------------------- lesson
+  function lessonBeats() {
+    const d = UNIT.lesson.demo;
+    return KID.itemOf('lesson', d.a + ' + ' + d.b + ' = ?', d.a + d.b);
+  }
+
+  function viewLessonShort() {
+    return '<section class="mm-view mm-view--lesson mm-kid" data-testid="view-lesson" data-short="1">'
+      + topbar('שיעור', UNIT.title)
+      + '<div class="mm-card mm-kid__card">' + KID.pad('lesson') + '</div>' + soundBack()
+      + '<button type="button" class="mm-btn" data-act="lesson-done" data-testid="lesson-continue">לַתַּרְגִּילִים ←</button>'
+      + KID.toFull() + '</section>';
+  }
+
   function viewLesson() {
+    if (shortOn() && KID.beatsFor(lessonBeats())) return viewLessonShort();
+    return withShortButton(viewLessonFull());
+  }
+
+  // The full version is drawn exactly as before; only the way back to the short one is added, above and below.
+  function withShortButton(html) {
+    return KID && KID.has(UNIT) ? html.replace(/<\/section>$/, KID.toShort() + '</section>').replace(/^<section[^>]*>/, function (open) { return open + KID.toShort(); }) : html;
+  }
+
+  function viewLessonFull() {
     const L = UNIT.lesson;
     if (!UNIT.legacy) {
       return '<section class="mm-view mm-view--lesson" data-testid="view-lesson" data-unit="' + esc(UNIT.id) + '">'
@@ -691,16 +723,23 @@
   }
 
   // ---------------------------------------------------------------- MM-610: checks before and after (no music)
+  // The questions are the same; the words around them are one short sentence.
+  function checkIntro(pre, full, items) {
+    if (!shortOn()) return withShortCard('<div class="mm-card"><p>' + full + '</p></div>');
+    return '<div class="mm-card mm-kid__card">' + KID.line(pre ? KID.SAY.check : KID.SAY.checkAfter, 'check-short', KID.checkRead(pre ? KID.SAY.check : KID.SAY.checkAfter, items)) + KID.toFull() + '</div>';
+  }
+  function withShortCard(html) { return KID && KID.has(UNIT) ? html + KID.toShort() : html; }
+
   function viewCheck(phase) {
     const items = K.checkFor(UNIT.id, phase);
     const pre = phase === 'pre';
     const later = phase === 'later';
     return '<section class="mm-view" data-testid="view-check" data-phase="' + phase + '" data-unit="' + esc(UNIT.id) + '">'
       + topbar(pre ? 'בדיקה קצרה — לפני' : later ? 'בדיקת המשך' : 'בדיקה קצרה — אחרי', UNIT.title)
-      + '<div class="mm-card"><p>' + (pre
+      + checkIntro(pre, (pre
         ? 'לפני שמתחילים: ' + items.length + ' שאלות קצרות, בלי מוזיקה ובלי רמזים. זה לא מבחן — רק כדי לראות אחר כך כמה התקדמתם.'
         : later ? 'עבר שבוע מאז שסיימתם את היחידה. ' + items.length + ' שאלות קצרות בלי מוזיקה — לראות מה זוכרים.'
-        : 'סיימתם את התרגילים! עוד ' + items.length + ' שאלות קצרות בלי מוזיקה — לראות מה למדתם.') + '</p></div>'
+        : 'סיימתם את התרגילים! עוד ' + items.length + ' שאלות קצרות בלי מוזיקה — לראות מה למדתם.'), items)
       + '<form class="mm-card" data-testid="check-form" data-phase="' + phase + '" novalidate>'
       + items.map(function (it, i) {
         return '<label class="mm-field" data-testid="check-item">' + (i + 1) + '. ' + checkHtml(it.q)
@@ -1026,7 +1065,71 @@
     return legacy ? musicCard(q, stage) : scoreCard(q, stage);
   }
 
+  // ---------------------------------------------------------------- the short exercise
+  function beatsItem(q) { return KID.itemOf(q.id, U.questionText(q), U.answerOf(q)); }
+  function beatsOn(q) { return shortOn() && q.kind !== 'rhythm' && KID.beatsFor(beatsItem(q)); }
+
+  // After an answer: one word and the exercise solved. A first mistake is said by the strip itself.
+  function shortFeedback(q, ctx) {
+    const solved = mathHtml(q).replace('?', String(U.answerOf(q)));
+    const audio = ' data-audio="' + esc(state.audio || '') + '"';
+    if (ctx.right) return '<div class="mm-fb mm-fb--right" role="status" data-testid="feedback" data-result="right"' + audio + '>' + KID.SAY.right + ' ' + solved + '</div>';
+    if (ctx.revealed) return '<div class="mm-fb mm-fb--wrong" role="status" data-testid="feedback" data-result="revealed"' + audio + '>' + KID.SAY.reveal + ' <span class="ltr">' + U.answerOf(q) + '</span></div>';
+    const result = ctx.wrong ? 'wrong' : ctx.retry ? 'retry' : '';
+    return result ? '<div class="sr-only" role="status" data-testid="feedback" data-result="' + result + '"' + audio + '>עוד לא</div>' : '';
+  }
+
+  function shortBar(q, ctx) {
+    const fill = ctx.wrong || ctx.retry ? M.barFill(state.lastChoice).status : '';
+    const say = fill === 'over' ? KID.SAY.barOver : fill ? KID.SAY.barShort : KID.SAY.bar;
+    return KID.line(say, 'short-say', say === KID.SAY.bar ? KID.SAY.barRead : say) + barHtml(q, resolveRhythmShown(q, ctx.locked))
+      + '<div class="mm-row-actions"><button type="button" class="mm-btn mm-btn--white mm-btn--small" data-act="replay" data-testid="replay">▶ לִשְׁמֹעַ</button></div>';
+  }
+
+  function viewExerciseShort(p, q) {
+    const ctx = getExerciseContext(p, q);
+    const n = UNIT.questions.length;
+    return '<section class="mm-view mm-view--exercise mm-kid" data-testid="view-exercise" data-short="1" data-unit="' + esc(UNIT.id) + '" data-qid="' + q.id + '" data-kind="' + exerciseKind(ctx) + '"' + (state.preview ? ' data-preview="1"' : '') + '>'
+      + topbar('תרגול', UNIT.title, '<span class="mm-badge" data-testid="star-count" aria-label="כוכבים">★ ' + firstTryCount(p) + '</span>')
+      + (state.preview ? '<div class="mm-preview-bar" data-testid="preview-bar"><span>תצוגה מקדימה למורה — לא נשמר בדוח</span><button type="button" class="mm-btn mm-btn--white mm-btn--small" data-act="preview-exit" data-testid="preview-exit">חזרה ללוח</button></div>' : '')
+      + '<div class="mm-progress"><span class="sr-only" data-testid="q-progress">תרגיל ' + (ctx.qi + 1) + ' מתוך ' + n + '</span><div class="mm-dots" aria-hidden="true">' + UNIT.questions.map(function (_, k) {
+        return '<span class="mm-dot' + (k < ctx.qi ? ' is-done' : k === ctx.qi ? ' is-now' : '') + '"></span>';
+      }).join('') + '</div></div>'
+      + '<div class="mm-card mm-kid__card"><h2 class="mm-question" data-testid="q-text">' + mathHtml(q) + '</h2>'
+      + (ctx.rhythm ? shortBar(q, ctx) : KID.pad(q.id)) + '</div>' + soundBack()
+      + shortFeedback(q, ctx)
+      + '<div class="mm-kid__answer"><div class="' + ctx.ansCls + '" aria-live="polite" data-testid="answer" aria-label="התשובה שלכם">' + esc(ctx.shownAnswer) + '</div>'
+      + exerciseSubmitButton(ctx, ctx.qi === n - 1) + '</div>'
+      + renderInputControls(q, ctx) + KID.toFull() + '</section>';
+  }
+
   function viewExercise() {
+    const q = currentQuestion();
+    if (shortOn() && (q.kind === 'rhythm' || beatsOn(q))) return viewExerciseShort(currentProgress(), q);
+    return withShortButton(viewExerciseFull());
+  }
+
+  // The strip lives between redraws, so it is put back into the page after each one.
+  function placeBeats() {
+    if (!KID) return;
+    G.__mmAudioMuted = M.isMuted();
+    if (state.view === 'lesson' && shortOn()) KID.mountPad(root, lessonBeats(), KID.SAY.lesson);
+    else if (state.view === 'exercise' && shortOn()) KID.mountPad(root, beatsItem(currentQuestion()));
+    else KID.drop();
+  }
+
+  // Short version: the strip answers a mistake with the beats, and only the closing chord is played here.
+  function answerWithBeats(q) {
+    G.__mmAudioMuted = M.isMuted();
+    if (state.qState === 'wrong') { G.MM_BEAT_STEPS.answered(false); G.MM_BEAT_STEPS.help(); }
+    else G.MM_BEAT_STEPS.answered(state.qState === 'right');
+    if (state.qState !== 'right') { state.audio = M.isMuted() ? 'silent' : 'played'; return; }
+    const chord = (isLegacyQ(q) ? M.plan(q, 'right') : S.plan(q.music, 'right').notes).filter(function (n) { return n.role === 'home'; });
+    const first = chord.reduce(function (t, n) { return Math.min(t, n.at); }, Infinity);
+    state.audio = M.play(q.id + ':right', chord.map(function (n) { return Object.assign({}, n, { at: n.at - first + 0.15 }); }));
+  }
+
+  function viewExerciseFull() {
     const p = currentProgress();
     const q = currentQuestion();
     const ctx = getExerciseContext(p, q);
@@ -1685,6 +1788,7 @@
     while (root.firstChild) root.removeChild(root.firstChild);
     root.insertAdjacentHTML('afterbegin', renderViewContent(v));
     root.setAttribute('data-view', v);
+    placeBeats();
     if (v === 'exercise') probeNarration(currentQuestion());
   }
 
@@ -1871,7 +1975,8 @@
     }
     // Render first (the notes on screen), then play: each note lights up as it sounds.
     render();
-    playStage(q, stageForCheck(state.qState), state.lastChoice);
+    if (beatsOn(q)) answerWithBeats(q);
+    else playStage(q, stageForCheck(state.qState), state.lastChoice);
     render();
     // Right/revealed: focus "next". Wrong: focus stays on the page so the child can try again.
     const fb = root.querySelector('[data-testid="next"]');
@@ -1881,7 +1986,7 @@
   function enterExercise() {
     go('exercise');
     const q = currentQuestion();
-    if (q) playStage(q, 'question');
+    if (q && !beatsOn(q)) playStage(q, 'question');
   }
 
   function onNext() {
@@ -1915,6 +2020,13 @@
       const a = new G.Audio(narrationUrl(currentQuestion()));
       a.play().catch(function () {});
     } catch (err) {}
+  }
+  function handleActionText(full) {
+    stopSound();
+    fullText = full;
+    KID.saveFull(safeStorage(), full);
+    render();
+    G.scrollTo(0, 0);
   }
   function handleActionLessonPlay() {
     if (!UNIT.legacy) {
@@ -2038,6 +2150,9 @@
     if (act === 'preview') return handleActionPreview(e, btn);
     if (act === 'preview-exit') return exitPreview();
     if (act === 'narrate') return handleActionNarrate();
+    if (act === 'full-text') return handleActionText(true);
+    if (act === 'short-text') return handleActionText(false);
+    if (act === 'say') return KID.speak(btn.getAttribute('data-say'));
     if (act === 'lesson-play') return handleActionLessonPlay();
     if (act === 'lesson-done') return handleActionLessonDone();
     if (act === 'replay') return handleActionReplay();

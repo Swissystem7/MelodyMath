@@ -54,9 +54,11 @@ async function stubAudio(page) {
   });
 }
 
-async function openDemo(page, baseURL) {
+async function openDemo(page, baseURL, { short = false } = {}) {
   const blocked = await isolate(page, baseURL);
   await stubAudio(page);
+  // The specs of the full version ask for it; a child opens the short one (js/short.js, e2e/short.spec.js).
+  if (!short) await page.addInitScript(() => { try { localStorage.setItem('mmPilot.v1.fullText', '1'); } catch (_e) { /* private mode */ } });
   await page.goto(PAGE);
   await expect(page.locator('html')).toHaveAttribute('data-ready', '1');
   return blocked;

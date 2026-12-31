@@ -11,10 +11,12 @@ const planned = home.map((it) => ({ it, spec: plan(it) })).filter((x) => x.spec)
 const cellsOf = (spec) => spec.rows.flatMap((r) => r.cells);
 const by = (prompt) => plan(home.find((it) => it.prompt.replace(/[−–]/g, '-') === prompt));
 
-test('every counting, adding, taking-away and story question of grade א׳ has beats, but for a few', () => {
-  assert.ok(planned.length >= 172, `${planned.length} of ${home.length}`);
-  // Number lines, rulers, clocks, charts and patterns have a picture of their own.
-  const own = /geometry|counting|number_line|measurement|data|patterns/;
+// What a pattern asks for: the sign that stands above the empty place.
+const nextSign = (spec) => spec.rows[0].cells[spec.rows[spec.rows.length - 1].cells.length - 1].sign;
+
+test('nearly every question of grade א׳ has beats', () => {
+  assert.ok(planned.length >= 243, `${planned.length} of ${home.length}`);
+  const own = /geometry|counting|number_line|patterns/; // "mark it on the line", naming a shape and the loops told in words are answered without beats
   const without = home.filter((it) => !plan(it)).map((it) => it.skill);
   assert.ok(without.filter((s) => !own.test(s)).length <= 1, without.join());
 });
@@ -23,7 +25,9 @@ test('counting the beats gives the answer', () => {
   for (const { it, spec } of planned) {
     const cells = cellsOf(spec), tapped = cells.filter((c) => c.does), worth = (list) => list.reduce((n, c) => n + (c.ten ? 10 : 1), 0);
     const counted = { tapped: tapped.length, left: worth(cells.filter((c) => c.does !== 'mute')), all: worth(cells) }[spec.count];
-    if (spec.count === 'hole') assert.equal(tapped[tapped.length - 1].label, '?', it.prompt);
+    if (spec.count === 'land') assert.equal(tapped[tapped.length - 1].go, it.answer, it.prompt);
+    else if (spec.count === 'sign') assert.equal(spec.choices.find((c) => c.code === it.answer).name, nextSign(spec), it.prompt);
+    else if (spec.count === 'hole') assert.equal(tapped[tapped.length - 1].label, '?', it.prompt);
     else if (!(spec.count === 'tapped' && counted !== it.answer && counted * 10 === it.answer)) assert.equal(counted, it.answer, it.prompt);
     assert.equal(spec.value, it.answer, it.prompt);
     assert.ok(tapped.length > 0, `${it.prompt}: something to play`);
@@ -42,9 +46,12 @@ test('two sides of an equals sign, or two rows compared, end where they should',
 });
 
 test('the beats do not give the answer away', () => {
+  // Every clock says the same sentence, so its 1 (where the count starts) tells nothing about the hour.
+  assert.equal(new Set(planned.filter((x) => x.spec.kind === 'clock').map((x) => x.spec.say)).size, 1);
   for (const { it, spec } of planned) {
     const said = spec.say.match(/\d+/g) || [];
-    assert.ok(said.every((n) => n === '10'), spec.say);
+    assert.ok(said.every((n) => n === '10' || (spec.kind === 'clock' && n === '1') || (spec.kind === 'jump' && Number(n) === spec.by)), spec.say);
+    if (spec.kind === 'jump' && !(it.prompt.match(/\d+/g) || []).includes(String(it.answer))) assert.ok(!said.includes(String(it.answer)), `${it.prompt}: ${spec.say}`);
     assert.ok(spec.say.split(/\s+/).length <= 9, `short enough for a child who is learning to read: ${spec.say}`);
     if (spec.count === 'hole') assert.ok(!cellsOf(spec).some((c) => c.label === String(it.answer)), it.prompt);
   }
@@ -111,4 +118,55 @@ test('one ten told in words, «עשרת אחת», has the same beats as «1 עש
   const told = plan({ grade: 'א', prompt: 'בלוח המאה: עשרת אחת ו־8 יחידות — איזה מספר זה?', answer: 18 });
   assert.ok(told, 'no beats for עשרת אחת');
   assert.deepEqual(told.rows, plan({ grade: 'א', prompt: 'בלוח המאה: 1 עשרת ו־8 יחידות — איזה מספר זה?', answer: 18 }).rows);
+});
+
+test('questions with a picture reach the song home, and every beat of the picture is in it', () => {
+  const { draw } = require('../src/lib/music/pictureSteps.js');
+  const kinds = {};
+  for (const { it, spec } of planned.filter((x) => x.spec.picture)) {
+    kinds[spec.kind] = (kinds[spec.kind] || 0) + 1;
+    const html = draw(spec), cells = cellsOf(spec);
+    cells.forEach((_, i) => { assert.ok(html.includes(`data-i="${i}"`), `${it.prompt} ${i}`); });
+    assert.ok(!html.includes(`data-i="${cells.length}"`), it.prompt);
+    assert.doesNotMatch(html, /undefined|NaN/, it.prompt);
+  }
+  assert.deepEqual(kinds, { jump: 30, length: 7, clock: 6, chart: 15, pattern: 13 });
+});
+
+test('the number of beats is the number: a ten is a roll of ten, a jump of 2 is two beats', () => {
+  const sounds = (p) => cellsOf(by(p)).filter((c) => !c.silent).reduce((n, c) => n + (c.hits || 1), 0);
+  assert.equal(sounds('בלוח המאה: 2 עשרות ו־5 יחידות — איזה מספר נשמע?'), 25);
+  assert.equal(sounds('29, ואז המספר הבא?'), 30);
+  assert.equal(sounds('20 + 60 = ?'), 80);
+  assert.equal(sounds('ספירה דילוגית: 2, 4, 6, 8, ?'), 4); // two jumps of 2
+  assert.equal(sounds('עמדו על 3. קפצו 4 קדימה. איפה נעצרים?'), 4);
+});
+
+test('a bank hint that already says the answer is told apart from one that shows the way', () => {
+  const { tells } = require('../src/lib/music/beatSteps.js'), { tip } = require('../src/components/BeatStepsPad.js');
+  const item = (p) => itemsForGrade('א').find((it) => it.prompt === p);
+  assert.equal(tells(item('29, ואז המספר הבא?')), true);
+  assert.equal(tells(item('למחומש יש כמה צלעות?')), true);
+  assert.equal(tells(item('6 + 5 = ?')), false);
+  assert.equal(tip(item('6 + 5 = ?')), null);
+  assert.equal(tip(item('29, ואז המספר הבא?')), 'תופפו, וספרו בקול כל נקישה.');
+});
+
+test('a pattern is read aloud and answered with its signs, never with the keypad code', () => {
+  const pad = require('../src/components/BeatStepsPad');
+  const bells = itemsForGrade('א').find((i) => i.id === 'א-counting-664');
+  assert.equal(pad.spoken(bells.prompt), 'דגם צלילי וצורני: תוף, פעמון, תוף, פעמון, תוף — מה הבא בתור');
+  assert.equal(pad.said(bells), '🔔');
+  assert.equal(pad.said({ grade: 'א', prompt: '2 + 3 = ?', answer: 5 }), 5);
+});
+
+test('a chart plays and draws only the row that was asked about', () => {
+  const picture = require('../src/lib/music/pictureSteps');
+  const bananas = itemsForGrade('א').find((i) => i.id === 'א-data-346'), html = picture.draw(plan(bananas));
+  assert.equal(html.split('🍌</i>').length - 1, bananas.answer);
+});
+
+test('ten steps on the number line are ten jumps', () => {
+  const spec = plan(itemsForGrade('א').find((i) => i.id === 'א-number_line-684'));
+  assert.equal(spec.rows[0].cells.length, 10);
 });
