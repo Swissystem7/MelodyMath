@@ -13,9 +13,10 @@ const banks = require('../src/lib/banks');
 const rootDir = path.join(__dirname, '..');
 const allBankItems = cur.grades().flatMap((g) => banks.itemsForGrade(g));
 
-test('explorerCatalog exposes all 152 official standards across grades א–ו with bank items and in standalone fallback', () => {
+test('explorerCatalog exposes all 155 official standards across grades א–ו with bank items and in standalone fallback', () => {
   const fromBank = cur.explorerCatalog({ items: allBankItems });
-  assert.equal(fromBank.length, 152);
+  // 155 (not the original 152): master added a loops-patterns row to each of grades ב, ג, ד after this PR was written; counts recomputed from the data, 2027-01-02.
+  assert.equal(fromBank.length, 155);
   const byGrade = {};
   for (const e of fromBank) {
     byGrade[e.grade] = (byGrade[e.grade] || 0) + 1;
@@ -25,18 +26,18 @@ test('explorerCatalog exposes all 152 official standards across grades א–ו w
     assert.ok(e.musicalWorld && e.musicalWorld.nameHe, 'missing musicalWorld for ' + e.standard);
     assert.ok(e.target && e.target.indexHref.includes('topic=' + e.topicId));
   }
-  assert.deepEqual(byGrade, { א: 30, ב: 29, ג: 22, ד: 21, ה: 21, ו: 29 });
+  assert.deepEqual(byGrade, { א: 30, ב: 30, ג: 23, ד: 22, ה: 21, ו: 29 });
 
   const standalone = cur.explorerCatalog({});
-  assert.equal(standalone.length, 152);
+  assert.equal(standalone.length, 155);
 });
 
-test('explorerCatalog row mode returns all 59 official curriculum rows across grades א–ו', () => {
+test('explorerCatalog row mode returns all 62 official curriculum rows across grades א–ו', () => {
   const rows = cur.explorerCatalog({ items: allBankItems, mode: 'rows' });
-  assert.equal(rows.length, 59);
+  assert.equal(rows.length, 62);
   assert.equal(rows.filter((r) => r.grade === 'ו').length, 9);
   for (const r of rows) {
-    assert.ok(r.topicId.startsWith('mm-cur-'));
+    assert.ok(typeof r.topicId === 'string' && r.topicId.length > 0); // ids are mm-cur-N or semantic (g2-loops-patterns)
     assert.ok(r.musicalWorld && r.musicalWorld.icon && r.musicalWorld.nameHe);
   }
 });
@@ -108,10 +109,10 @@ test('computeExplorerMastery calculates mastery percentages, progress statuses, 
   assert.equal(untouched.progressStatus, 'not_started');
   assert.equal(untouched.progressStatusHe, 'טרם התחיל');
 
-  assert.equal(explorer.summary.total, 152);
+  assert.equal(explorer.summary.total, 155);
   assert.equal(explorer.summary.mastered, 1);
   assert.equal(explorer.summary.inProgress, 1);
-  assert.equal(explorer.summary.notStarted, 150);
+  assert.equal(explorer.summary.notStarted, 153);
   assert.equal(explorer.summary.byGrade['ו'].mastered, 1);
   assert.equal(explorer.summary.byStrand.measure.mastered, 1);
 });
@@ -133,7 +134,7 @@ test('buildCurriculumExplorer filters by progressStatus (mastered, in_progress, 
   assert.equal(mastered.entries[0].standard, g1Item.standard);
   assert.equal(inProgress.entries.length, 1);
   assert.equal(inProgress.entries[0].standard, g2Item.standard);
-  assert.equal(notStarted.entries.length, 150);
+  assert.equal(notStarted.entries.length, 153);
 });
 
 test('topicExerciseTarget builds direct navigation links to index.html and pilot for every topic', () => {
@@ -141,7 +142,7 @@ test('topicExerciseTarget builds direct navigation links to index.html and pilot
   for (const e of entries) {
     const t = cur.topicExerciseTarget(e);
     assert.equal(t.topicId, e.topicId);
-    assert.match(t.indexHref, /^index\.html\?topic=mm-cur-\d+/);
+    assert.match(t.indexHref, /^index\.html\?topic=[^&]+/);
     assert.ok(t.indexHref.includes('standard=' + encodeURIComponent(e.standard)));
     assert.equal(t.pilotHref, '#topic/' + encodeURIComponent(e.topicId));
     assert.ok(t.musicalWorld && t.musicalWorld.nameHe);
@@ -300,7 +301,7 @@ test('pilot/js/app.js renders the interactive curriculum mastery explorer for bo
 
   assert.ok(ctx.MMPilotApp && typeof ctx.MMPilotApp.curriculumExplorerCard === 'function');
   assert.ok(renderedHtml.includes('data-testid="curriculum-explorer"'));
-  assert.ok(renderedHtml.includes('data-total="152"'));
+  assert.ok(renderedHtml.includes('data-total="155"'));
 
   ctx.MMPilotApp.pilotExplorerFilters.grade = 'ו';
   ctx.MMPilotApp.pilotExplorerFilters.strand = 'measure';

@@ -739,7 +739,7 @@
     return { topicId: row.topicId, topic: row.topic, grade: row.grade, strand: row.strand, reason: 'default' };
   }
 
-  // Interactive Curriculum Mastery Explorer (grades א–ו, all 152 standards + 59 rows).
+  // Interactive Curriculum Mastery Explorer (grades א–ו, all official standards + rows).
   const PROGRESS_STATUS_HE = {
     not_started: 'טרם התחיל',
     in_progress: 'בתהליך',
