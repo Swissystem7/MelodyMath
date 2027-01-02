@@ -195,3 +195,185 @@ test('index.html: every practice screen feeds its topic into the streak', () => 
   assert.doesNotMatch(indexHtml, /MM_MASTERY_STREAK\.recordAnswer\(st\./, 'no second hook in rpCheck');
   assert.match(indexHtml, /id="mySong"[\s\S]{0,200}id="mySongList"/);
 });
+
+test('loadState sanitizes malformed storage payloads, dangerous keys, streaks, and unlocks', () => {
+  const KEY = 'mm.streakMastery.v1';
+
+  // Corrupted JSON, array JSON, primitive JSON, and non-string getItem return
+  for (const badRaw of ['{bad json', '[]', '123', '"text"', 'null', '', 42]) {
+    const s = { getItem: () => badRaw, setItem() {}, removeItem() {} };
+    streakModule.setStorage(s);
+    assert.deepEqual(streakModule.mySong(), []);
+    assert.equal(streakModule.getStreak('t'), 0);
+  }
+
+  // Complex payload with dangerous keys, corrupted topic entries, invalid streaks, and mixed unlocks
+  const payload = '{"__proto__":{"streak":4,"unlocks":[]},"constructor":{"streak":4,"unlocks":[]},"prototype":{"streak":4,"unlocks":[]},' +
+    '"nullTopic":null,"primTopic":"bad","arrTopic":[1,2],' +
+    '"badStreak":{"streak":-5,"unlocks":"not-array"},' +
+    '"nanStreak":{"streak":"abc","unlocks":[null,123,[],{"id":"","name":"a","instrument":"flute","notes":[440]},{"id":"p1","name":"","instrument":"flute","notes":[440]},{"id":"p1","name":"a","instrument":"","notes":[440]},{"id":"p1","name":"a","instrument":"flute","notes":"bad"},{"id":"p1","name":"a","instrument":"flute","notes":[0,-10,"440"]}]},' +
+    '"validTopic":{"streak":3.9,"unlocks":[' +
+      '{"id":"p1","name":"א","instrument":"flute","notes":[440,-5,523.25],"durations":[0.2,-1],"seq":2,"unlockedAtStreak":5.8},' +
+      '{"id":"p2","name":"ב","instrument":"drums","notes":[330],"durations":"bad","seq":-3,"unlockedAtStreak":-1}' +
+    ']}}';
+
+  const mock = createMockStorage();
+  mock.setItem(KEY, payload);
+  streakModule.setStorage(mock);
+
+  // Dangerous keys were skipped and Object.prototype is untouched
+  assert.equal(({}).streak, undefined);
+  assert.equal(streakModule.getStreak('__proto__'), 0);
+  assert.equal(streakModule.getStreak('constructor'), 0);
+  assert.equal(streakModule.getStreak('prototype'), 0);
+
+  // Corrupted topic entries were ignored
+  assert.equal(streakModule.getStreak('nullTopic'), 0);
+  assert.equal(streakModule.getStreak('primTopic'), 0);
+  assert.equal(streakModule.getStreak('arrTopic'), 0);
+
+  // Invalid streaks normalized to 0, invalid unlocks filtered out
+  assert.equal(streakModule.getStreak('badStreak'), 0);
+  assert.deepEqual(streakModule.getUnlocks('badStreak'), []);
+  assert.equal(streakModule.getStreak('nanStreak'), 0);
+  assert.deepEqual(streakModule.getUnlocks('nanStreak'), []);
+
+  // Valid topic normalized cleanly
+  assert.equal(streakModule.getStreak('validTopic'), 3);
+  const unlocks = streakModule.getUnlocks('validTopic');
+  assert.equal(unlocks.length, 2);
+  assert.deepEqual(unlocks[0], {
+    id: 'p1', name: 'א', instrument: 'flute', seq: 2,
+    notes: [440, 523.25], durations: [0.2, 0.15], unlockedAtStreak: 5,
+  });
+  assert.deepEqual(unlocks[1], {
+    id: 'p2', name: 'ב', instrument: 'drums', seq: 0,
+    notes: [330], durations: [0.15], unlockedAtStreak: streakModule.STREAK_TARGET,
+  });
+
+  // Switching to an empty storage via setStorage() resets in-memory topicState
+  streakModule.setStorage(createMockStorage());
+  assert.equal(streakModule.getStreak('validTopic'), 0);
+  assert.deepEqual(streakModule.getUnlocks('validTopic'), []);
+  assert.deepEqual(streakModule.mySong(), []);
+});
+
+test('partial and throwing storage mocks do not throw in loadState, saveState, or resetAll', () => {
+  // Partial storage missing all methods
+  assert.doesNotThrow(() => {
+    streakModule.setStorage({});
+    streakModule.recordAnswer('t1', true, { audio: false });
+    streakModule.resetAll();
+  });
+
+  // Throwing storage on every method
+  const throwingStorage = {
+    getItem() { throw new Error('get boom'); },
+    setItem() { throw new Error('set boom'); },
+    removeItem() { throw new Error('remove boom'); },
+  };
+  assert.doesNotThrow(() => {
+    streakModule.setStorage(throwingStorage);
+    streakModule.recordAnswer('t2', true, { audio: false });
+    streakModule.softReset('t2');
+    streakModule.resetAll();
+  });
+
+  // Null storage
+  streakModule.setStorage(null);
+  assert.equal(streakModule.getStreak('t2'), 0);
+});
+
+test('Object.prototype key topic IDs and non-object options are handled safely', () => {
+  streakModule.setStorage(createMockStorage());
+  streakModule.resetAll();
+
+  // Before recording: no collision with Object.prototype methods
+  for (const key of ['toString', 'constructor']) {
+    assert.equal(streakModule.getStreak(key), 0);
+    assert.deepEqual(streakModule.getUnlocks(key), []);
+    assert.deepEqual(streakModule.softReset(key), { streak: 0, unlocks: [] });
+  }
+
+  // Non-object options in recordAnswer()
+  assert.equal(streakModule.recordAnswer('toString', true, null).streak, 1);
+  assert.equal(streakModule.recordAnswer('toString', true, 'flute').streak, 2);
+  assert.equal(streakModule.recordAnswer('toString', true, 42).streak, 3);
+  assert.equal(streakModule.recordAnswer('toString', true, ['flute']).streak, 4);
+  const unlocked = streakModule.recordAnswer('toString', true, { audio: false });
+  assert.equal(unlocked.unlocked, true);
+  assert.equal(streakModule.getStreak('toString'), 5);
+  assert.equal(streakModule.getUnlocks('toString').length, 1);
+
+  assert.equal(streakModule.recordAnswer('constructor', true, { audio: false }).streak, 1);
+  assert.equal(streakModule.getStreak('constructor'), 1);
+  assert.deepEqual(streakModule.softReset('constructor'), { streak: 0, unlocks: [] });
+  assert.equal(streakModule.getStreak('constructor'), 0);
+
+  // mySong() reads unlocked phrases safely
+  assert.equal(streakModule.mySong().length, 1);
+  assert.equal(typeof Object.prototype.toString, 'function');
+  assert.equal(typeof Object.prototype.constructor, 'function');
+});
+
+test('mySongHtml and playSong handle non-array inputs, malformed entries, and non-finite durations', () => {
+  streakModule.setStorage(createMockStorage());
+  streakModule.resetAll();
+
+  // Non-array list inputs
+  for (const badList of ['bad', 123, {}, true]) {
+    assert.match(streakModule.mySongHtml(badList), /5 תשובות נכונות ברצף/);
+    assert.equal(streakModule.playSong(badList), 0);
+  }
+
+  // Array with only null/malformed entries
+  assert.match(streakModule.mySongHtml([null, 'x', 5, []]), /5 תשובות נכונות ברצף/);
+  assert.equal(streakModule.playSong([null, 'x', 5, [], { notes: 'bad' }, { notes: [] }, { notes: [-1, NaN] }]), 0);
+
+  // Array with mixed valid and malformed entries (including non-string name and non-finite durations)
+  const mixed = [
+    null,
+    'bad',
+    { name: 123, notes: [440, 523.25], durations: [NaN, Infinity] },
+    { name: 'טוב', notes: [261.63], durations: [-0.5] },
+    { name: 'ללא משך', notes: [392] },
+  ];
+  const html = streakModule.mySongHtml(mixed);
+  assert.match(html, /data-song="all"/);
+  assert.equal((html.match(/data-song="\d"/g) || []).length, 3);
+  assert.match(html, /טוב/);
+
+  const totalDelay = streakModule.playSong(mixed);
+  assert.ok(Number.isFinite(totalDelay) && totalDelay > 0, 'playSong never returns NaN');
+});
+
+test('playPhrase validates notes array, clamps invalid delays, and guards non-finite durations', () => {
+  const played = [];
+  const saved = { window: globalThis.window, playVoice: globalThis.playVoice };
+  Object.assign(globalThis, {
+    window: {},
+    playVoice: (ac, voice, hz, when) => played.push({ voice, hz, when }),
+  });
+  try {
+    const ac = fakeAudio();
+    // Non-object or malformed phrase / notes
+    assert.equal(streakModule.playPhrase(null, 'flute', ac, 0), null);
+    assert.equal(streakModule.playPhrase([], 'flute', ac, 0), null);
+    assert.equal(streakModule.playPhrase({ notes: 'bad' }, 'flute', ac, 0), null);
+    assert.equal(streakModule.playPhrase({ notes: [] }, 'flute', ac, 0), null);
+    assert.equal(streakModule.playPhrase({ notes: [0, -440, NaN, Infinity, '440'] }, 'flute', ac, 0), null);
+
+    // Negative / NaN / Infinity delay clamped to 0, non-finite durations default to 0.15
+    for (const badDelay of [-5, NaN, Infinity, -Infinity, 'nope']) {
+      played.length = 0;
+      const res = streakModule.playPhrase({ notes: [440, -1, 523.25], durations: [NaN, -0.2] }, 'flute', ac, badDelay);
+      assert.deepEqual(res, { started: true, notes: 2, voice: 'keys' });
+      assert.equal(played.length, 2);
+      assert.ok(Math.abs(played[0].when - 1.05) < 1e-9, 'clamped delay starts at currentTime + 0.05');
+      assert.ok(Math.abs(played[1].when - (1.05 + 0.15 + 0.03)) < 1e-9, 'invalid duration falls back to 0.15');
+    }
+  } finally {
+    if (saved.window === undefined) delete globalThis.window; else globalThis.window = saved.window;
+    if (saved.playVoice === undefined) delete globalThis.playVoice; else globalThis.playVoice = saved.playVoice;
+  }
+});

@@ -21,9 +21,32 @@
     try { if (typeof localStorage !== 'undefined') return localStorage; } catch (e) { /* private */ }
     return null;
   }
+  function isPlainObject(v) {
+    return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+  }
+  function isValidRun(v) {
+    return isPlainObject(v) && Number.isFinite(v.acc) && Number.isFinite(v.h);
+  }
+  function sanitizeStore(raw) {
+    if (!isPlainObject(raw)) return {};
+    const clean = {};
+    Object.entries(raw).forEach(function (entry) {
+      const kidMap = entry[1];
+      if (!isPlainObject(kidMap)) return;
+      const cleanKid = {};
+      Object.entries(kidMap).forEach(function (tEntry) {
+        if (isValidRun(tEntry[1])) cleanKid[tEntry[0]] = tEntry[1];
+      });
+      clean[entry[0]] = cleanKid;
+    });
+    return clean;
+  }
   function load() {
     const s = getStorage();
-    try { const p = s && JSON.parse(s.getItem(STORAGE_KEY) || 'null'); return p && typeof p === 'object' ? p : {}; } catch (e) { return {}; }
+    try {
+      const p = s && JSON.parse(s.getItem(STORAGE_KEY) || 'null');
+      return sanitizeStore(p);
+    } catch (e) { return {}; }
   }
   function save(all) {
     const s = getStorage();
@@ -33,15 +56,19 @@
 
   // Higher accuracy wins; at the same accuracy, fewer hints win. No best yet → nothing to beat.
   function isNewBest(prev, run) {
-    if (!prev || !run) return false;
+    if (!isValidRun(prev) || !isValidRun(run)) return false;
     if (run.acc !== prev.acc) return run.acc > prev.acc;
     return run.h < prev.h;
   }
 
   function toRun(r) {
-    const total = Math.max(0, Number(r && r.total) || 0);
-    const correct = Math.min(total, Math.max(0, Number(r && r.correct) || 0));
-    return { acc: total ? Math.round(correct / total * 1000) / 1000 : 0, h: Math.max(0, Number(r && r.hintsUsed) || 0) };
+    const rawTotal = Number(r && r.total);
+    const rawCorrect = Number(r && r.correct);
+    const rawHints = Number(r && r.hintsUsed);
+    const total = Number.isFinite(rawTotal) ? Math.max(0, rawTotal) : 0;
+    const correct = Number.isFinite(rawCorrect) ? Math.min(total, Math.max(0, rawCorrect)) : 0;
+    const h = Number.isFinite(rawHints) ? Math.max(0, rawHints) : 0;
+    return { acc: total > 0 ? Math.round(correct / total * 1000) / 1000 : 0, h: h };
   }
 
   // Records a run of one child in one topic; returns {run, prev, isNew, first}.
@@ -49,7 +76,8 @@
   function recordRun(kid, topic, result, commit) {
     const k = String(kid || 'me'), t = String(topic || 'topic');
     const run = toRun(result);
-    if (!(Number(result && result.total) > 0)) return { run: run, prev: null, isNew: false, first: false };
+    const rawTotal = Number(result && result.total);
+    if (!Number.isFinite(rawTotal) || rawTotal <= 0) return { run: run, prev: null, isNew: false, first: false };
     const all = load();
     const mine = all[k] || (all[k] = {});
     const prev = mine[t] || null;
@@ -98,7 +126,8 @@
     const leadX = d && d.instrumentById(lead);
     const fams = d ? d.FAMILIES.filter(function (f) { return !leadX || f !== leadX.family; }).slice(0, 2) : [];
     const backing = fams.map(function (f) { const x = d.byFamily(f)[0]; return x ? { id: x.id, family: f } : null; }).filter(Boolean);
-    const phrases = (song || []).filter(function (p) { return p && p.notes && p.notes.length; });
+    const rawSong = Array.isArray(song) ? song : [];
+    const phrases = rawSong.filter(function (p) { return p && Array.isArray(p.notes) && p.notes.length > 0; });
     const len = phrases.reduce(function (n, p) { return n + p.notes.length; }, 0);
     return { lead: lead, leadFamily: leadX ? leadX.family : null, backing: backing, phrases: phrases, beats: Math.max(4, len) };
   }
@@ -106,15 +135,25 @@
   function playEncore(plan, S, delay, timer) {
     if (!plan || !S || typeof S.playPhrase !== 'function') return null;
     const T = timer || { set: function (f, ms) { return setTimeout(f, ms); }, clear: function (id) { clearTimeout(id); } };
-    const d0 = Number(delay) || 0, parts = [];
+    const rawDelay = Number(delay);
+    const d0 = Number.isFinite(rawDelay) ? Math.max(0, rawDelay) : 0;
+    const parts = [];
     let t = d0;
-    plan.phrases.forEach(function (p) { parts.push({ at: t, p: p, inst: plan.lead }); t += p.notes.length * 0.03 + (p.durations || []).reduce(function (a, b) { return a + b; }, 0) + 0.3; });
-    const n = plan.beats;
+    const phrases = Array.isArray(plan.phrases) ? plan.phrases : [];
+    phrases.forEach(function (p) {
+      const notes = Array.isArray(p.notes) ? p.notes : [];
+      const durs = Array.isArray(p.durations) ? p.durations : [];
+      parts.push({ at: t, p: p, inst: plan.lead });
+      t += notes.length * 0.03 + durs.reduce(function (a, b) { return a + (Number.isFinite(b) ? b : 0); }, 0) + 0.3;
+    });
+    const rawBeats = Number(plan.beats);
+    const n = Number.isFinite(rawBeats) ? Math.max(0, rawBeats) : 4;
+    const backing = Array.isArray(plan.backing) ? plan.backing : [];
     for (let b = 0; b < n; b += 4) {
       const k = Math.min(4, n - b), at = d0 + b * 0.4, notes = [], durs = [];
       for (let i = 0; i < k; i++) { notes.push(i ? 196.00 : 130.81); durs.push(0.37); }
-      if (plan.backing[0]) parts.push({ at: at, p: { notes: notes, durations: durs }, inst: plan.backing[0].id });
-      if (plan.backing[1]) parts.push({ at: at, p: { notes: [(b / 4) % 2 ? 196.00 : 130.81], durations: [k * 0.4 - 0.03] }, inst: plan.backing[1].id });
+      if (backing[0]) parts.push({ at: at, p: { notes: notes, durations: durs }, inst: backing[0].id });
+      if (backing[1]) parts.push({ at: at, p: { notes: [(b / 4) % 2 ? 196.00 : 130.81], durations: [k * 0.4 - 0.03] }, inst: backing[1].id });
     }
     const out = [], timers = [];
     let stopped = false;
