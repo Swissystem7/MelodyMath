@@ -95,7 +95,7 @@ test('the QR page counts a scan and redirects to the app with the launch UTM', (
   assert.match(html, /<meta name="robots" content="noindex">/);
   assert.ok(html.includes("location.replace(target)"));
   assert.ok(html.includes("var target = '" + target + "'"));
-  assert.match(html, /setTimeout\(function \(\) \{ location\.replace\(target\); \}, 500\)/);
+  assert.match(html, /setTimeout\(function \(\) \{ if \(location\.replace\) location\.replace\(target\); else location\.href = target; \}, 500\)/);
   const escaped = target.replace(/&/g, '&amp;');
   assert.ok(html.includes('<noscript><meta http-equiv="refresh" content="0;url=' + escaped + '"></noscript>'));
   assert.ok(html.includes('href="' + escaped + '"'), 'visible fallback link');
@@ -146,4 +146,69 @@ test('privacy and terms are truthful and linked: cookieless counting, no ads, no
   assert.match(terms, /אין פרסומות/);
   assert.doesNotMatch(terms, /@[a-z0-9-]+\.[a-z]{2,}|05\d-?\d{7}/i, 'no personal email or phone');
   assert.match(read('index.html'), /href="terms\.html"/);
+});
+
+test('install events are dropped silently when window.va never appears', () => {
+  const { trackPwaInstall } = require('../src/lib/core');
+  const listeners = {};
+  const win = { addEventListener: (type, fn) => { listeners[type] = fn; } }; // no va, ever
+  assert.equal(trackPwaInstall(win, 'melodymath'), true);
+  listeners.beforeinstallprompt({});
+  listeners.appinstalled({});
+  // Reaching here without a throw is the assertion: send() no-ops without va.
+});
+
+test('the beforeSend filter behaves the same in every page that ships the snippet', () => {
+  for (const page of ['index.html', 'privacy.html', 'terms.html', 'go/melodymath-qr/index.html']) {
+    const html = read(page);
+    const body = html.match(/<script data-analytics="vercel">(window\.va=[\s\S]*?)<\/script>/)[1];
+    const win = {};
+    const doc = { createElement: () => ({}), head: { appendChild: () => {} } };
+    new Function('window', 'document', body)(win, doc);
+    const before = win.vaq.map((a) => a).find((c) => c[0] === 'beforeSend')[1];
+    assert.equal(before({ url: 'https://x.test/p?utm_a=1&utm_b=2#frag' }).url, 'https://x.test/p?utm_a=1&utm_b=2', page + ': utm-only keeps all utm, drops hash');
+    assert.equal(before({ url: 'https://x.test/p' }).url, 'https://x.test/p', page + ': no query stays untouched');
+    assert.equal(before({ url: 'https://x.test/p?session=9&utm_source=qr' }).url, 'https://x.test/p?utm_source=qr', page + ': non-utm dropped');
+  }
+});
+
+test('the QR page redirect runs: replace when available, href when it is not', () => {
+  const html = read('go/melodymath-qr/index.html');
+  const script = html.match(/<script>\n\(function \(\) \{[\s\S]*?<\/script>/)[0].replace(/<\/?script>/g, '');
+  const target = '/?utm_source=qr&utm_medium=print&utm_campaign=melodymath-launch&utm_content=qr-sticker';
+  const run = (location) => {
+    const events = [];
+    let timer = null;
+    const win = { va: (...a) => events.push(a) };
+    new Function('window', 'location', 'setTimeout', script)(win, location, (fn) => { timer = fn; });
+    assert.deepEqual(events, [['event', { name: 'qr_scan', data: { app: 'melodymath' } }]], 'scan counted before any redirect');
+    assert.equal(typeof timer, 'function');
+    timer();
+  };
+  const replaced = [];
+  run({ replace: (u) => replaced.push(u) });
+  assert.deepEqual(replaced, [target]);
+  const loc = {};
+  run(loc);
+  assert.equal(loc.href, target, 'no location.replace: the href fallback navigates instead');
+});
+
+test('the browser boot of core.js wires the PWA install tracking onto the page', () => {
+  const vm = require('node:vm');
+  const src = read('src/lib/core.js');
+  const listeners = {};
+  const sent = [];
+  const sandbox = {
+    console,
+    document: { readyState: 'loading', addEventListener: () => {} },
+    addEventListener: (type, fn) => { listeners[type] = fn; },
+    va: (...a) => sent.push(a),
+  };
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(src, sandbox, { filename: require('node:path').join(__dirname, '..', 'src', 'lib', 'core.js') });
+  assert.equal(typeof listeners.beforeinstallprompt, 'function', 'boot registered the prompt listener');
+  assert.equal(typeof listeners.appinstalled, 'function', 'boot registered the install listener');
+  listeners.appinstalled({});
+  assert.deepEqual(JSON.parse(JSON.stringify(sent)), [['event', { name: 'pwa_installed', data: { app: 'melodymath' } }]]);
 });
