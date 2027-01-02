@@ -37,7 +37,11 @@ const HISTORY = Object.freeze({
   'melodymath-offline-v139': '0f73cbab34c51baae4a4c2ae59b5ceba354b036b2b73c7071409f7a4518a48d8',
   'melodymath-offline-v140': 'c3238d390ee5c2a7436217502e0bb19715ec70ae3339b7e8bc4977c6c543e2ee',
   'melodymath-offline-v141': '47106378b99f97e2bd82570020482c1cecb52ebfd502222c0ab5273fba3db7cd',
-  'melodymath-offline-v142': 'abc4f05735bef521040d19528c6058fa4c3defb4ac8dbb475a3cd558556f19b7'
+  'melodymath-offline-v142': 'abc4f05735bef521040d19528c6058fa4c3defb4ac8dbb475a3cd558556f19b7',
+  'melodymath-offline-v143': 'a3a00208c6e3e9f2b9656513c6172ab3303c9a3f0b701b8aa2fd81206d4af82d',
+  'melodymath-offline-v144': 'dd371a48803b3f0bda74327027b5a00d4e551f8821fa886b204e37560e593a2d',
+  'melodymath-offline-v145': '4038ff0ce1b2d011c55fd30c7be2fac0b6162dc3eb90edaac3fc21892e78a7e6',
+  'melodymath-offline-v146': 'b10f359288474d9c9c2772eebb4ade21f6ecb21d87236e35602ebe4c7c8a7803'
 });
 
 function currentManifest() {

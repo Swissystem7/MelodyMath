@@ -77,7 +77,7 @@ test('only an answer in a step with music adds a box; the no-music check does no
   assert.match(html, /recordAnswer\(correct,\{item:item,/);
 });
 
-test('the day turns over at midnight in Israel (IDT +3, IST +2), not in UTC', () => {
+test('the day turns over at midnight in Israel (UTC+3 in summer, UTC+2 in winter), not in UTC', () => {
   assert.equal(G.dayKey('2026-07-14T20:59:00Z'), '2026-07-14');
   assert.equal(G.dayKey('2026-07-14T21:30:00Z'), '2026-07-15');
   assert.equal(G.dayKey('2026-12-01T21:30:00Z'), '2026-12-01');
@@ -122,6 +122,118 @@ test('streak.js API is unchanged', () => {
     'PHRASES', 'STREAK_TARGET', 'getStreak', 'getUnlocks', 'instrumentFor', 'mySong', 'mySongHtml',
     'playPhrase', 'playSong', 'recordAnswer', 'resetAll', 'setStorage', 'softReset', 'voiceFor',
   ]);
+});
+
+test('dayKey with invalid inputs returns a valid YYYY-MM-DD string without throwing', () => {
+  for (const bad of ['not-a-date', NaN, '']) {
+    let key;
+    assert.doesNotThrow(() => { key = G.dayKey(bad); });
+    assert.match(key, /^\d{4}-\d{2}-\d{2}$/);
+  }
+  assert.match(G.dayKey(undefined), /^\d{4}-\d{2}-\d{2}$/);
+});
+
+test('load recovers from corrupt JSON and throwing storage without crashing', () => {
+  const corrupt = { getItem: () => '{not json', setItem: () => {}, removeItem: () => {} };
+  assert.doesNotThrow(() => G.setStorage(corrupt));
+  assert.equal(G.getActive(), null);
+  assert.deepEqual(G.getHistory(), []);
+  assert.doesNotThrow(() => { G.recordAnswer(true); G.getActive(); });
+  const throwing = {
+    getItem: () => { throw new Error('get'); },
+    setItem: () => { throw new Error('set'); },
+    removeItem: () => { throw new Error('remove'); },
+  };
+  assert.doesNotThrow(() => G.setStorage(throwing));
+  assert.doesNotThrow(() => { G.start('short', { day: '2026-10-26' }); G.recordAnswer(true); });
+  assert.doesNotThrow(() => G.resetAll());
+  assert.equal(G.getActive(), null);
+});
+
+test('load rejects primitive and malformed active and filters history', () => {
+  const payloads = [
+    JSON.stringify({ history: [null, 42, 'x', { goal: 'short', met: true }], active: 'bad' }),
+    JSON.stringify({ history: [], active: { goal: 'nope', target: 4, count: 1 } }),
+    JSON.stringify({ history: [], active: { goal: 'short', target: 0, count: 1 } }),
+    JSON.stringify({ history: [], active: { goal: 'short', target: 4, count: null } }),
+    JSON.stringify({ history: [], active: { goal: 'short', target: 4, count: -1 } }),
+    JSON.stringify({ history: 'bad', active: null }),
+    JSON.stringify({ history: [], active: ['short'] }),
+    'null',
+    '42',
+  ];
+  for (const raw of payloads) {
+    const s = { getItem: () => raw, setItem: () => {}, removeItem: () => {} };
+    assert.doesNotThrow(() => G.setStorage(s), raw);
+    assert.equal(G.getActive(), null, raw);
+    assert.doesNotThrow(() => { G.recordAnswer(true); G.getActive(); G.resetAll(); });
+  }
+  // count NaN via direct JSON cannot be represented; null above covers it, plus NaN target/count objects via songPhrase/boxesHtml below.
+  const good = { getItem: () => JSON.stringify({ history: [{ goal: 'short', met: true }], active: { goal: 'song', target: 8, count: 2, day: '2026-10-26' } }), setItem: () => {}, removeItem: () => {} };
+  G.setStorage(good);
+  assert.equal(G.getActive().goal, 'song');
+  assert.equal(G.getHistory().length, 1);
+  const filtered = { getItem: () => JSON.stringify({ history: [null, 1, 'a', { goal: 'short' }], active: null }), setItem: () => {}, removeItem: () => {} };
+  G.setStorage(filtered);
+  assert.deepEqual(G.getHistory(), [{ goal: 'short' }]);
+});
+
+test('suggestNextGoal handles null, undefined, non-array and unknown goals', () => {
+  assert.equal(G.suggestNextGoal(null), 'short');
+  assert.equal(G.suggestNextGoal(undefined), 'short');
+  assert.equal(G.suggestNextGoal({}), 'short');
+  assert.equal(G.suggestNextGoal('short'), 'short');
+  assert.equal(G.suggestNextGoal(42), 'short');
+  assert.equal(G.suggestNextGoal([{ goal: 'nope', met: true }, { goal: 'nope', met: true }]), 'short');
+  assert.equal(G.suggestNextGoal([null, { goal: 'song', met: true }]), 'song');
+});
+
+test('songPhrase returns null for invalid entries and clamps oversized values', () => {
+  assert.equal(G.songPhrase(null), null);
+  assert.equal(G.songPhrase(undefined), null);
+  assert.equal(G.songPhrase('short'), null);
+  assert.equal(G.songPhrase({ goal: 'short', target: 4, count: 0 }), null);
+  assert.equal(G.songPhrase({ goal: 'short', target: 4, count: -2 }), null);
+  assert.equal(G.songPhrase({ goal: 'short', target: 4, count: NaN }), null);
+  assert.equal(G.songPhrase({ goal: 'short', target: 0, count: 2 }), null);
+  assert.equal(G.songPhrase({ goal: 'short', target: -4, count: 2 }), null);
+  assert.equal(G.songPhrase({ goal: 'short', target: NaN, count: 2 }), null);
+  const clampedTarget = G.songPhrase({ goal: 'long', target: 999, count: 999 });
+  assert.equal(clampedTarget.notes.length, G.MELODY.length);
+  const clampedCount = G.songPhrase({ goal: 'short', target: 4, count: 99 });
+  assert.equal(clampedCount.notes.length, 4);
+  assert.equal(clampedCount.notes[clampedCount.notes.length - 1], 261.63);
+});
+
+test('boxesHtml handles null, invalid target/count and valid state', () => {
+  assert.equal(G.boxesHtml(null), '');
+  assert.equal(G.boxesHtml(undefined), '');
+  assert.equal(G.boxesHtml({ target: 0, count: 1 }), '');
+  assert.equal(G.boxesHtml({ target: -1, count: 1 }), '');
+  assert.equal(G.boxesHtml({ target: NaN, count: 1 }), '');
+  assert.equal(G.boxesHtml({ target: Infinity, count: 1 }), '');
+  assert.match(G.boxesHtml({ target: 4, count: NaN }), /0 מתוך 4/);
+  assert.match(G.boxesHtml({ target: 4, count: -5 }), /0 מתוך 4/);
+  const over = G.boxesHtml({ target: 4, count: 99 });
+  assert.match(over, /4 מתוך 4/);
+  assert.equal((over.match(/sg-box on/g) || []).length, 4);
+  const ok = G.boxesHtml({ goal: 'short', target: 4, count: 2 });
+  assert.match(ok, /2 מתוך 4/);
+  assert.equal((ok.match(/sg-box(?: on)?"/g) || []).length, 4);
+});
+
+test('start with unknown goal, close with no active, and history capped at 30', () => {
+  G.setStorage(mockStorage());
+  assert.equal(G.getActive(), null);
+  assert.equal(G.close(), null);
+  assert.equal(G.start('nope'), null);
+  assert.equal(G.getActive(), null);
+  G.setStorage(mockStorage());
+  for (let i = 0; i < 35; i++) {
+    G.start('short', { day: '2026-10-26' });
+    G.close();
+  }
+  assert.equal(G.getHistory().length, 30);
 });
 
 test('index.html loads the module, has one goal bar and is cached offline', () => {

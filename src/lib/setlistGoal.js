@@ -39,7 +39,26 @@
     if (!s) return;
     try {
       const p = JSON.parse(s.getItem(STORAGE_KEY) || 'null');
-      if (p && Array.isArray(p.history)) state = { history: p.history, active: p.active || null };
+      if (!p || typeof p !== 'object') return;
+      const history = Array.isArray(p.history)
+        ? p.history.filter(function (e) { return e !== null && typeof e === 'object'; }).slice(-KEEP)
+        : [];
+      let active = null;
+      const a = p.active;
+      if (
+        a !== null &&
+        typeof a === 'object' &&
+        !Array.isArray(a) &&
+        (Object.getPrototypeOf(a) === Object.prototype || Object.getPrototypeOf(a) === null) &&
+        goalById(a.goal) &&
+        typeof a.target === 'number' &&
+        Number.isFinite(a.target) &&
+        a.target > 0 &&
+        typeof a.count === 'number' &&
+        Number.isFinite(a.count) &&
+        a.count >= 0
+      ) active = a;
+      state = { history: history, active: active };
     } catch (e) { /* ignore */ }
   }
   function save() {
@@ -50,7 +69,8 @@
   // The day turns over at midnight in Israel, not UTC (a UTC key splits an evening session at 02:00/03:00).
   const TZ = 'Asia/Jerusalem';
   function dayKey(now) {
-    const d = now == null ? new Date() : new Date(now);
+    let d = now == null ? new Date() : new Date(now);
+    if (Number.isNaN(d.getTime())) d = new Date();
     // en-CA formats as YYYY-MM-DD.
     try { return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); }
     catch (e) { return d.toISOString().slice(0, 10); }
@@ -68,7 +88,7 @@
 
   // Two goals of the same size met in a row → the next size; two missed → the previous.
   function suggestNextGoal(history) {
-    const h = (history || []).filter(function (e) { return e && goalById(e.goal); });
+    const h = (Array.isArray(history) ? history : []).filter(function (e) { return e && goalById(e.goal); });
     if (!h.length) return GOALS[0].id;
     const last = h[h.length - 1], prev = h[h.length - 2];
     const i = indexOf(last.goal);
@@ -123,17 +143,30 @@
 
   // The song so far: one note per box on the child's instrument.
   function songPhrase(entry) {
-    if (!entry || !entry.count) return null;
-    const notes = MELODY.slice(MELODY.length - entry.target).slice(0, Math.min(entry.count, entry.target));
+    if (!entry || typeof entry !== 'object') return null;
+    const rawCount = Number(entry.count);
+    const rawTarget = Number(entry.target);
+    if (!Number.isFinite(rawCount) || !Number.isFinite(rawTarget) || rawCount <= 0 || rawTarget <= 0) return null;
+    const target = Math.min(MELODY.length, Math.floor(rawTarget));
+    if (target <= 0) return null;
+    const count = Math.min(Math.floor(rawCount), target);
+    if (count <= 0) return null;
+    const notes = MELODY.slice(MELODY.length - target).slice(0, count);
     const durations = notes.map(function (_, i) { return i === notes.length - 1 ? 0.5 : 0.25; });
     return { id: 'setlist', name: (goalById(entry.goal) || GOALS[0]).he, notes: notes, durations: durations, instrument: entry.instrument };
   }
 
   function boxesHtml(a) {
     if (!a) return '';
+    const rawTarget = Number(a.target);
+    if (!Number.isFinite(rawTarget) || rawTarget <= 0) return '';
+    const target = Math.floor(rawTarget);
+    if (target <= 0) return '';
+    const rawCount = Number(a.count);
+    const count = Number.isFinite(rawCount) ? Math.min(Math.max(Math.floor(rawCount), 0), target) : 0;
     let html = '';
-    for (let i = 0; i < a.target; i++) html += '<span class="sg-box' + (i < a.count ? ' on' : '') + '" aria-hidden="true"></span>';
-    return '<div class="sg-boxes" role="img" aria-label="' + a.count + ' מתוך ' + a.target + ' תיבות בשיר">' + html + '</div>';
+    for (let i = 0; i < target; i++) html += '<span class="sg-box' + (i < count ? ' on' : '') + '" aria-hidden="true"></span>';
+    return '<div class="sg-boxes" role="img" aria-label="' + count + ' מתוך ' + target + ' תיבות בשיר">' + html + '</div>';
   }
   function pickerHtml(suggested) {
     return GOALS.map(function (g) {
