@@ -474,3 +474,104 @@ test('end-to-end integration: extended diagnostic test scores feed into retentio
   assert.ok(timelineHtml.includes('שימור מצוין (88%)'));
   assert.ok(timelineHtml.includes('data-retention-rate="88"'));
 });
+
+const Store = require('../pilot/js/store.js');
+
+function memStorage() {
+  const m = new Map();
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+    removeItem: (k) => m.delete(k),
+  };
+}
+
+function correctAnswers(items, n) {
+  const a = {};
+  for (let i = 0; i < n; i++) a[items[i].id] = String(items[i].answer);
+  return a;
+}
+
+test('edge: extended results are saved and read back after a reload, and drive the retention timeline', () => {
+  const storage = memStorage();
+  const unitId = 'times-1';
+  const now = 1733000000000;
+  const store1 = Store.create(storage);
+  const row = store1.progress('kid1', unitId);
+  row.pre = K.scoreExtended(unitId, 'pre', correctAnswers(K.checkForExtended(unitId, 'pre'), 3));
+  row.pre.at = now - 8 * DAY_MS;
+  row.post = K.scoreExtended(unitId, 'post', correctAnswers(K.checkForExtended(unitId, 'post'), 8));
+  row.post.at = now - 7 * DAY_MS;
+  store1.saveProgress('kid1', unitId, row);
+
+  // Reload: a fresh store over the same storage sees the saved scores.
+  const store2 = Store.create(storage);
+  const back = store2.progress('kid1', unitId);
+  assert.equal(back.pre.score, 3);
+  assert.equal(back.pre.total, 8);
+  assert.equal(back.post.score, 8);
+
+  const timeline = S.computeRetentionTimeline({ unitId, pre: back.pre, post: back.post, later: back.later }, { now });
+  assert.equal(timeline.pre.pct, 37.5);
+  assert.equal(timeline.post.pct, 100);
+  assert.ok(S.renderRetentionTimeline(timeline).includes('data-retention-rate'));
+});
+
+test('edge: zero answers — an empty submission scores 0, saves, and reloads as a real 0% attempt', () => {
+  const storage = memStorage();
+  const unitId = 'times-1';
+  const res = K.scoreExtended(unitId, 'pre', {});
+  assert.equal(res.score, 0);
+  assert.equal(res.total, 8);
+  const resNull = K.scoreExtended(unitId, 'pre', null);
+  assert.equal(resNull.score, 0);
+  assert.equal(resNull.total, 8);
+
+  const store1 = Store.create(storage);
+  const row = store1.progress('kid2', unitId);
+  row.pre = res;
+  store1.saveProgress('kid2', unitId, row);
+
+  const back = Store.create(storage).progress('kid2', unitId);
+  assert.equal(back.pre.score, 0);
+  assert.equal(back.pre.total, 8);
+  const timeline = S.computeRetentionTimeline({ unitId, pre: back.pre, post: null, later: null }, { now: res.at });
+  assert.equal(timeline.pre.pct, 0);
+});
+
+test('edge: partial answers — unanswered items count as wrong and are recorded as blanks', () => {
+  const unitId = 'times-1';
+  const items = K.checkForExtended(unitId, 'pre');
+  const answers = correctAnswers(items, 3); // 3 correct
+  answers[items[3].id] = String(items[3].answer) + '9'; // 1 wrong
+  answers[items[4].id] = String(items[4].answer) + '9'; // 1 wrong
+  // items 5..7 left unanswered
+  const res = K.scoreExtended(unitId, 'pre', answers);
+  assert.equal(res.score, 3);
+  assert.equal(res.total, 8);
+  assert.equal(res.answers[items[5].id], '');
+  assert.equal(res.answers[items[7].id], '');
+});
+
+test('edge: retry — a second attempt at the same phase replaces the first after reload', () => {
+  const storage = memStorage();
+  const unitId = 'times-1';
+  const store1 = Store.create(storage);
+
+  const first = K.scoreExtended(unitId, 'pre', correctAnswers(K.checkForExtended(unitId, 'pre'), 2));
+  first.at = 1732000000000;
+  const row1 = store1.progress('kid3', unitId);
+  row1.pre = first;
+  store1.saveProgress('kid3', unitId, row1);
+
+  // The app's retry pattern: read the row, replace the phase, save again.
+  const second = K.scoreExtended(unitId, 'pre', correctAnswers(K.checkForExtended(unitId, 'pre'), 7));
+  second.at = 1732500000000;
+  const row2 = store1.progress('kid3', unitId);
+  row2.pre = second;
+  store1.saveProgress('kid3', unitId, row2);
+
+  const back = Store.create(storage).progress('kid3', unitId);
+  assert.equal(back.pre.score, 7);
+  assert.equal(back.pre.at, 1732500000000);
+});
