@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.swissystem.melodymath",
+      "sha256_cert_fingerprints": [
+        "95:A9:71:14:02:D4:2E:26:7C:CD:DF:54:0E:4C:19:08:87:E4:04:D0:EC:5B:75:36:7B:4D:02:3E:92:D5:E3:CB"
+      ]
+    }
+  }
+]
