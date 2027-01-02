@@ -63,7 +63,7 @@
   }
   function unitById(id) { return UNITS.filter(function (u) { return u.id === id; })[0] || null; }
   function isLegacyQ(q) { return !q.kind || q.kind === 'rhythm'; }
-  function hasChecks(u) { return K.checkFor((u || UNIT).id, 'pre').length > 0; }
+  function hasChecks(u) { return K.checkFor((u || UNIT).id, 'pre', { extended: true }).length > 0; }
   const store = G.MMPilotStore.create(safeStorage());
   const root = document.getElementById('mm-app');
 
@@ -732,7 +732,7 @@
   function withShortCard(html) { return KID && KID.has(UNIT) ? html + KID.toShort() : html; }
 
   function viewCheck(phase) {
-    const items = K.checkFor(UNIT.id, phase);
+    const items = K.checkFor(UNIT.id, phase, { extended: true });
     const pre = phase === 'pre';
     const later = phase === 'later';
     return '<section class="mm-view" data-testid="view-check" data-phase="' + phase + '" data-unit="' + esc(UNIT.id) + '">'
@@ -2321,9 +2321,9 @@
     if (form.getAttribute('data-testid') === 'check-form') {
       const phase = form.getAttribute('data-phase');
       const answers = {};
-      K.checkFor(UNIT.id, phase).forEach(function (it) { answers[it.id] = form[it.id] ? form[it.id].value : ''; });
+      K.checkFor(UNIT.id, phase, { extended: true }).forEach(function (it) { answers[it.id] = form[it.id] ? form[it.id].value : ''; });
       const p = currentProgress();
-      p[phase] = K.score(UNIT.id, phase, answers);
+      p[phase] = K.score(UNIT.id, phase, answers, { extended: true });
       if (!p.startedAt) p.startedAt = Date.now();
       saveP(p);
       if (phase === 'post' || phase === 'later') { go('summary'); return; }
