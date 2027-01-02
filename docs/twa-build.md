@@ -104,7 +104,22 @@ Mechanics, either route:
 
 `bubblewrap validate --url=<fullScopeUrl>` checks the wrapped PWA against the TWA quality criteria and is worth running before an upload.
 
-## 6. Verifying the TWA opens as an app, not a Custom Tab
+## 6. The statement must live on the TWA's own origin — the MelodyMath lesson
+
+Digital Asset Links are verified against the origin in `twa-manifest.json` (its `host` / `fullScopeUrl`) — and nowhere else. A statement published on a different domain, even your own, does not count. This is not theory; it is what MelodyMath ran into (checked 2027-01-02):
+
+- MelodyMath's manifest points at `melodymath.vercel.app`, but its assetlinks statement existed only on `swissystem7.github.io`. Result: `https://melodymath.vercel.app/.well-known/assetlinks.json` returned **404** while `https://swissystem7.github.io/.well-known/assetlinks.json` returned 200 — and the TWA on the Vercel host had nothing to verify against, so it would open as a Custom Tab.
+
+The rules that follow from it:
+
+1. **Check the exact path on the manifest's own origin.** `https://<host>/.well-known/assetlinks.json` must return 200. A 404 there means unverified, whatever exists on any other domain.
+2. **The statement sits on the origin named in `twa-manifest.json`** — the same host the TWA opens. Publishing it on another domain you control (a GitHub Pages root, a project page, a different deployment) does not satisfy the check; each TWA host needs the statement served from itself, with an entry for that app's `packageId`.
+3. **The fingerprint is the Play app signing key's, and the order is upload first, publish second.** The SHA-256 in the statement is the App signing certificate shown in Play Console → App integrity — not the upload key's `keytool` fingerprint (section 5). Because that certificate only exists once the app is in Play, the working order is: build → upload the AAB to Play → read the app signing SHA-256 → publish the statement with it on the TWA's origin.
+4. **Verify with Google's own check, not just a browser.** Two probes:
+   - `curl -sI https://<host>/.well-known/assetlinks.json` — the status must be 200 (and the body served as JSON, without a redirect).
+   - The Digital Asset Links API, the same check the official tester runs: `GET https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://<host>&relation=delegate_permission/common.handle_all_urls` — for a working setup it returns a `statements` array containing this app's package name; for MelodyMath's Vercel host it returned an error fetching the statements from that origin, which is the blocker in machine-readable form.
+
+## 7. Verifying the TWA opens as an app, not a Custom Tab
 
 Both manifests set `fallbackType: "customtabs"`: if Digital Asset Links verification fails, the app still opens — but inside a Chrome Custom Tab, with the browser's URL bar and menu. That fallback is silent, so verify explicitly, in this order:
 
@@ -124,5 +139,5 @@ bubblewrap install
 2. `appVersionCode` raised for a re-upload.
 3. `bubblewrap build` → `app-release-bundle.aab` (+ signed APK).
 4. Upload the AAB to Play; read the **app signing** SHA-256 in Play Console → App integrity.
-5. That fingerprint — and only that one — into the host's `assetlinks.json` (Bubblewrap `fingerprint` route, or the root-repo `set-fingerprint` route for the Pages apps).
-6. `curl` the live assetlinks, `bubblewrap validate`, `bubblewrap install`, open the app: full-screen, no browser chrome.
+5. That fingerprint — and only that one — into the `assetlinks.json` served from the TWA's own origin (section 6; the root-repo `set-fingerprint` route covers only the Pages-hosted apps).
+6. `curl -sI https://<host>/.well-known/assetlinks.json` returns 200 and the statements:list API returns this package; then `bubblewrap validate`, `bubblewrap install`, open the app: full-screen, no browser chrome.
