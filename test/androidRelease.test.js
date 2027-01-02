@@ -5,6 +5,18 @@ const path = require('path');
 
 const root = path.join(__dirname, '..');
 
+// Extract a script element's body by string slicing, never by matching tag
+// patterns with a regexp: the slice is anchored on an exact marker and the
+// next literal closing tag, so there is no pattern an input can bypass.
+function scriptBody(html, marker) {
+  const start = html.indexOf(marker);
+  assert.ok(start >= 0, 'script marker found: ' + JSON.stringify(marker));
+  const bodyStart = start + marker.length;
+  const end = html.indexOf('</' + 'script>', bodyStart);
+  assert.ok(end > bodyStart, 'script body closes');
+  return html.slice(bodyStart, end);
+}
+
 test('the Trusted Web Activity manifest points at the live Vercel app and not a bundled snapshot', () => {
   const twa = JSON.parse(fs.readFileSync(path.join(root, 'android', 'twa-manifest.json'), 'utf8'));
   assert.equal(twa.packageId, 'com.swissystem.melodymath');
@@ -74,7 +86,7 @@ test('the entry pages load Vercel Web Analytics same-origin, with beforeSend kee
 
 test('the beforeSend filter drops every non-utm param and the hash', () => {
   const html = read('index.html');
-  const body = html.match(/<script data-analytics="vercel">(window\.va=[\s\S]*?)<\/script>/)[1];
+  const body = scriptBody(html, '<script data-analytics="vercel">');
   const calls = [];
   const win = {};
   const appended = [];
@@ -161,7 +173,7 @@ test('install events are dropped silently when window.va never appears', () => {
 test('the beforeSend filter behaves the same in every page that ships the snippet', () => {
   for (const page of ['index.html', 'privacy.html', 'terms.html', 'go/melodymath-qr/index.html']) {
     const html = read(page);
-    const body = html.match(/<script data-analytics="vercel">(window\.va=[\s\S]*?)<\/script>/)[1];
+    const body = scriptBody(html, '<script data-analytics="vercel">');
     const win = {};
     const doc = { createElement: () => ({}), head: { appendChild: () => {} } };
     new Function('window', 'document', body)(win, doc);
@@ -169,12 +181,15 @@ test('the beforeSend filter behaves the same in every page that ships the snippe
     assert.equal(before({ url: 'https://x.test/p?utm_a=1&utm_b=2#frag' }).url, 'https://x.test/p?utm_a=1&utm_b=2', page + ': utm-only keeps all utm, drops hash');
     assert.equal(before({ url: 'https://x.test/p' }).url, 'https://x.test/p', page + ': no query stays untouched');
     assert.equal(before({ url: 'https://x.test/p?session=9&utm_source=qr' }).url, 'https://x.test/p?utm_source=qr', page + ': non-utm dropped');
+    const filtered = new URL(before({ url: 'https://x.test/p?session=9&utm_source=qr&fbclid=zz#part' }).url);
+    assert.deepEqual([...filtered.searchParams.keys()], ['utm_source'], page + ': only utm params survive, checked as a URL object');
+    assert.equal(filtered.hash, '', page + ': hash is empty, checked as a URL object');
   }
 });
 
 test('the QR page redirect runs: replace when available, href when it is not', () => {
   const html = read('go/melodymath-qr/index.html');
-  const script = html.match(/<script>\n\(function \(\) \{[\s\S]*?<\/script>/)[0].replace(/<\/?script>/g, '');
+  const script = scriptBody(html, '<script>\n');
   const target = '/?utm_source=qr&utm_medium=print&utm_campaign=melodymath-launch&utm_content=qr-sticker';
   const run = (location) => {
     const events = [];
